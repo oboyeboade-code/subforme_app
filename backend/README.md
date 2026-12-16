@@ -33,6 +33,8 @@ The server loads `.env` through `src/config/env.ts`. In production, inject these
 | `COOKIE_SAMESITE` | Optional cookie override; defaults to `lax`, set `none` only for cross-domain frontends |
 | `DISABLE_RATE_LIMITS` | Optional; set `true` to disable in-memory rate limits for local testing |
 | `ALLOW_STANDALONE_MONGO` | Optional; set `true` to start without a replica set (transactions will fail at runtime) |
+| `ENABLE_DEMO_LOGIN` | Optional; set `true` to enable `POST /api/demo-login` for the landing-page demo buttons |
+| `DEMO_<ROLE>_EMAIL` / `DEMO_<ROLE>_PASSWORD` | Optional; account credentials for each demo role (`CUSTOMER`, `VENDOR`, `ADMIN`, `SUPER_ADMIN`); a role is only available when both are set |
 
 ## Commands
 
@@ -65,6 +67,26 @@ Service-code integration routes are protected as follows:
 ## Module ownership
 
 Cart and wishlist persistence remains embedded in the customer document, but their business logic is owned by `src/modules/cart/cart.service.ts` and `src/modules/wishlist/wishlist.service.ts`. The user module only provides legacy route compatibility and delegates to those feature services. Payment reconciliation is owned by the payment controller's shared reconciliation function, voucher consumption is only reachable through trusted payment reconciliation, and vendor service-code redemption is implemented in the vendor-business service.
+
+## Demo login
+
+The landing-page quick login buttons post `{ role }` to `POST /api/demo-login`. The endpoint is disabled unless `ENABLE_DEMO_LOGIN=true`, and a role is only available when both its `DEMO_<ROLE>_EMAIL` and `DEMO_<ROLE>_PASSWORD` variables are set (`ROLE` is `CUSTOMER`, `VENDOR`, `ADMIN`, or `SUPER_ADMIN`). The credentials are checked server-side and are never included in the frontend bundle; requests are rate-limited per IP.
+
+For local development with seeded users, start the backend with:
+
+```env
+ENABLE_DEMO_LOGIN=true
+DEMO_CUSTOMER_EMAIL=customer.one@subforme.local
+DEMO_CUSTOMER_PASSWORD=SeedPass123!
+DEMO_VENDOR_EMAIL=vendor.one@subforme.local
+DEMO_VENDOR_PASSWORD=SeedPass123!
+DEMO_ADMIN_EMAIL=admin@subforme.local
+DEMO_ADMIN_PASSWORD=SeedPass123!
+DEMO_SUPER_ADMIN_EMAIL=superadmin@subforme.local
+DEMO_SUPER_ADMIN_PASSWORD=SeedPass123!
+```
+
+For production, set these variables on the backend host (for example Render), not in Vercel. Use dedicated demo accounts, especially for `admin` and `super-admin`, because anyone who can reach the site can request a session for any configured role. Do not point these variables at personal admin accounts or a database containing sensitive production data. No `VITE_DEMO_*` variables are used.
 
 ## Security notes
 

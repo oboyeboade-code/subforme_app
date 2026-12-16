@@ -94,6 +94,13 @@ export const limits = {
     key: (r) => `${clientIp(r)}|${emailFromBody(r)}`,
     message: "Too many sign-in attempts. Please wait 15 minutes and try again.",
   }),
+  demoLogin: rateLimit({
+    name: "demo-login",
+    windowMs: HOUR,
+    max: 30,
+    key: (r) => clientIp(r),
+    message: "Too many demo login attempts. Please wait and try again.",
+  }),
   register: rateLimit({ name: "register", windowMs: HOUR, max: 10, key: (r) => clientIp(r) }),
   forgotPassword: rateLimit({ name: "forgot-password", windowMs: HOUR, max: 5, key: (r) => clientIp(r) }),
   resetPassword: rateLimit({ name: "reset-password", windowMs: HOUR, max: 10, key: (r) => clientIp(r) }),
