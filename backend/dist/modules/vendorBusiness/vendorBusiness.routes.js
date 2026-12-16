@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { VendorController } from "../vendorBusiness/vendorBusiness.controller.js";
+import { limits } from "../../middleware/rateLimit.js";
 const router = Router();
 /**
  * Vendor portal — current logged-in vendor.
@@ -8,7 +9,7 @@ const router = Router();
  */
 router.get("/me", VendorController.me);
 router.get("/me/earnings", VendorController.earnings);
-router.post("/me/redeem", VendorController.redeem);
+router.post("/me/redeem", limits.serviceCodeRedeem, VendorController.redeem);
 /** Public vendor profile by id. */
 router.get("/:id", VendorController.getVendor);
 export default router;

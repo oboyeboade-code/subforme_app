@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 const EmailLogSchema = new Schema({
-    recipient: { type: String, required: true },
+    recipient: { type: Schema.Types.ObjectId, required: true },
     templateName: { type: String, required: true },
     status: {
         type: String,

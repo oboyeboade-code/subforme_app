@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { BookingController } from "../booking/booking.controller.js";
+import { limits } from "../../middleware/rateLimit.js";
 const router = Router();
-router.post("/", BookingController.create);
+router.post("/", limits.booking, BookingController.create);
 router.get("/me", BookingController.myBookings);
 router.patch("/:id/confirm", BookingController.confirm);
 router.patch("/:id/complete", BookingController.complete);

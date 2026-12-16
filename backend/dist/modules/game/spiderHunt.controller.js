@@ -2,7 +2,7 @@ import { spiderHuntService } from "./spiderHunt.service.js";
 export const spiderHuntController = {
     start: async (req, res, next) => {
         try {
-            const data = await spiderHuntService.startSession(req.user.userId, req.body.difficulty);
+            const data = await spiderHuntService.startSession(req.user.userId, req.body?.difficulty);
             res.json({ status: "success", data });
         }
         catch (e) {
@@ -11,7 +11,7 @@ export const spiderHuntController = {
     },
     play: async (req, res, next) => {
         try {
-            const data = await spiderHuntService.play(req.user.userId, req.body.sessionId, req.body.choice, req.body.difficulty);
+            const data = await spiderHuntService.play(req.user.userId, req.body?.sessionId, req.body?.choice);
             res.json({ status: "success", data });
         }
         catch (e) {
@@ -20,7 +20,7 @@ export const spiderHuntController = {
     },
     cashout: async (req, res, next) => {
         try {
-            const data = await spiderHuntService.cashout(req.user.userId, req.body.sessionId);
+            const data = await spiderHuntService.cashout(req.user.userId, req.body?.sessionId);
             res.json({ status: "success", data });
         }
         catch (e) {

@@ -1,5 +1,5 @@
 import { VendorService } from "../vendorBusiness/vendorBusiness.service.js";
-import { VendorBusinessModel } from "../_shared/user.model.js";
+import { VendorBusinessModel } from "./vendorBusiness.model.js";
 import { ok } from "../../utils/respond.js";
 import { AppError } from "../../middleware/errorMiddleware.js";
 const pid = (req) => Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
@@ -69,8 +69,21 @@ export const VendorController = {
             const { servCode, authCode } = req.body ?? {};
             if (!servCode || !authCode)
                 throw new AppError("servCode and authCode are required", 400);
-            // TODO: Implement VendorService.redeemServiceCode(userId, servCode, authCode)
-            throw new AppError("Redeem service code not yet implemented", 501);
+            const data = await VendorService.redeemServiceCode(userId, servCode, authCode);
+            ok(res, data, "Service code redeemed");
+        }
+        catch (e) {
+            next(e);
+        }
+    },
+    /**
+     * GET /api/vendors/:id
+     * Secure public vendor profile — sanitized projection, active only.
+     */
+    async getPublicVendor(req, res, next) {
+        try {
+            const data = await VendorService.getPublicVendor(pid(req));
+            ok(res, data, "Public vendor data fetched");
         }
         catch (e) {
             next(e);

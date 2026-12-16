@@ -1,5 +1,5 @@
 import express from "express";
-import { OrderModel } from "../_shared/order.model.js";
+import { OrderModel } from "./order.model.js";
 import { protect } from "../../middleware/protect.js";
 import { ok } from "../../utils/respond.js";
 import { AppError } from "../../middleware/errorMiddleware.js";
@@ -9,7 +9,18 @@ router.get("/by-ref/:ref", protect, async (req, res, next) => {
         const order = await OrderModel.findOne({
             ref: req.params.ref,
             userId: req.user.userId,
-        }).lean();
+        })
+            // The receipt page lists what was bought and the codes to show the vendor.
+            .populate({
+            path: "bookingIds",
+            select: "serviceId quantity status serviceCodeIds",
+            populate: [
+                { path: "serviceId", select: "name" },
+                { path: "serviceCodeIds", select: "auth_code serv_code status" },
+            ],
+        })
+            .select("-needsReview -reviewReason -fulfilmentError -fulfilmentAttempts")
+            .lean();
         if (!order)
             throw new AppError("Order not found", 404);
         ok(res, order, "Order fetched");

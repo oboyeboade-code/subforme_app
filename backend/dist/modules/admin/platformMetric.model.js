@@ -1,13 +1,4 @@
-import mongoose, { Schema } from "mongoose";
-const PlatformMetricSchema = new Schema({
-    weekIdentifier: { type: String, required: true, unique: true },
-    topProviders: [{ type: String }],
-    mostOrderedServices: [{ type: String }],
-    totalRevenue: { type: Number },
-    activeUsersCount: { type: Number },
-    systemHealthStatus: { type: String },
-    lastUpdatedBy: { type: Schema.Types.ObjectId, ref: "User" },
-    metadata: { type: Schema.Types.Mixed, default: {} },
-}, { timestamps: true });
-export const PlatformMetricModel = mongoose.model("PlatformMetric", PlatformMetricSchema);
+// Platform metrics are owned by the home module. This compatibility export keeps
+// the admin module importable without registering a second model named PlatformMetric.
+export { PlatformMetricModel } from "../home/home.model.js";
 //# sourceMappingURL=platformMetric.model.js.map

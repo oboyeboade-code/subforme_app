@@ -20,8 +20,8 @@ const ProfileSchema = new Schema({
     emailReceipts: { type: Boolean, default: true },
     uiVersion: {
         type: String,
-        enum: ["editorial", "v3"],
-        default: "v3",
+        enum: ["editorial", "modern"],
+        default: "modern",
     },
     phone: { type: String },
     subscriptionPlan: {

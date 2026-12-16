@@ -1,5 +1,6 @@
 import { AdminService } from "../admin/admin.service.js";
 import { ok } from "../../utils/respond.js";
+import { AppError } from "../../middleware/errorMiddleware.js";
 const pid = (req) => Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 export const AdminController = {
     async overview(_req, res, next) {
@@ -10,9 +11,9 @@ export const AdminController = {
             next(e);
         }
     },
-    async getVendors(_req, res, next) {
+    async getVendors(req, res, next) {
         try {
-            ok(res, await AdminService.getVendors(), "Vendors");
+            ok(res, await AdminService.getVendors(req.query), "Vendors");
         }
         catch (e) {
             next(e);
@@ -26,17 +27,17 @@ export const AdminController = {
             next(e);
         }
     },
-    async getServices(_req, res, next) {
+    async getServices(req, res, next) {
         try {
-            ok(res, await AdminService.getServices(), "Services");
+            ok(res, await AdminService.getServices(req.query), "Services");
         }
         catch (e) {
             next(e);
         }
     },
-    async getServiceCodes(_req, res, next) {
+    async getServiceCodes(req, res, next) {
         try {
-            ok(res, await AdminService.getServiceCodes(), "Service codes");
+            ok(res, await AdminService.getServiceCodes(req.query), "Service codes");
         }
         catch (e) {
             next(e);
@@ -100,9 +101,9 @@ export const AdminController = {
             next(e);
         }
     },
-    async getAdmins(_req, res, next) {
+    async getAdmins(req, res, next) {
         try {
-            ok(res, await AdminService.getAdmins(), "Admins");
+            ok(res, await AdminService.getAdmins(req.query), "Admins");
         }
         catch (e) {
             next(e);
@@ -141,51 +142,49 @@ export const AdminController = {
             next(e);
         }
     },
-    // --- Contact messages (stub — wire to AdminService when implemented) ---
-    async getContactMessages(_req, res, next) {
+    async getContactMessages(req, res, next) {
         try {
-            const data = AdminService.getContactMessages
-                ? await AdminService.getContactMessages()
-                : [];
-            ok(res, data, "Contact messages");
+            ok(res, await AdminService.getContactMessages(req.query), "Contact messages");
         }
-        catch (e) {
-            next(e);
+        catch (error) {
+            next(error);
         }
     },
     async updateContactMessage(req, res, next) {
         try {
-            const data = AdminService.updateContactMessage
-                ? await AdminService.updateContactMessage(pid(req), req.body)
-                : { id: pid(req), ...req.body };
+            const { status } = req.body ?? {};
+            if (status !== "pending" && status !== "resolved" && status !== "archived") {
+                throw new AppError("Invalid contact message status", 400);
+            }
+            const data = await AdminService.updateContactMessage(pid(req), { status });
             ok(res, data, "Contact message updated");
         }
-        catch (e) {
-            next(e);
+        catch (error) {
+            next(error);
         }
     },
-    // --- Listing requests (admin view; user-facing routes live in listingRequest module) ---
-    async getListingRequests(_req, res, next) {
+    async getListingRequests(req, res, next) {
         try {
-            const data = AdminService.getListingRequests
-                ? await AdminService.getListingRequests()
-                : [];
-            ok(res, data, "Listing requests");
+            ok(res, await AdminService.getListingRequests(req.query), "Listing requests");
         }
-        catch (e) {
-            next(e);
+        catch (error) {
+            next(error);
         }
     },
     async reviewListingRequest(req, res, next) {
         try {
+            const reviewerId = req.user?.userId;
+            if (!reviewerId)
+                throw new AppError("Unauthorized", 401);
             const { status, reviewerNote } = req.body ?? {};
-            const data = AdminService.reviewListingRequest
-                ? await AdminService.reviewListingRequest(pid(req), status, reviewerNote)
-                : { id: pid(req), status, reviewerNote };
+            if (status !== "approved" && status !== "rejected") {
+                throw new AppError("Review status must be approved or rejected", 400);
+            }
+            const data = await AdminService.reviewListingRequest(pid(req), status, reviewerId, reviewerNote);
             ok(res, data, "Listing request reviewed");
         }
-        catch (e) {
-            next(e);
+        catch (error) {
+            next(error);
         }
     },
 };

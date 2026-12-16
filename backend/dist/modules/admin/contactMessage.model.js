@@ -7,7 +7,7 @@ const ContactMessageSchema = new Schema({
     userId: { type: Schema.Types.ObjectId, ref: "User" },
     status: {
         type: String,
-        enum: ["pending", "resolved"],
+        enum: ["pending", "resolved", "archived"],
         default: "pending",
     },
     ipAddress: { type: String },

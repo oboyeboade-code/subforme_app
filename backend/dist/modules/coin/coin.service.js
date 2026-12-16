@@ -11,7 +11,7 @@ export const coinService = {
         const session = await mongoose.startSession();
         session.startTransaction();
         try {
-            const customer = await CustomerModel.findByIdAndUpdate(userId, { $inc: { coins: amount } }, { new: true, session, runValidators: true }).select("coins");
+            const customer = await CustomerModel.findByIdAndUpdate(userId, { $inc: { coins: amount } }, { returnDocument: 'after', session, runValidators: true }).select("coins");
             if (!customer)
                 throw new AppError("Customer not found", 404);
             await CoinLedgerModel.create([{ userId, amount, balanceAfter: customer.coins, source: type, metadata }], { session });
@@ -38,7 +38,7 @@ export const coinService = {
             newSession = true;
         }
         try {
-            const customer = await CustomerModel.findOneAndUpdate({ _id: userId, coins: { $gte: amount } }, { $inc: { coins: -amount } }, { new: true, session: session }).select("coins");
+            const customer = await CustomerModel.findOneAndUpdate({ _id: userId, coins: { $gte: amount } }, { $inc: { coins: -amount } }, { returnDocument: 'after', session: session }).select("coins");
             if (!customer)
                 throw new AppError("Insufficient coins or customer not found", 400);
             await CoinLedgerModel.create([{ userId, amount: -amount, balanceAfter: customer.coins, source: type, metadata }], { session: session });

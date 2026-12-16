@@ -3,9 +3,11 @@ import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import { AppError } from "../../middleware/errorMiddleware.js";
 import Blacklist from "./blacklist.model.js";
-import transporter from "../../utils/sendEmail.js";
+import { sendEmail } from "../../utils/sendEmail.js";
 import { UserModel } from "../user/user.model.js";
 import { ProfileModel } from "../user/profile.model.js";
+const normalizeEmail = (email) => email.trim().toLowerCase();
+const hashResetToken = (token) => crypto.createHash("sha256").update(token).digest("hex");
 const signToken = (payload) => {
     const secret = process.env.JWT_SECRET;
     if (!secret)
@@ -14,24 +16,25 @@ const signToken = (payload) => {
     return jwt.sign(payload, secret, options);
 };
 const findUserByEmail = async (email) => {
-    return UserModel.findOne({ email }).select("+password");
+    return UserModel.findOne({ email: normalizeEmail(email) }).select("+password");
 };
 export const authService = {
     register: async (data) => {
-        const { email, password, name, role } = data;
+        const email = normalizeEmail(data.email);
         const exists = await findUserByEmail(email);
         if (exists)
             throw new AppError("Email already in use", 409);
         const user = await UserModel.create({
             email,
-            password,
-            role,
+            password: data.password,
+            role: data.role,
         });
         try {
             await ProfileModel.create({
                 _id: user._id,
                 email,
-                name,
+                name: data.name.trim(),
+                ...(data.uiVersion ? { uiVersion: data.uiVersion } : {}),
             });
         }
         catch {
@@ -46,11 +49,15 @@ export const authService = {
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch)
             throw new AppError("Invalid credentials", 401);
+        user.lastSignInAt = new Date();
+        await user.save();
         const token = signToken({
             userId: user._id.toString(),
             role: user.role,
         });
-        return { token, role: user.role };
+        const profile = await ProfileModel.findById(user._id).lean();
+        const uiVersion = profile?.uiVersion === "editorial" ? "editorial" : "modern";
+        return { token, role: user.role, uiVersion };
     },
     logout: async (token) => {
         if (!token)
@@ -69,40 +76,49 @@ export const authService = {
             throw new AppError("User not found", 404);
         return { user };
     },
-    role: async (auth) => {
-        return auth?.role;
-    },
+    role: async (auth) => auth?.role,
     forgotPassword: async (email, frontendUrl) => {
-        const user = await UserModel.findOne({ email });
+        const user = await UserModel.findOne({ email: normalizeEmail(email) });
+        // Always return success to avoid disclosing whether an account exists.
         if (!user)
-            throw new AppError("User not found", 404);
+            return true;
+        if (!frontendUrl)
+            throw new AppError("Password reset is not configured", 500);
         const resetToken = crypto.randomBytes(32).toString("hex");
-        user.resetPasswordToken = resetToken;
+        user.resetPasswordToken = hashResetToken(resetToken);
         user.resetPasswordExpires = new Date(Date.now() + 1000 * 60 * 5);
         await user.save();
-        const resetLink = `${frontendUrl}/reset-password?token=${resetToken}`;
-        await transporter.sendMail({
-            from: process.env.EMAIL,
-            to: user.email,
-            subject: "Password Reset",
-            html: `
-        <div style="font-family: Arial">
-          <h2>Password Reset Request</h2>
-          <p>You requested a password reset. Click below:</p>
-          <a href="${resetLink}" style="display:inline-block; padding:10px 15px; background:#000; color:#fff; text-decoration:none;">Reset Password</a>
-          <p>This link expires in 5 minutes.</p>
-        </div>
-      `,
-        });
+        const resetLink = `${frontendUrl.replace(/\/$/, "")}/reset-password?token=${encodeURIComponent(resetToken)}`;
+        // Never let a delivery failure change the response: the caller always gets
+        // the same "if an account exists" message, so failures can't reveal accounts.
+        try {
+            await sendEmail({
+                to: user.email,
+                subject: "Password Reset",
+                html: `
+          <div style="font-family: Arial">
+            <h2>Password Reset Request</h2>
+            <p>You requested a password reset. Click below:</p>
+            <a href="${resetLink}" style="display:inline-block; padding:10px 15px; background:#000; color:#fff; text-decoration:none;">Reset Password</a>
+            <p>This link expires in 5 minutes.</p>
+          </div>
+        `,
+                text: `Reset your password (link expires in 5 minutes): ${resetLink}`,
+            });
+        }
+        catch (err) {
+            console.error("Password reset email failed:", err);
+        }
         return true;
     },
     resetPassword: async (token, newPassword) => {
         if (!token)
             throw new AppError("Invalid token", 400);
-        if (!newPassword || newPassword.length < 6)
+        if (!newPassword || newPassword.length < 6) {
             throw new AppError("Password too short", 400);
+        }
         const user = await UserModel.findOne({
-            resetPasswordToken: token,
+            resetPasswordToken: hashResetToken(token),
             resetPasswordExpires: { $gt: new Date() },
         });
         if (!user)
