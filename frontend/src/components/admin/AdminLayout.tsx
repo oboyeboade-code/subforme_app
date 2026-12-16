@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  Link,
-  Navigate,
   Outlet,
   useLocation,
   useNavigate,
@@ -21,24 +19,19 @@ import {
   Plus,
   Search,
   Command as CommandIcon,
-  X,
   ArrowUpRight,
 } from "lucide-react";
 
 import { handleLogout } from "@/lib/auth/logoutHandler";
 import FullPageLoader from "@/components/FullPageLoader";
 import { cn } from "@/lib/utils";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { AppLogo } from "@/components/app/SubformeLogo";
-import { useRoleRedirect } from "@/hooks/useRoleRedirect";
-import { MaisonEyebrow } from "./AdminMaison";
+import { useRoleRedirect } from "@/hooks/use-role-redirect";
+import { ADMIN_NAV, type AdminNavItem } from "./admin-nav";
 
 /* ─────────────────────────────────────────────────────────────
  * AdminLayout — Hub + Radial shell.
  *
  * Distinctive admin chrome:
- *   • Minimal top "mast" with editorial wordmark, contextual section
- *     pill (current page), live time, theme + profile cluster.
  *   • Bottom-right Radial Action Hub — a single primary orb that
  *     fans out into navigation + quick actions in an arc, replacing
  *     the conventional sidebar entirely.
@@ -48,127 +41,12 @@ import { MaisonEyebrow } from "./AdminMaison";
  * full viewport while keeping navigation one gesture / keystroke away.
  * ───────────────────────────────────────────────────────────── */
 
-export type AdminNavItem = {
-  to: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  group: "platform" | "support";
-  hint?: string;
-  end?: boolean;
-};
-
-export const ADMIN_NAV: AdminNavItem[] = [
-  { to: "/admin", label: "Hub", icon: Home, group: "platform", end: true, hint: "Mission control" },
-  { to: "/admin/dashboard", label: "Overview", icon: LayoutDashboard, group: "platform", hint: "Live metrics" },
-  { to: "/admin/providers", label: "Providers", icon: Users, group: "platform", hint: "Vendor accounts" },
-  { to: "/admin/services", label: "Services", icon: Briefcase, group: "platform", hint: "Catalog" },
-  { to: "/admin/codes", label: "Codes", icon: Ticket, group: "platform", hint: "Redemptions" },
-  { to: "/admin/messages", label: "Messages", icon: MessageSquare, group: "support", hint: "Contact inbox" },
-  { to: "/admin/vendor-requests", label: "Petitions", icon: ClipboardList, group: "support", hint: "Listing requests" },
-  { to: "/admin/settings", label: "Operations", icon: Settings, group: "support", hint: "Platform config" },
-];
-
-const ADMIN_USER = {
-  name: "Dev User",
-  role: "Super Admin" as const,
-  state: "Lagos",
-};
-
 // ───────────────────────── helpers ─────────────────────────
 
-const useNow = () => {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return now;
-};
-
 const matchNavItem = (pathname: string): AdminNavItem | undefined => {
-  // Most-specific first.
   const sorted = [...ADMIN_NAV].sort((a, b) => b.to.length - a.to.length);
   return sorted.find((n) =>
     n.end ? pathname === n.to : pathname === n.to || pathname.startsWith(n.to + "/"),
-  );
-};
-
-// ───────────────────────── top mast ─────────────────────────
-
-const TopMast = ({
-  current,
-  onOpenPalette,
-}: {
-  current?: AdminNavItem;
-  onOpenPalette: () => void;
-}) => {
-  const now = useNow();
-  const date = now.toLocaleDateString("en-GB", {
-    weekday: "long",
-    day: "2-digit",
-    month: "long",
-  });
-  const time = now.toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-  return (
-    <header className="sticky top-0 z-30 backdrop-blur-md bg-paper/80 border-b border-ink/10">
-      <div className="mx-auto max-w-[1600px] px-6 lg:px-10 h-16 flex items-center gap-6">
-        {/* Wordmark */}
-        <Link to="/admin" className="flex items-center gap-3 min-w-0 shrink-0">
-          <AppLogo />
-          <span className="hidden sm:inline-block font-v3-display text-lg tracking-[-0.01em] text-ink">
-            Admin
-          </span>
-        </Link>
-
-        {/* Section pill — current location */}
-        <div className="hidden md:flex items-center gap-3 min-w-0">
-          <span className="h-4 w-px bg-ink/15" />
-          <MaisonEyebrow>{current?.group === "support" ? "Support" : "Platform"}</MaisonEyebrow>
-          <span className="font-v3-display text-base text-ink truncate">
-            {current?.label ?? "Hub"}
-          </span>
-        </div>
-
-        <div className="flex-1" />
-
-        {/* Command launcher */}
-        <button
-          onClick={onOpenPalette}
-          className="group hidden md:inline-flex items-center gap-3 px-3 py-1.5 border border-ink/15 rounded-full hover:border-ink/40 transition-colors"
-          aria-label="Open command palette"
-        >
-          <Search className="h-3.5 w-3.5 text-ink/55" />
-          <span className="text-xs text-ink/55 group-hover:text-ink transition-colors">
-            Jump to anywhere
-          </span>
-          <kbd className="font-mono text-[10px] tracking-[0.14em] px-1.5 py-0.5 border border-ink/15 rounded text-ink/55">
-            ⌘K
-          </kbd>
-        </button>
-
-        {/* Live mast meta */}
-        <div className="hidden lg:flex items-center gap-4">
-          <div className="flex flex-col items-end leading-tight">
-            <MaisonEyebrow>{date}</MaisonEyebrow>
-            <span className="font-mono text-xs text-ink tracking-[0.08em]">{time}</span>
-          </div>
-          <ThemeToggle variant="icon" />
-        </div>
-
-        {/* Mobile palette */}
-        <button
-          onClick={onOpenPalette}
-          className="md:hidden p-2 border border-ink/15 rounded-full"
-          aria-label="Open command palette"
-        >
-          <Search className="h-4 w-4 text-ink" />
-        </button>
-      </div>
-    </header>
   );
 };
 
@@ -191,11 +69,11 @@ const RadialHub = ({
   open: boolean;
   onToggle: () => void;
 }) => {
-  // Fan the actions out in a quarter-arc that grows from the orb.
   const count = actions.length;
-  const arcStart = 180; // points left
-  const arcEnd = 270; // points up
-  const radius = 132;
+  // Slightly narrower, safer arc span that avoids pushing too far left
+  const arcStart = 175; // starts closer to pointing straight up-left rather than flat left
+  const arcEnd = 275;   // stops right before pointing completely flat down
+  const radius = 140;   // slightly dialed-back radius to keep it comfortably inside
 
   const positions = useMemo(
     () =>
@@ -212,12 +90,10 @@ const RadialHub = ({
   );
 
   return (
-    <div className="fixed bottom-8 right-8 z-40 print:hidden">
-      {/* Action satellites */}
+    <div className="fixed bottom-10 right-10 z-40 print:hidden">
       <AnimatePresence>
         {open && (
           <>
-            {/* Background scrim — soft, doesn't darken content much */}
             <motion.button
               key="scrim"
               type="button"
@@ -233,6 +109,11 @@ const RadialHub = ({
             {actions.map((a, i) => {
               const Icon = a.icon;
               const pos = positions[i];
+              // Items at the very beginning of the arc (index 0 or 1) lean left, 
+              // items near the end lean up. Let's direct tooltips intelligently:
+              const isLeftEdge = i === 0 || i === 1;
+              const isUpper = i >= actions.length - 2;
+
               return (
                 <motion.button
                   key={a.key}
@@ -250,10 +131,8 @@ const RadialHub = ({
                     damping: 28,
                     delay: i * 0.025,
                   }}
-                  className={cn(
-                    "absolute bottom-0 right-0 group flex flex-col items-center gap-2",
-                  )}
-                  style={{ width: 64, height: 64 }}
+                  className="absolute bottom-0 right-0 group flex items-center"
+                  style={{ width: 48, height: 48 }}
                 >
                   <span
                     className={cn(
@@ -265,17 +144,29 @@ const RadialHub = ({
                   >
                     <Icon className="h-5 w-5" />
                   </span>
-                  {/* <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-ink/70 whitespace-nowrap">
+
+                  {/* Smart Tooltip positioning to avoid screen edge clipping */}
+                  <span
+                    className={cn(
+                      "absolute pointer-events-none opacity-0 group-hover:opacity-100 transition-all duration-150",
+                      "font-mono text-[9px] uppercase tracking-[0.18em] text-ink bg-paper/95 border border-ink/15 px-2 py-1 rounded shadow-md whitespace-nowrap z-50",
+                      isUpper
+                        ? "bottom-14 left-1/2 -translate-x-1/2" // Show on top for upper items
+                        : isLeftEdge
+                        ? "left-14 top-1/2 -translate-y-1/2" // Flip label to the right side of the icon if it's hitting the left screen edge
+                        : "right-14 top-1/2 -translate-y-1/2"  // Normal left slide for others
+                    )}
+                  >
                     {a.label}
-                  </span> */}
+                  </span>
                 </motion.button>
               );
             })}
           </>
         )}
       </AnimatePresence>
-
-      {/* The orb */}
+      
+      {/* Main Trigger Orb */}
       <motion.button
         type="button"
         onClick={onToggle}
@@ -406,7 +297,6 @@ const AdminLayout = () => {
 
   const { isLoading, isError, role } = useRoleRedirect("/admin", false);
 
-  // Keyboard: ⌘K / Ctrl+K toggles palette, Esc closes overlays.
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -422,19 +312,14 @@ const AdminLayout = () => {
     return () => window.removeEventListener("keydown", handler);
   }, []);
 
-  // Close hub on route change.
   useEffect(() => {
     setHubOpen(false);
   }, [location.pathname]);
 
   if (isLoading) return <FullPageLoader text="Authenticating…" />;
-  if (isError || !role) return <Navigate to="/admin/login" replace />;
-
-  const current = matchNavItem(location.pathname);
 
   const handleLogoutClick = () => handleLogout(setIsLoggingOut, navigate);
 
-  // Radial action set: 6 destinations + sign-out.
   const radialActions: RadialAction[] = [
     { key: "hub", label: "Hub", icon: Home, onSelect: () => navigate("/admin") },
     { key: "overview", label: "Overview", icon: LayoutDashboard, onSelect: () => navigate("/admin/dashboard") },
@@ -452,9 +337,7 @@ const AdminLayout = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-paper text-ink font-v3 flex flex-col">
-      <TopMast current={current} onOpenPalette={() => setPaletteOpen(true)} />
-
+    <div className="min-h-screen bg-paper text-ink font-modern flex flex-col">
       <main className="flex-1 w-full">
         <div className="mx-auto max-w-[1600px] px-6 lg:px-10 py-8 md:py-12 pb-32">
           <Outlet />

@@ -29,7 +29,7 @@ export interface IPlatformMetric {
       name: string;
       totalOrders: number;
     }[];
-    [key: string]: any;
+    [key: string]: unknown;
   };
 
   createdAt?: string;
@@ -42,6 +42,8 @@ export interface IPlatformMetric {
 export interface AppCategory {
   name: string;
   iconName?: string;
+  serviceCount?: number;
+  providerCount?: number;
 }
 
 export const homeApi = {

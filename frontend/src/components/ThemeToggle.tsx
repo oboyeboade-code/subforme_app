@@ -3,7 +3,7 @@ import { Sun, Moon, Monitor } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
-type Variant = "v3" | "editorial" | "icon";
+type Variant = "modern" | "editorial" | "icon";
 
 interface Props {
   variant?: Variant;
@@ -16,7 +16,7 @@ const options = [
   { value: "system", label: "Auto", icon: Monitor },
 ] as const;
 
-export const ThemeToggle = ({ variant = "v3", className }: Props) => {
+export const ThemeToggle = ({ variant = "modern", className }: Props) => {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);

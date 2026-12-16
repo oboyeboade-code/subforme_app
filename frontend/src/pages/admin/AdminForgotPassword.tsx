@@ -9,6 +9,8 @@ import {
   Rule,
 } from "@/components/admin/AdminMaison";
 import { toast } from "sonner";
+import { authApi } from "@/lib/api/";
+import { errorMessage } from "@/lib/utils";
 
 const AdminForgotPassword = () => {
   const [email, setEmail] = useState("");
@@ -16,18 +18,22 @@ const AdminForgotPassword = () => {
   const [sent, setSent] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!email) {
       toast.error("Enter the admin email on file.");
       return;
     }
     setIsLoading(true);
-    setTimeout(() => {
+    try {
+      await authApi.forgotPassword(email);
       setIsLoading(false);
       setSent(true);
       toast.success("Recovery email queued.");
-    }, 800);
+    } catch (error: unknown) {
+      setIsLoading(false);
+      toast.error(errorMessage(error, "Unable to start password recovery."));
+    }
   };
 
   return (
@@ -51,7 +57,7 @@ const AdminForgotPassword = () => {
       }
     >
       <MaisonEyebrow>Account recovery</MaisonEyebrow>
-      <h2 className="font-v3-display text-[34px] tracking-[-0.01em] mt-3">
+      <h2 className="font-modern-display text-[34px] tracking-[-0.01em] mt-3">
         Forgot password
       </h2>
       <p className="mt-2 text-sm text-ink/55">
@@ -63,7 +69,7 @@ const AdminForgotPassword = () => {
         <div className="border border-print-green/30 p-6 bg-print-green/[0.04]">
           <CheckCircle2 className="h-5 w-5 text-print-green mb-3" />
           <MaisonEyebrow className="text-print-green">Link sent</MaisonEyebrow>
-          <p className="font-v3-display text-2xl tracking-[-0.01em] mt-2">
+          <p className="font-modern-display text-2xl tracking-[-0.01em] mt-2">
             Check your inbox.
           </p>
           <p className="mt-3 text-sm text-ink/65 leading-relaxed">

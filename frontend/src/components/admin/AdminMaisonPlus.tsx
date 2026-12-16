@@ -74,7 +74,7 @@ export const HubTile = ({
     <div className="flex-1">
       <h3
         className={cn(
-          "font-v3-display tracking-[-0.01em] leading-[1.02]",
+          "font-modern-display tracking-[-0.01em] leading-[1.02]",
           "text-3xl md:text-[34px] mb-3",
           accent ? "text-paper" : "text-ink",
         )}
@@ -93,7 +93,7 @@ export const HubTile = ({
         {metric !== undefined && (
           <div
             className={cn(
-              "font-v3-display text-3xl md:text-4xl tracking-[-0.02em] leading-none",
+              "font-modern-display text-3xl md:text-4xl tracking-[-0.02em] leading-none",
               accent ? "text-paper" : "text-ink",
             )}
           >
@@ -194,7 +194,7 @@ export const HubMasthead = ({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.2, 0.7, 0.2, 1] }}
-      className="font-v3-display text-[56px] md:text-[88px] leading-[0.92] tracking-[-0.03em] text-ink"
+      className="font-modern-display text-[56px] md:text-[88px] leading-[0.92] tracking-[-0.03em] text-ink"
     >
       {title}
     </motion.h1>
@@ -242,7 +242,7 @@ export const MissionMasthead = ({
           </span>
           <span className="h-px flex-1 bg-ink/15" />
         </div>
-        <h1 className="font-v3-display text-[40px] md:text-[64px] leading-[0.95] tracking-[-0.025em] text-ink">
+        <h1 className="font-modern-display text-[40px] md:text-[64px] leading-[0.95] tracking-[-0.025em] text-ink">
           {title}
         </h1>
         {description && (
@@ -282,7 +282,7 @@ export const StatStrip = ({ items, className }: { items: StatStripItem[]; classN
         <MaisonEyebrow>{s.label}</MaisonEyebrow>
         <div
           className={cn(
-            "font-v3-display text-[34px] md:text-[40px] tracking-[-0.02em] leading-none truncate",
+            "font-modern-display text-[34px] md:text-[40px] tracking-[-0.02em] leading-none truncate",
             s.tone === "amber" && "text-amber-600",
             s.tone === "red" && "text-red-600",
             s.tone === "green" && "text-green-600",

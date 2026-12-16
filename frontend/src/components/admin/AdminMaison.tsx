@@ -119,7 +119,7 @@ export const Masthead = ({
       <Rule weight="bold" className="mb-6" />
 
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-        <h1 className="font-v3-display text-[44px] md:text-[64px] leading-[0.95] tracking-[-0.02em] text-ink">
+        <h1 className="font-modern-display text-[44px] md:text-[64px] leading-[0.95] tracking-[-0.02em] text-ink">
           {title}
         </h1>
         {rightSlot && <div className="shrink-0">{rightSlot}</div>}
@@ -182,7 +182,7 @@ export const SectionHead = ({
             {index}
           </span>
         )}
-        <h2 className="font-v3-display text-2xl md:text-[28px] tracking-[-0.01em] truncate">
+        <h2 className="font-modern-display text-2xl md:text-[28px] tracking-[-0.01em] truncate">
           {title}
         </h2>
       </div>
@@ -211,7 +211,7 @@ export const MetricBlock = ({
     <MaisonEyebrow>{label}</MaisonEyebrow>
     <div
       className={cn(
-        "font-v3-display leading-none tracking-[-0.02em] text-[44px] md:text-[56px]",
+        "font-modern-display leading-none tracking-[-0.02em] text-[44px] md:text-[56px]",
         accent ? "text-red-600" : "text-ink",
       )}
     >
@@ -268,7 +268,7 @@ export const EditorialCard = ({
   children: ReactNode;
   className?: string;
   interactive?: boolean;
-  [k: string]: any;
+  [k: string]: unknown;
 }) => (
   <div
     className={cn(
@@ -314,7 +314,7 @@ interface TableColumn<T> {
   sortable?: boolean;
 }
 
-export const DataTable = <T extends Record<string, any>>({
+export const DataTable = <T extends object>({
   columns,
   data,
   isLoading,

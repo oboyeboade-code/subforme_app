@@ -1,27 +1,21 @@
-import { createContext, ReactNode, useContext, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { mapPath, versionFromPath, type UIVersion } from "@/lib/skin/paths";
+import { UIVersionContext, type UIVersionContextValue } from "./uiversion-context";
 
-export type UIVersion = "editorial" | "v3";
-
-interface UIVersionContextValue {
-  version: UIVersion;
-  setVersion: (v: UIVersion) => void;
-
-  mapPath: (path: string, target: UIVersion) => string;
-}
-
-const UIVersionContext = createContext<UIVersionContextValue | null>(null);
-
-const mapPath = (path: string, target: UIVersion): string => {
-  const editorialShape = path.startsWith("/v3") ? path.slice(3) || "/" : path;
-  if (target === "v3") {
-    if (editorialShape === "/") return "/v3";
-    return `/v3${editorialShape}`;
-  }
-  return editorialShape;
-};
+export type { UIVersion };
 
 export const UIVersionProvider = ({ children }: { children: ReactNode }) => {
-  const [version, setVersionState] = useState<UIVersion>("v3");
+  const { pathname } = useLocation();
+  const [version, setVersionState] = useState<UIVersion>(() => versionFromPath(pathname));
+
+  // The URL is the source of truth: entering /editorial/* always means editorial,
+  // and customer/vendor routes outside it mean modern. Admin is skin-free, so it
+  // leaves the current version untouched.
+  useEffect(() => {
+    if (/^\/admin(\/|$)/.test(pathname)) return;
+    setVersionState(versionFromPath(pathname));
+  }, [pathname]);
 
   const value: UIVersionContextValue = {
     version,
@@ -32,8 +26,3 @@ export const UIVersionProvider = ({ children }: { children: ReactNode }) => {
   return <UIVersionContext.Provider value={value}>{children}</UIVersionContext.Provider>;
 };
 
-export const useUIVersion = () => {
-  const ctx = useContext(UIVersionContext);
-  if (!ctx) throw new Error("useUIVersion must be used within UIVersionProvider");
-  return ctx;
-};

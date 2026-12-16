@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import useSWR from "swr";
 import {
   Users,
@@ -22,21 +23,13 @@ import {
   KeyHint,
 } from "@/components/admin/AdminMaisonPlus";
 
-// Adjust this import path to match where your project exports these APIs.
-import {
-  serviceApi,
-  adminApi,
-  type ServiceCode,
-  type Service,
-} from "@/lib/api/";
+import { adminApi, type AdminOverviewMetrics } from "@/lib/api/";
 
 /* ─────────────────────────────────────────────────────────────
  * AdminHome — "Mission Control" hub.
  *
- * No sidebar; this page IS the navigation surface. A bento of
- * editorial hub tiles with live signal counts replaces the
- * traditional menu. The Radial Action Hub in AdminLayout provides
- * one-gesture jumping; ⌘K covers keyboard-first navigation.
+ * Backed by lightweight /api/admin/overview aggregations
+ * instead of unbounded full-dataset queries.
  * ───────────────────────────────────────────────────────────── */
 
 const fade = {
@@ -57,36 +50,23 @@ const greeting = () => {
   return "Good night";
 };
 
-const codesFetcher = () => serviceApi.getServiceCodes().then((r) => r.data);
-const servicesFetcher = () => serviceApi.getAllServicesAdmin().then((r) => r.data);
-const messagesFetcher = () => adminApi.getContactMessages().then((r) => r.data ?? []);
-// Best-effort — if your admin API exposes these, they'll fill in;
-// otherwise the tiles fall back gracefully to em-dash.
-const providersFetcher = async () => {
-  // @ts-expect-error — optional surface
-  const r = adminApi.getProviders ? await adminApi.getProviders() : { data: [] };
-  return r.data ?? [];
-};
-const requestsFetcher = async () => {
-  const r = adminApi.getListingRequests ? await adminApi.getListingRequests() : { data: [] };
-  return r.data ?? [];
-};
+const overviewFetcher = () => adminApi.getOverview().then((r) => r.data);
 
 const AdminHome = () => {
-  const { data: codes = [] as ServiceCode[] } = useSWR("/admin/codes", codesFetcher);
-  const { data: services = [] as Service[] } = useSWR("/admin/services", servicesFetcher);
-  const { data: messages = [] as any[] } = useSWR("/admin/contact-messages", messagesFetcher);
-  const { data: providers = [] as any[] } = useSWR("/admin/providers", providersFetcher);
-  const { data: requests = [] as any[] } = useSWR("/admin/vendor-requests", requestsFetcher);
+  const { data: overview } = useSWR<AdminOverviewMetrics>("/admin/overview", overviewFetcher, {
+    revalidateOnFocus: true,
+  });
 
   const stats = useMemo(() => {
-    const activeCodes = codes.filter((c: any) => c.status === "active").length;
-    const unreadMessages = messages.filter(
-      (m: any) => m.status === "pending" || m.status === "unread",
-    ).length;
-    const pendingRequests = requests.filter((r: any) => r.status === "pending").length;
-    return { activeCodes, unreadMessages, pendingRequests };
-  }, [codes, messages, requests]);
+    return {
+      activeCodes: overview?.activeCodesCount ?? 0,
+      unreadMessages: overview?.unreadMessagesCount ?? 0,
+      pendingRequests: overview?.pendingRequestsCount ?? 0,
+      totalProviders: overview?.providersCount ?? 0,
+      totalServices: overview?.servicesCount ?? 0,
+      totalCodes: overview?.codesCount ?? 0,
+    };
+  }, [overview]);
 
   return (
     <div className="space-y-12">
@@ -98,7 +78,7 @@ const AdminHome = () => {
         right={
           <div className="hidden md:flex items-center gap-3">
             <PulseDot tone="green" />
-            <MaisonEyebrow>All systems nominal</MaisonEyebrow>
+            <MaisonEyebrow>Live data</MaisonEyebrow>
             <span className="h-4 w-px bg-ink/15 mx-2" />
             <KeyHint>⌘K</KeyHint>
           </div>
@@ -126,7 +106,7 @@ const AdminHome = () => {
               title="The platform, at a glance."
               description="Revenue, redemptions, and provider health — live."
               icon={LayoutDashboard}
-              metric={stats.activeCodes.toLocaleString()}
+              metric={stats.activeCodes ? stats.activeCodes.toLocaleString() : "—"}
               metricLabel="Active codes today"
               accent
               span="hero"
@@ -142,7 +122,7 @@ const AdminHome = () => {
               title="Providers"
               description="Approved storefronts and onboarding pipeline."
               icon={Users}
-              metric={providers.length || "—"}
+              metric={stats.totalProviders || "—"}
               metricLabel="Total providers"
             />
           </motion.div>
@@ -155,7 +135,7 @@ const AdminHome = () => {
               title="Services"
               description="Live, draft, and retired listings across the marketplace."
               icon={Briefcase}
-              metric={services.length}
+              metric={stats.totalServices}
               metricLabel="Published services"
             />
           </motion.div>
@@ -168,7 +148,7 @@ const AdminHome = () => {
               title="Codes"
               description="Issued, active, redeemed, expired — full ledger."
               icon={Ticket}
-              metric={codes.length.toLocaleString()}
+              metric={stats.totalCodes ? stats.totalCodes.toLocaleString() : "—"}
               metricLabel="Total codes issued"
             />
           </motion.div>
@@ -181,7 +161,7 @@ const AdminHome = () => {
               title="Messages"
               description="Direct customer contact, awaiting triage."
               icon={MessageSquare}
-              metric={stats.unreadMessages || "0"}
+              metric={stats.unreadMessages}
               metricLabel={stats.unreadMessages === 1 ? "Unread" : "Unread"}
             />
           </motion.div>
@@ -194,7 +174,7 @@ const AdminHome = () => {
               title="Listing requests"
               description="Vendors petitioning to list a new service."
               icon={ClipboardList}
-              metric={stats.pendingRequests || "0"}
+              metric={stats.pendingRequests}
               metricLabel="Awaiting review"
             />
           </motion.div>
@@ -247,18 +227,18 @@ const AdminHome = () => {
             <MaisonEyebrow>Operations</MaisonEyebrow>
             <Settings className="h-4 w-4 text-ink/45" />
           </div>
-          <h3 className="font-v3-display text-2xl tracking-[-0.01em] mb-2">
+          <h3 className="font-modern-display text-2xl tracking-[-0.01em] mb-2">
             Platform settings
           </h3>
           <p className="text-sm text-ink/55 mb-6">
             Branding, fees, payout rails, and admin accounts.
           </p>
-          <a
-            href="/admin/settings"
+          <Link
+            to="/admin/settings"
             className="inline-flex items-center gap-2 font-mono uppercase text-[11px] tracking-[0.18em] text-ink border-b border-ink/30 pb-0.5 hover:border-ink transition-colors"
           >
             Configure
-          </a>
+          </Link>
         </BentoCell>
       </section>
 
@@ -290,7 +270,7 @@ const SignalStat = ({
     </p>
     <p
       className={
-        "font-v3-display text-4xl md:text-5xl tracking-[-0.02em] leading-none " +
+        "font-modern-display text-4xl md:text-5xl tracking-[-0.02em] leading-none " +
         (accent
           ? "text-ink"
           : tone === "amber"

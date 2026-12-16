@@ -144,7 +144,7 @@ export const AdminEmptyState = ({
     className="border-y border-ink/10 py-16 text-center"
   >
     <MaisonEyebrow>No. {index}</MaisonEyebrow>
-    <p className="font-v3-display italic text-2xl md:text-3xl text-ink mt-3">
+    <p className="font-modern-display italic text-2xl md:text-3xl text-ink mt-3">
       {title}
     </p>
     {hint && (

@@ -1,5 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState, useMemo } from "react";
 import useSWR from "swr";
 import {
   Rule,
@@ -8,8 +7,9 @@ import {
   UnderlineTabs,
   DataTable,
   SectionHead,
+  MaisonInput,
 } from "@/components/admin/AdminMaison";
-import { MissionMasthead, StatStrip, TableSurface, BentoCell } from "@/components/admin/AdminMaisonPlus";
+import { MissionMasthead, StatStrip, TableSurface, BentoCell, FilterBar } from "@/components/admin/AdminMaisonPlus";
 import { RowsSkeleton, AdminEmptyState } from "@/components/admin/AdminStates";
 import {
   Dialog,
@@ -21,41 +21,33 @@ import {
 import {
   serviceApi,
   vendorBusinessApi,
+  adminApi,
   homeApi,
+  extractItems,
+  extractPagination,
   type ServiceCode,
   type AdminService as Service,
-  // type AdminService,
   type ProviderCategory,
+  type AdminListParams,
 } from "@/lib/api/";
-import { X, Tag } from "lucide-react";
+import { useAdminList } from "@/hooks/useAdminPagination";
+import { X, Tag, Search, Loader2 } from "lucide-react";
 
 /* ─────────────────────────────────────────────────────────────
  * AdminServices — catalog management with editorial layout.
+ * Cursor-paginated with server-side search and category filtering.
  * ───────────────────────────────────────────────────────────── */
 
-const SERVICES_KEY = "/admin/services";
 const CODES_KEY = "/admin/codes";
+const codesFetcher = () => serviceApi.getServiceCodes({ limit: 100 }).then((r) => extractItems<ServiceCode>(r.data));
 
-const codesFetcher = () => serviceApi.getServiceCodes().then((r) => r.data);
-const servicesFetcher = () => serviceApi.getAllServicesAdmin().then((r) => r.data);
-// const servicesFetcher = async (): Promise<AdminService[]> => {
-//   const res = await serviceApi.listServices();
-//   const services: IService[] = res.data.services;
-  
-//   // Fetch counts in parallel
-//   const servicesWithCounts = await Promise.all(
-//     services.map(async (s): Promise<AdminService> => {
-//       const counts = await codeApi.getCounts(s._id); // { active: 5, total: 20 }
-//       return {
-//        ...s,
-//         activeCodeCount: counts.active,
-//         totalCodeCount: counts.total,
-//       };
-//     })
-//   );
-  
-//   return servicesWithCounts;
-// };
+const fetchServices = async (params: AdminListParams) => {
+  const r = await serviceApi.getAllServicesAdmin(params);
+  return {
+    items: extractItems<Service>(r.data),
+    pagination: extractPagination(r.data),
+  };
+};
 
 const ServiceDetailModal = ({
   service,
@@ -84,7 +76,7 @@ const ServiceDetailModal = ({
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
             <div className="min-w-0">
               <MaisonEyebrow>Service detail</MaisonEyebrow>
-              <DialogTitle className="font-v3-display text-2xl md:text-3xl tracking-[-0.01em] mt-2 text-ink truncate">
+              <DialogTitle className="font-modern-display text-2xl md:text-3xl tracking-[-0.01em] mt-2 text-ink truncate">
                 {service?.name}
               </DialogTitle>
               <DialogDescription className="mt-1 text-ink/55">
@@ -100,9 +92,9 @@ const ServiceDetailModal = ({
         <div className="space-y-6 py-4">
           <StatStrip
             items={[
-              // { label: "Active", value: (service?.activeCodeCount ?? 0).toLocaleString(), tone: "green" },
-              // { label: "Total", value: (service?.totalCodeCount ?? 0).toLocaleString() },
-              { label: "Price", value: service?.priceNaira ?? "—" },
+              { label: "Price", value: service?.priceNaira ? `₦${service.priceNaira.toLocaleString()}` : "—" },
+              { label: "Category", value: service?.category ?? "—" },
+              { label: "Codes issued", value: codesForService.length.toLocaleString() },
             ]}
           />
 
@@ -132,57 +124,75 @@ const ServiceDetailModal = ({
 
 const AdminServices = () => {
   const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [search, setSearch] = useState("");
   const [activeCat, setActiveCat] = useState<ProviderCategory | "All">("All");
 
   const { data: categories = [] } = useSWR("/categories", () =>
-    homeApi.getCategories().then((r) => r.data.map(item => item.name)),
+    homeApi.getCategories().then((r) => r.data.map((item) => item.name)),
   );
-  const { data: services = [], error: servicesError, isLoading: servicesLoading } =
-    useSWR<Service[]>(SERVICES_KEY, servicesFetcher);
+  const { data: overview } = useSWR("/admin/overview", () =>
+    adminApi.getOverview().then((r) => r.data),
+  );
   const { data: codes = [] } = useSWR<ServiceCode[]>(CODES_KEY, codesFetcher);
 
-  const vendorIds = useMemo(() => [...new Set(services.map((s) => s.vendorBusinessId._id))], [services]);
+  const {
+    items: services,
+    isLoading: servicesLoading,
+    isLoadingMore,
+    hasMore,
+    totalCount,
+    error: servicesError,
+    loadMore,
+  } = useAdminList<Service>(fetchServices, {
+    search,
+    category: activeCat,
+    limit: 24,
+  });
+
+  const vendorIds = useMemo(
+    () => [...new Set(services.map((s) => s.vendorBusinessId?._id).filter(Boolean))],
+    [services],
+  );
+
   const { data: vendorMap = {} } = useSWR(
-    vendorIds.length > 0 ? `/vendors-batch` : null,
+    vendorIds.length > 0 ? `/vendors-batch-${vendorIds.join(",")}` : null,
     async () => {
       const vendors = await Promise.all(
-        vendorIds.map((id) => vendorBusinessApi.getVendorById(id).then((r) => r.data)),
+        vendorIds.map((id) => vendorBusinessApi.getVendorById(id).then((r) => r.data).catch(() => null)),
       );
       const map: Record<string, string> = {};
       vendors.forEach((v, i) => {
-        map[vendorIds[i]] = v?.businessName ?? "Unknown";
+        if (v?.vendor) {
+          map[vendorIds[i]] = v.vendor.businessName;
+        }
       });
       return map;
     },
   );
 
-  const filtered =
-    activeCat === "All" ? services : services.filter((s) => s.category === activeCat);
-
   const categoryTabs = [
-    { key: "All" as const, label: "All", count: services.length },
-    ...categories.map((cat: any) => ({
+    { key: "All" as const, label: "All", count: totalCount },
+    ...categories.map((cat: string) => ({
       key: cat as ProviderCategory,
       label: cat,
-      count: services.filter((s) => s.category === cat).length,
     })),
   ];
 
   const stats = useMemo(() => {
-    // const totalActive = services.reduce((acc, s) => acc + (s.activeCodeCount ?? 0), 0);
-    // const totalIssued = services.reduce((acc, s) => acc + (s.totalCodeCount ?? 0), 0);
-    const totalActive = services.reduce((acc, s) => acc + (0), 0);
-    const totalIssued = services.reduce((acc, s) => acc + (0), 0);
+    const total = overview?.servicesCount ?? totalCount;
     return [
-      { label: "Services", value: services.length.toLocaleString(), hint: "Published listings" },
-      { label: "Active codes", value: totalActive.toLocaleString(), hint: "Across catalog", tone: "green" as const },
-      { label: "Codes issued", value: totalIssued.toLocaleString(), hint: "All-time" },
+      { label: "Total catalog", value: total.toLocaleString(), hint: "Published listings" },
+      { label: "Current view", value: totalCount.toLocaleString(), hint: activeCat === "All" && !search ? "All services" : "Filtered result" },
+      { label: "Loaded", value: services.length.toLocaleString(), hint: "In memory" },
       { label: "Categories", value: categories.length.toLocaleString(), hint: "Discoverable" },
     ];
-  }, [services, categories]);
+  }, [overview, totalCount, activeCat, search, services.length, categories.length]);
 
   const codesForSelectedService = selectedService
-    ? codes.filter((c) => c.serviceId === selectedService._id)
+    ? codes.filter((c) => {
+        const sid = typeof c.serviceId === "string" ? c.serviceId : c.serviceId?._id;
+        return sid === selectedService._id;
+      })
     : [];
 
   const columns = [
@@ -190,12 +200,16 @@ const AdminServices = () => {
       key: "name",
       label: "Service",
       width: "36%",
-      render: (row: Service) => (
-        <div className="min-w-0">
-          <p className="font-medium text-ink truncate">{row.name}</p>
-          <p className="text-xs text-ink/55 mt-1 truncate">{vendorMap[row.vendorBusinessId._id] || "Loading…"}</p>
-        </div>
-      ),
+      render: (row: Service) => {
+        const vId = row.vendorBusinessId?._id;
+        const vName = vId ? vendorMap[vId] || (row.vendorBusinessId as { businessName?: string })?.businessName || "Loading…" : "Unknown vendor";
+        return (
+          <div className="min-w-0">
+            <p className="font-medium text-ink truncate">{row.name}</p>
+            <p className="text-xs text-ink/55 mt-1 truncate">{vName}</p>
+          </div>
+        );
+      },
     },
     {
       key: "category",
@@ -205,22 +219,12 @@ const AdminServices = () => {
     },
     {
       key: "activeCodeCount",
-      label: "Active",
-      width: "12%",
+      label: "Status",
+      width: "14%",
       render: (row: Service) => (
-        <span className="text-sm font-medium text-green-700">
-          {"100".toLocaleString()}
-          {/* {row.activeCodeCount.toLocaleString()} */}
+        <span className={`text-xs font-mono uppercase tracking-wider ${row.isActive ? "text-green-700" : "text-ink/40"}`}>
+          {row.isActive ? "Active" : "Inactive"}
         </span>
-      ),
-    },
-    {
-      key: "totalCodeCount",
-      label: "Total",
-      width: "12%",
-      render: (row: Service) => (
-        // <span className="text-sm text-ink/65">{row.totalCodeCount.toLocaleString()}</span>
-        <span className="text-sm text-ink/65">{"100".toLocaleString()}</span>
       ),
     },
     {
@@ -230,14 +234,12 @@ const AdminServices = () => {
       render: (row: Service) => (
         <span className="inline-flex items-center gap-1.5 text-sm text-ink font-medium">
           <Tag className="h-3.5 w-3.5 text-ink/40" />
-          {row.priceNaira}
+          ₦{row.priceNaira.toLocaleString()}
         </span>
       ),
     },
   ];
-useEffect(() => {
-  console.log(categories)
-}, [categories])
+
   return (
     <div className="space-y-8">
       <MissionMasthead
@@ -248,6 +250,15 @@ useEffect(() => {
       />
 
       <StatStrip items={stats} />
+
+      <FilterBar>
+        <MaisonInput
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search services by name or description…"
+          icon={<Search className="h-4 w-4" />}
+        />
+      </FilterBar>
 
       <section>
         <UnderlineTabs
@@ -261,7 +272,10 @@ useEffect(() => {
       <section>
         <div className="flex items-baseline justify-between mb-4">
           <MaisonEyebrow>
-            {filtered.length} Service{filtered.length !== 1 ? "s" : ""}
+            {totalCount} Service{totalCount !== 1 ? "s" : ""}
+            {services.length < totalCount && (
+              <span className="text-ink/45 font-normal ml-2">({services.length} loaded)</span>
+            )}
           </MaisonEyebrow>
           <MaisonEyebrow tone="muted">Click a row to inspect codes</MaisonEyebrow>
         </div>
@@ -274,13 +288,33 @@ useEffect(() => {
         {!servicesLoading && servicesError && (
           <AdminEmptyState index="00" title="Unable to load services" hint="Try refreshing or contact support." />
         )}
-        {!servicesLoading && !servicesError && filtered.length === 0 && (
-          <AdminEmptyState index="—" title="No services found" hint="Try a different category or create a new service." />
+        {!servicesLoading && !servicesError && services.length === 0 && (
+          <AdminEmptyState index="—" title="No services found" hint="Try a different search or category." />
         )}
-        {!servicesLoading && !servicesError && filtered.length > 0 && (
+        {!servicesLoading && !servicesError && services.length > 0 && (
           <TableSurface>
-            <DataTable columns={columns} data={filtered} onRowClick={(row) => setSelectedService(row)} />
+            <DataTable columns={columns} data={services} onRowClick={(row) => setSelectedService(row)} />
           </TableSurface>
+        )}
+
+        {hasMore && (
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
+              onClick={loadMore}
+              disabled={isLoadingMore}
+              className="inline-flex items-center gap-2 rounded-full border border-ink px-5 py-2.5 text-sm font-medium hover:bg-ink hover:text-paper transition-colors disabled:opacity-50"
+            >
+              {isLoadingMore ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Loading more services…
+                </>
+              ) : (
+                <>Load more services ({totalCount - services.length} remaining)</>
+              )}
+            </button>
+          </div>
         )}
       </section>
 

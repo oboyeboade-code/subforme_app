@@ -1,21 +1,29 @@
-import { apiRequest, ApiResponse } from "./client";
+import { api, buildQueryString, type AdminListParams, type PaginatedResult } from "./client";
 import { IBaseUser, IAdmin } from "./auth.api";
 
-export type ProviderCategory = string
+export type ProviderCategory = string;
+
+export interface AdminSettings {
+  providers: unknown[];
+  services: unknown[];
+  admins: AdminAccount[];
+}
 
 export interface IContactMessage {
+  _id?: string;
   name: string;
   email: string;
   subject: string;
   message: string;
   userId?: string;
-  status: "pending" | "resolved";
+  status: "pending" | "resolved" | "archived";
   ipAddress?: string;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface IListingRequest {
+  _id?: string;
   userId: string;
   businessName: string;
   contactName: string;
@@ -52,12 +60,15 @@ export type AdminOverviewMetrics = {
   servicesCount: number;
   codesCount: number;
   activeProvidersCount: number;
+  activeCodesCount?: number;
+  unreadMessagesCount?: number;
+  pendingRequestsCount?: number;
   systemStatus: string;
 };
 
 export interface AdminService {
   _id: string;
-  vendorBusinessId: { _id: string; businessName: string};
+  vendorBusinessId: { _id: string; businessName: string };
   name: string;
   slug: string;
   description?: string;
@@ -81,64 +92,31 @@ export interface AdminService {
 export type AdminAccount = IAdmin;
 
 export const adminApi = {
-  getOverview(): Promise<ApiResponse<AdminOverviewMetrics>> {
-    return apiRequest<AdminOverviewMetrics>("/api/admin/overview");
-  },
+  getOverview: () => api.get<AdminOverviewMetrics>("/api/admin/overview"),
+  getSettings: () => api.get<AdminSettings>("/api/admin/settings"),
+  getProviders: (params?: AdminListParams) =>
+    api.get<PaginatedResult<import("./vendorBusiness.api").VendorBusiness>>(`/api/admin/vendors${buildQueryString(params)}`),
+  getAdmins: (params?: AdminListParams) =>
+    api.get<PaginatedResult<AdminAccount>>(`/api/admin/admins${buildQueryString(params)}`),
+  
+  createAdmin: (payload: Partial<IBaseUser> & { password?: string }) => 
+    api.post<AdminAccount>("/api/admin/admins", payload),
+    
+  updateAdmin: (id: string, payload: Partial<IBaseUser>) => 
+    api.patch<AdminAccount>(`/api/admin/admins/${id}`, payload),
+    
+  deleteAdmin: (id: string) => 
+    api.delete<void>(`/api/admin/admins/${id}`),
 
-  getSettings(): Promise<ApiResponse<any>> {
-    return apiRequest<any>("/api/admin/settings");
-  },
+  getContactMessages: (params?: AdminListParams) => 
+    api.get<PaginatedResult<IContactMessage>>(`/api/admin/contact-messages${buildQueryString(params)}`),
+    
+  updateContactMessage: (id: string, payload: Partial<IContactMessage>) => 
+    api.patch<IContactMessage>(`/api/admin/contact-messages/${id}`, payload),
 
-  getAdmins(): Promise<ApiResponse<AdminAccount[]>> {
-    return apiRequest<AdminAccount[]>("/api/admin/admins");
-  },
-
-  createAdmin(payload: Partial<IBaseUser>): Promise<ApiResponse<AdminAccount>> {
-    return apiRequest<AdminAccount>("/api/admin/admins", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-  },
-
-  updateAdmin(id: string, payload: Partial<IBaseUser>): Promise<ApiResponse<AdminAccount>> {
-    return apiRequest<AdminAccount>(`/api/admin/admins/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-  },
-
-  deleteAdmin(id: string): Promise<ApiResponse<void>> {
-    return apiRequest<void>(`/api/admin/admins/${id}`, {
-      method: "DELETE",
-    });
-  },
-
-  getContactMessages(): Promise<ApiResponse<IContactMessage[]>> {
-    // Assuming this endpoint exists on the backend, even if it was a 'fake' API in the original
-    return apiRequest<IContactMessage[]>("/api/admin/contact-messages");
-  },
-
-  updateContactMessage(id: string, payload: Partial<IContactMessage>): Promise<ApiResponse<IContactMessage>> {
-    // Assuming this endpoint exists on the backend, even if it was a 'fake' API in the original
-    return apiRequest<IContactMessage>(`/api/admin/contact-messages/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-  },
-
-  getListingRequests(): Promise<ApiResponse<IListingRequest[]>> {
-    // Assuming this endpoint exists on the backend, even if it was a 'fake' API in the original
-    return apiRequest<IListingRequest[]>("/api/admin/listing-requests");
-  },
-
-  reviewListingRequest(id: string, status: "approved" | "rejected", reviewerNote?: string): Promise<ApiResponse<IListingRequest>> {
-    return apiRequest<IListingRequest>(`/api/admin/listing-requests/${id}/review`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status, reviewerNote }),
-    });
-  },
+  getListingRequests: (params?: AdminListParams) => 
+    api.get<PaginatedResult<IListingRequest>>(`/api/admin/listing-requests${buildQueryString(params)}`),
+    
+  reviewListingRequest: (id: string, status: "approved" | "rejected", reviewerNote?: string) => 
+    api.patch<IListingRequest>(`/api/admin/listing-requests/${id}/review`, { status, reviewerNote }),
 };

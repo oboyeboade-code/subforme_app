@@ -1,4 +1,5 @@
-import { apiRequest, ApiResponse } from "./client";
+import { ApiResponse } from "./client";
+import { api } from "./client";
 
 export type Profile = {
   _id: string;
@@ -13,7 +14,7 @@ export type Profile = {
   notificationsEnabled: boolean;
   emailReceipts: boolean;
 
-  uiVersion: "editorial" | "v3";
+  uiVersion: "editorial" | "modern";
 
   phone?: string;
   subscriptionPlan?: "basic" | "premium";
@@ -24,14 +25,10 @@ export type Profile = {
 
 export const userApi = {
   updateProfile(data: Partial<Profile>): Promise<ApiResponse<Profile>> {
-    return apiRequest<Profile>("/api/profile", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    });
+    return api.patch<Profile>("/api/profile", data);
   },
 
   getProfile(): Promise<ApiResponse<Profile>> {
-    return apiRequest<Profile>("/api/profile");
+    return api.get<Profile>("/api/profile");
   },
 };

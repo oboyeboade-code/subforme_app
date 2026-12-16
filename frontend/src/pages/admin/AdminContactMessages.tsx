@@ -1,6 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import useSWR from "swr";
 import {
   Rule,
   MaisonEyebrow,
@@ -11,7 +10,14 @@ import {
 } from "@/components/admin/AdminMaison";
 import { MissionMasthead, StatStrip, BentoCell, PulseDot } from "@/components/admin/AdminMaisonPlus";
 import { AdminEmptyState } from "@/components/admin/AdminStates";
-import { adminApi, type IContactMessage } from "@/lib/api/";
+import {
+  adminApi,
+  extractItems,
+  extractPagination,
+  type IContactMessage,
+  type AdminListParams,
+} from "@/lib/api/";
+import { useAdminList } from "@/hooks/useAdminPagination";
 import {
   Search,
   Mail,
@@ -26,8 +32,7 @@ import { cn } from "@/lib/utils";
 
 /* ─────────────────────────────────────────────────────────────
  * AdminContactMessages — split-pane inbox.
- * Left: filterable list. Right: focused preview with quick actions.
- * Replaces the previous modal-driven flow with a native inbox UX.
+ * Cursor-paginated with server-side search and status filtering.
  * ───────────────────────────────────────────────────────────── */
 
 export type ContactStatus = "unread" | "read" | "archived";
@@ -42,10 +47,11 @@ export interface ContactMessage {
   createdAt: string;
 }
 
-const uiStatus = (s: IContactMessage["status"]): ContactStatus => (s === "resolved" ? "read" : "unread");
+const uiStatus = (s: IContactMessage["status"]): ContactStatus =>
+  s === "archived" ? "archived" : s === "resolved" ? "read" : "unread";
 
 const adapt = (m: IContactMessage & { _id?: string }): ContactMessage => ({
-  _id: (m as any)._id ?? "",
+  _id: (m as { _id?: string })._id ?? "",
   name: m.name,
   email: m.email,
   subject: m.subject,
@@ -67,75 +73,62 @@ const fmtDate = (iso: string) =>
 const fmtTime = (iso: string) =>
   new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
-const CONTACT_KEY = "/admin/contact-messages";
-const fetcher = () =>
-  adminApi.getContactMessages().then((r) => (r.data ?? []).map(adapt));
+const fetchMessages = async (params: AdminListParams) => {
+  const r = await adminApi.getContactMessages(params);
+  const raw = extractItems<IContactMessage>(r.data);
+  return {
+    items: raw.map(adapt),
+    pagination: extractPagination(r.data),
+  };
+};
 
 const AdminContactMessages = () => {
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState<TabKey>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const { data: messages = [], error, isLoading, mutate } =
-    useSWR<ContactMessage[]>(CONTACT_KEY, fetcher);
+  const {
+    items: messages,
+    isLoading,
+    isLoadingMore,
+    hasMore,
+    totalCount,
+    error,
+    loadMore,
+    refresh,
+  } = useAdminList<ContactMessage>(fetchMessages, {
+    search,
+    status: activeTab,
+    limit: 30,
+  });
 
-  const filtered = useMemo(() => {
-    let r = messages;
-    if (activeTab !== "all") r = r.filter((m) => m.status === activeTab);
-    const q = search.trim().toLowerCase();
-    if (q) {
-      r = r.filter(
-        (m) =>
-          m.name.toLowerCase().includes(q) ||
-          m.email.toLowerCase().includes(q) ||
-          m.subject?.toLowerCase().includes(q) ||
-          m.message.toLowerCase().includes(q),
-      );
-    }
-    return [...r].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
-  }, [messages, search, activeTab]);
-
-  // Default-select first row on load.
   useEffect(() => {
-    if (!selectedId && filtered.length) setSelectedId(filtered[0]._id);
-    if (selectedId && !filtered.find((m) => m._id === selectedId)) {
-      setSelectedId(filtered[0]?._id ?? null);
+    if (!selectedId && messages.length) setSelectedId(messages[0]._id);
+    if (selectedId && !messages.find((m) => m._id === selectedId)) {
+      setSelectedId(messages[0]?._id ?? null);
     }
-  }, [filtered, selectedId]);
+  }, [messages, selectedId]);
 
   const selected = useMemo(
     () => messages.find((m) => m._id === selectedId) ?? null,
     [messages, selectedId],
   );
 
-  const tabs = [
-    { key: "all" as const, label: "All", count: messages.length },
-    {
-      key: "unread" as const,
-      label: "Unread",
-      count: messages.filter((m) => m.status === "unread").length,
-    },
-    {
-      key: "read" as const,
-      label: "Read",
-      count: messages.filter((m) => m.status === "read").length,
-    },
-    {
-      key: "archived" as const,
-      label: "Archived",
-      count: messages.filter((m) => m.status === "archived").length,
-    },
-  ];
+  const tabs = useMemo(() => {
+    return TABS.map((t) => ({
+      key: t.key,
+      label: t.label,
+      count: t.key === activeTab ? totalCount : undefined,
+    }));
+  }, [activeTab, totalCount]);
 
   const stats = useMemo(() => {
-    const unread = messages.filter((m) => m.status === "unread").length;
     return [
-      { label: "Inbox", value: messages.length.toLocaleString(), hint: "All messages" },
-      { label: "Unread", value: unread.toLocaleString(), hint: "Needs attention", tone: unread ? ("amber" as const) : undefined },
-      { label: "Resolved", value: messages.filter((m) => m.status === "read").length.toLocaleString(), hint: "Read / replied", tone: "green" as const },
-      { label: "Archived", value: messages.filter((m) => m.status === "archived").length.toLocaleString(), hint: "Hidden" },
+      { label: "Messages", value: totalCount.toLocaleString(), hint: "In current filter" },
+      { label: "Loaded", value: messages.length.toLocaleString(), hint: "In memory" },
+      { label: "Status", value: activeTab.toUpperCase(), hint: "Active filter", tone: activeTab === "unread" ? ("amber" as const) : undefined },
     ];
-  }, [messages]);
+  }, [totalCount, messages.length, activeTab]);
 
   return (
     <div className="space-y-8">
@@ -146,9 +139,9 @@ const AdminContactMessages = () => {
         description="Customer contact form submissions — triage, reply, and resolve from one pane."
         actions={
           <div className="hidden md:flex items-center gap-2">
-            <PulseDot tone={stats[1].value === "0" ? "green" : "amber"} />
+            <PulseDot tone={totalCount === 0 ? "green" : "amber"} />
             <MaisonEyebrow>
-              {stats[1].value === "0" ? "Inbox zero" : `${stats[1].value} unread`}
+              {totalCount === 0 ? "Inbox zero" : `${totalCount} in view`}
             </MaisonEyebrow>
           </div>
         }
@@ -170,7 +163,7 @@ const AdminContactMessages = () => {
           layoutId="messages-tabs"
           tabs={tabs}
           value={activeTab}
-          onChange={(v) => setActiveTab(v)}
+          onChange={(v) => setActiveTab(v as TabKey)}
         />
       </div>
 
@@ -188,7 +181,7 @@ const AdminContactMessages = () => {
               <AdminEmptyState index="00" title="Unable to load messages" />
             </div>
           )}
-          {!isLoading && !error && filtered.length === 0 && (
+          {!isLoading && !error && messages.length === 0 && (
             <div className="p-6">
               <AdminEmptyState
                 index="—"
@@ -197,62 +190,83 @@ const AdminContactMessages = () => {
               />
             </div>
           )}
-          {!isLoading && !error && filtered.length > 0 && (
-            <ul className="divide-y divide-ink/8 max-h-[70vh] overflow-y-auto">
-              {filtered.map((m) => {
-                const isActive = m._id === selectedId;
-                const isUnread = m.status === "unread";
-                return (
-                  <li key={m._id}>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedId(m._id)}
-                      className={cn(
-                        "w-full text-left flex items-start gap-3 px-5 py-4 transition-colors",
-                        isActive ? "bg-ink/[0.04]" : "hover:bg-ink/[0.02]",
-                      )}
-                    >
-                      <span
+          {!isLoading && !error && messages.length > 0 && (
+            <>
+              <ul className="divide-y divide-ink/8 max-h-[70vh] overflow-y-auto">
+                {messages.map((m) => {
+                  const isActive = m._id === selectedId;
+                  const isUnread = m.status === "unread";
+                  return (
+                    <li key={m._id}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(m._id)}
                         className={cn(
-                          "mt-2 h-2 w-2 rounded-full shrink-0",
-                          isUnread ? "bg-amber-500" : "bg-ink/15",
+                          "w-full text-left flex items-start gap-3 px-5 py-4 transition-colors",
+                          isActive ? "bg-ink/[0.04]" : "hover:bg-ink/[0.02]",
                         )}
-                      />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-baseline justify-between gap-3 mb-1">
+                      >
+                        <span
+                          className={cn(
+                            "mt-2 h-2 w-2 rounded-full shrink-0",
+                            isUnread ? "bg-amber-500" : "bg-ink/15",
+                          )}
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-baseline justify-between gap-3 mb-1">
+                            <p
+                              className={cn(
+                                "text-sm truncate",
+                                isUnread ? "font-semibold text-ink" : "text-ink/75",
+                              )}
+                            >
+                              {m.name}
+                            </p>
+                            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/45 whitespace-nowrap shrink-0">
+                              {fmtDate(m.createdAt)}
+                            </span>
+                          </div>
                           <p
                             className={cn(
                               "text-sm truncate",
-                              isUnread ? "font-semibold text-ink" : "text-ink/75",
+                              isUnread ? "text-ink" : "text-ink/65",
                             )}
                           >
-                            {m.name}
+                            {m.subject || "(No subject)"}
                           </p>
-                          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/45 whitespace-nowrap shrink-0">
-                            {fmtDate(m.createdAt)}
-                          </span>
+                          <p className="text-xs text-ink/50 truncate mt-1">{m.message}</p>
                         </div>
-                        <p
+                        <ChevronRight
                           className={cn(
-                            "text-sm truncate",
-                            isUnread ? "text-ink" : "text-ink/65",
+                            "h-4 w-4 shrink-0 transition-colors mt-2",
+                            isActive ? "text-ink" : "text-ink/25",
                           )}
-                        >
-                          {m.subject || "(No subject)"}
-                        </p>
-                        <p className="text-xs text-ink/50 truncate mt-1">{m.message}</p>
-                      </div>
-                      <ChevronRight
-                        className={cn(
-                          "h-4 w-4 shrink-0 transition-colors mt-2",
-                          isActive ? "text-ink" : "text-ink/25",
-                        )}
-                      />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+                        />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {hasMore && (
+                <div className="p-4 border-t border-ink/8 text-center">
+                  <button
+                    type="button"
+                    onClick={loadMore}
+                    disabled={isLoadingMore}
+                    className="inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-sm font-medium hover:bg-ink hover:text-paper transition-colors disabled:opacity-50"
+                  >
+                    {isLoadingMore ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Loading…
+                      </>
+                    ) : (
+                      <>Load more ({totalCount - messages.length} remaining)</>
+                    )}
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </BentoCell>
 
@@ -277,7 +291,7 @@ const AdminContactMessages = () => {
               <MessagePreview
                 key={selected._id}
                 message={selected}
-                onChanged={() => mutate()}
+                onChanged={() => refresh()}
               />
             )}
           </AnimatePresence>
@@ -301,11 +315,13 @@ const MessagePreview = ({
   const update = async (kind: "read" | "archive") => {
     setActing(kind);
     try {
-      await adminApi.updateContactMessage(message._id, { status: "resolved" });
+      await adminApi.updateContactMessage(message._id, {
+        status: kind === "archive" ? "archived" : "resolved",
+      });
       toast.success(kind === "read" ? "Marked as read" : "Archived");
       onChanged();
-    } catch (e: any) {
-      toast.error(e?.message ?? "Action failed");
+    } catch (e: unknown) {
+      toast.error((e as Error)?.message ?? "Action failed");
     } finally {
       setActing(null);
     }
@@ -321,7 +337,7 @@ const MessagePreview = ({
     >
       <div className="px-7 pt-7 pb-5 border-b border-ink/10">
         <MaisonEyebrow>{fmtDate(message.createdAt)} · {fmtTime(message.createdAt)}</MaisonEyebrow>
-        <h2 className="font-v3-display text-2xl md:text-3xl tracking-[-0.01em] text-ink mt-3">
+        <h2 className="font-modern-display text-2xl md:text-3xl tracking-[-0.01em] text-ink mt-3">
           {message.subject || "(No subject)"}
         </h2>
         <div className="mt-3 flex items-center gap-3 flex-wrap">

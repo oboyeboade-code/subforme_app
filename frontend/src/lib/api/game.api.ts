@@ -1,4 +1,5 @@
-import { apiRequest, ApiResponse } from "./client";
+import { ApiResponse } from "./client";
+import { api } from "./client";
 
 export type StartResponse = {
   sessionId: string;
@@ -32,11 +33,7 @@ export type SpiderSessionState = {
 
 export const gameApi = {
   startSpiderHunt(difficulty: string): Promise<ApiResponse<StartResponse>> {
-    return apiRequest("/api/games/spider-hunt/start", {
-      method: "POST",
-      body: JSON.stringify({ difficulty }),
-      headers: { "Content-Type": "application/json" },
-    });
+    return api.post<StartResponse>("/api/games/spider-hunt/start", { difficulty });
   },
 
   playSpiderHunt(payload: {
@@ -44,20 +41,12 @@ export const gameApi = {
     choice: number;
     difficulty: string;
   }): Promise<ApiResponse<PlayResponse>> {
-    return apiRequest("/api/games/spider-hunt/play", {
-      method: "POST",
-      body: JSON.stringify(payload),
-      headers: { "Content-Type": "application/json" },
-    });
+    return api.post<PlayResponse>("/api/games/spider-hunt/play", payload);
   },
 
   cashoutSpiderHunt(payload: {
     sessionId: string;
   }): Promise<ApiResponse<CashoutResponse>> {
-    return apiRequest("/api/games/spider-hunt/cashout", {
-      method: "POST",
-      body: JSON.stringify(payload),
-      headers: { "Content-Type": "application/json" },
-    });
+    return api.post<CashoutResponse>("/api/games/spider-hunt/cashout", payload);
   },
 };

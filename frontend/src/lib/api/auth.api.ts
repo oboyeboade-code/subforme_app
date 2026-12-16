@@ -1,4 +1,4 @@
-import { apiRequest, ApiResponse } from "./client";
+import { api, type ApiResponse } from "./client";
 
 export type UserRole = "customer" | "vendor" | "admin" | "super-admin";
 
@@ -8,6 +8,8 @@ export interface IBaseUser {
   phone?: string;
   role: UserRole;
   emailVerified: boolean;
+  /** Preferred design, when the account has saved one. */
+  uiVersion?: "editorial" | "modern";
   lastSignInAt?: string;
   createdAt: string;
   updatedAt: string;
@@ -26,7 +28,7 @@ export interface ICartItem {
 
 export interface IWishlistItem {
   id: string;
-  qty: number;
+  qty: 1;
 }
 
 export interface ICustomer extends IBaseUser {
@@ -37,10 +39,11 @@ export interface ICustomer extends IBaseUser {
   totalSpentNaira?: number;
   referralCode?: string;
   preferredPaymentChannel?: string;
+  subscriptions?: string[];
 }
 
 export interface IVendor extends IBaseUser {
-  vendorBusinessId?: string;
+  vendorBusinessIds?: string[];
   isOwner?: boolean;
   totalRedemptions?: number;
   lastActiveAt?: string;
@@ -60,7 +63,7 @@ export type User = IAdmin | ICustomer | IVendor | ISuperAdmin | IBaseUser;
 
 type LoginResponse = {
   role: UserRole;
-  token: string;
+  uiVersion?: "editorial" | "modern";
 };
 
 type MeResponse = {
@@ -69,48 +72,30 @@ type MeResponse = {
 
 export const authApi = {
   login(email: string, password: string): Promise<ApiResponse<LoginResponse>> {
-    return apiRequest<LoginResponse>("/api/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
+    return api.post<LoginResponse>("/api/login", { email, password });
   },
 
   register(payload: Record<string, unknown>): Promise<ApiResponse<void>> {
-    return apiRequest<void>("/api/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+    return api.post<void>("/api/register", payload);
   },
 
   logout(): Promise<ApiResponse<void>> {
-    return apiRequest<void>("/api/logout", {
-      method: "POST",
-    });
+    return api.post<void>("/api/logout");
   },
 
   forgotPassword(email: string): Promise<ApiResponse<void>> {
-    return apiRequest<void>("/api/forgot-password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    });
+    return api.post<void>("/api/forgot-password", { email });
   },
 
   resetPassword(token: string, password: string): Promise<ApiResponse<void>> {
-    return apiRequest<void>("/api/reset-password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token, password }),
-    });
+    return api.post<void>("/api/reset-password", { token, password });
   },
 
   me(): Promise<ApiResponse<MeResponse>> {
-    return apiRequest<MeResponse>("/api/me");
+    return api.get<MeResponse>("/api/me");
   },
 
-  getUserRole(): Promise<ApiResponse<UserRole>> {
-    return apiRequest<UserRole>("/api/role");
+  getUserRole(): Promise<ApiResponse<UserRole | undefined>> {
+    return api.get<UserRole | undefined>("/api/role");
   },
 };

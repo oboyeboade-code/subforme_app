@@ -1,29 +1,29 @@
 type Role = "customer" | "vendor" | "admin" | "super-admin";
-// type UIVersion = "editorial" | "v3";
 
 type GetRouteParams = {
   role: Role;
-  useV3?: boolean;
+  useModern?: boolean;
+  preferredSkin?: "modern" | "editorial";
 };
 
 export function getRouteForRole({
   role,
-  useV3 = false,
+  useModern = false,
+  preferredSkin,
 }: GetRouteParams): string {
-    switch (role) {
+  const isModern = preferredSkin ? preferredSkin === "modern" : useModern;
+  switch (role) {
     case "customer":
-        return useV3 ? "/v3/app" : "/app";
+      return isModern ? "/app" : "/editorial/app";
 
     case "vendor":
-        return useV3
-        ? "/v3/vendor"
-        : "/vendor";
+      return isModern ? "/vendor" : "/editorial/vendor";
 
     case "admin":
     case "super-admin":
-        return "/admin";
+      return "/admin";
 
     default:
-        throw new Error(`Unknown role: ${role}`);
-    }
+      throw new Error(`Unknown role: ${role}`);
+  }
 }

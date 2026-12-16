@@ -1,4 +1,7 @@
 
-export const ResizablePanelGroup = (props: any) => props.children ?? null;
-export const ResizablePanel = (props: any) => props.children ?? null;
+import type { PropsWithChildren } from "react";
+type ResizableProps = PropsWithChildren<Record<string, unknown>>;
+
+export const ResizablePanelGroup = (props: ResizableProps) => props.children ?? null;
+export const ResizablePanel = (props: ResizableProps) => props.children ?? null;
 export const ResizableHandle = () => null;
