@@ -1,12 +1,13 @@
 import { Request, Response, NextFunction } from "express";
 import { AppError } from "../../middleware/errorMiddleware.js";
+import { env } from "../../config/env.js";
 import { authService } from "./auth.service.js";
 
-const isProduction = process.env.NODE_ENV === "production";
+const isProduction = env.nodeEnv === "production";
 // The frontend reaches the API through a same-origin proxy (/api → Render, see
 // frontend/vercel.json), so the cookie is first-party and "lax" is enough.
 // Set COOKIE_SAMESITE=none only if the frontend calls the API on another domain.
-const sameSite = process.env.COOKIE_SAMESITE === "none" ? ("none" as const) : ("lax" as const);
+const sameSite = env.cookieSameSite;
 const cookieOptions = {
   httpOnly: true,
   secure: isProduction,
@@ -101,7 +102,7 @@ export const authController = {
     try {
       await authService.forgotPassword(
         requireEmail((req.body ?? {}).email),
-        process.env.CLIENT_URL ?? ""
+        env.clientUrl ?? ""
       );
       res.status(200).json({ status: "success", message: "Reset link sent to email" });
     } catch (error) {

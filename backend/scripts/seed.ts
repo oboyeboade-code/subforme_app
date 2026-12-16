@@ -1,4 +1,4 @@
-import "../src/config/env.js";
+import { env } from "../src/config/env.js";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import {
@@ -51,7 +51,7 @@ if (shouldHelp) {
   process.exit(0);
 }
 
-const mongoUri = process.env.MONGO_URI;
+const mongoUri = env.mongoUri;
 if (!mongoUri && !isDryRun && !isValidateOnly) {
   throw new Error("MONGO_URI is required. Copy .env.example to .env or inject it in the environment.");
 }

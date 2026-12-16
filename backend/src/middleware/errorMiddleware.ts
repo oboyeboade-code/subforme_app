@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from "express";
+import { env } from "../config/env.js";
 
 export class AppError extends Error {
   public statusCode: number;
@@ -58,6 +59,6 @@ export const globalErrorHandler = (
     status,
     message,
     ...(errors && { errors }),
-    ...(process.env.NODE_ENV === "development" && { stack: err.stack }),
+    ...(env.nodeEnv === "development" && { stack: err.stack }),
   });
 };

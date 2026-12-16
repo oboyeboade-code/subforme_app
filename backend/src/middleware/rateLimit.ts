@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import { AppError } from "./errorMiddleware.js";
+import { env } from "../config/env.js";
 
 interface RateLimitOptions {
   /** Name for this limit; keeps counters for different routes apart. */
@@ -49,7 +50,7 @@ export const rateLimit = (options: RateLimitOptions): RequestHandler => {
   const message = options.message ?? "Too many requests. Please wait a moment and try again.";
 
   return (req: Request, res: Response, next: NextFunction) => {
-    if (process.env.DISABLE_RATE_LIMITS === "true") return next();
+    if (env.disableRateLimits) return next();
 
     const now = Date.now();
     const key = `${options.name}:${keyFor(req)}`;

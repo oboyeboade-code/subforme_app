@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt, { SignOptions } from "jsonwebtoken";
 import crypto from "crypto";
 import { AppError } from "../../middleware/errorMiddleware.js";
+import { env } from "../../config/env.js";
 import Blacklist from "./blacklist.model.js";
 import { sendEmail } from "../../utils/sendEmail.js";
 import { UserModel, IBaseUser, UserRole } from "../user/user.model.js";
@@ -18,7 +19,7 @@ const hashResetToken = (token: string): string =>
   crypto.createHash("sha256").update(token).digest("hex");
 
 const signToken = (payload: AuthTokenPayload): string => {
-  const secret = process.env.JWT_SECRET;
+  const secret = env.jwtSecret;
   if (!secret) throw new AppError("JWT secret missing", 500);
   const options: SignOptions = { expiresIn: "1d" };
   return jwt.sign(payload, secret, options);

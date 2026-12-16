@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -9,7 +9,7 @@ import { UIVersionProvider } from "@/components/uiversion/UIVersionContext";
 import NotFound from "@/pages/NotFound";
 
 // Pages load on demand, so each design (and the admin area) only ships its own code.
-const EdIndex = lazy(() => import("@/pages/editorial/Index"));
+const EdIndex = lazy(() => import("@/pages/editorial/Landing"));
 const EdLineup = lazy(() => import("@/pages/editorial/customer/Lineup"));
 const EdPinned = lazy(() => import("@/pages/editorial/customer/Pinned"));
 const EdLogin = lazy(() => import("@/pages/editorial/customer/Login"));
@@ -34,7 +34,7 @@ const EdVendorHome = lazy(() => import("@/pages/editorial/vendor/VendorHome"));
 const EdVendorDashboard = lazy(() => import("@/pages/editorial/vendor/VendorDashboard"));
 const EdVendorEarnings = lazy(() => import("@/pages/editorial/vendor/VendorEarnings"));
 const EdProviderDetail = lazy(() => import("@/pages/editorial/customer/ProviderDetail"));
-const Index = lazy(() => import("@/pages/modern/Index"));
+const Index = lazy(() => import("@/pages/modern/Landing"));
 const Login = lazy(() => import("@/pages/modern/customer/Login"));
 const Register = lazy(() => import("@/pages/modern/customer/Register"));
 const ForgotPassword = lazy(() => import("@/pages/modern/customer/ForgotPassword"));
@@ -80,6 +80,12 @@ const VendorLayout = lazy(() => import("@/components/modern/VendorLayout"));
 const AdminLayout = lazy(() => import("@/components/admin/AdminLayout"));
 
 const queryClient = new QueryClient();
+
+// Older Paystack transactions may still redirect to the retired /v3 callback.
+const LegacyPaidRedirect = () => {
+  const { search } = useLocation();
+  return <Navigate to={`/app/paid${search}`} replace />;
+};
 
 export default function App() {
   return (
@@ -165,6 +171,8 @@ export default function App() {
                   <Route path="dashboard" element={<VendorDashboard />} />
                   <Route path="earnings" element={<VendorEarnings />} />
                 </Route>
+
+                <Route path="/v3/app/paid" element={<LegacyPaidRedirect />} />
 
                 <Route path="/admin/login" element={<AdminLogin />} />
                 <Route path="/admin/forgot-password" element={<AdminForgotPassword />} />

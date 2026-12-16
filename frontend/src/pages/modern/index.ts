@@ -1,3 +1,3 @@
-export { default as Index } from "./Index.tsx";
+export { default as Index } from "./Landing.tsx";
 export * from "./customer";
 export * from "./vendor";

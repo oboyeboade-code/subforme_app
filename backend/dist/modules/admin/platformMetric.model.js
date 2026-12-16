@@ -1,4 +1,0 @@
-// Platform metrics are owned by the home module. This compatibility export keeps
-// the admin module importable without registering a second model named PlatformMetric.
-export { PlatformMetricModel } from "../home/home.model.js";
-//# sourceMappingURL=platformMetric.model.js.map

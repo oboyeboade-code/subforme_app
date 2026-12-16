@@ -6,6 +6,7 @@ import { OrderModel } from "../order/order.model.js";
 import { ServiceModel } from "../service/service.model.js";
 import { fulfilOrder } from "../order/order.fulfilment.js";
 import { AppError } from "../../middleware/errorMiddleware.js";
+import { env } from "../../config/env.js";
 import { ok } from "../../utils/respond.js";
 
 interface PaymentItem {
@@ -15,8 +16,8 @@ interface PaymentItem {
   date?: string;
 }
 
-// Allowed frontend callback paths for payment redirects (includes legacy /v3 path for compatibility)
-const ALLOWED_CALLBACK_PATHS = new Set(["/app/paid", "/editorial/customer/paid", "/v3/app/paid"]);
+// Allowed frontend callback paths for payment redirects.
+const ALLOWED_CALLBACK_PATHS = new Set(["/app/paid", "/editorial/app/paid"]);
 
 const isPaymentItem = (item: unknown): item is PaymentItem => {
   if (!item || typeof item !== "object") return false;
@@ -172,7 +173,7 @@ export const initPaystack = async (
       throw new AppError("Invalid voucher code", 400);
     }
 
-    const secret = process.env.PAYSTACK_SECRET_KEY;
+    const secret = env.paystackSecretKey;
     if (!secret) throw new AppError("Paystack not configured", 500);
 
     const { items, subtotal } = await priceItems(parsePaymentItems(bodyRecord.items));
@@ -206,7 +207,7 @@ export const initPaystack = async (
       typeof callbackPath === "string" && ALLOWED_CALLBACK_PATHS.has(callbackPath)
         ? callbackPath
         : "/app/paid";
-    const clientUrl = process.env.CLIENT_URL || "http://localhost:8080";
+    const clientUrl = env.clientUrl || "http://localhost:8080";
     const callbackUrl = `${clientUrl}${safePath}?ref=${encodeURIComponent(reference)}`;
 
     if (total === 0) {
@@ -345,7 +346,7 @@ export const verifyPaystack = async (
       return;
     }
 
-    const secret = process.env.PAYSTACK_SECRET_KEY;
+    const secret = env.paystackSecretKey;
     if (!secret) throw new AppError("Paystack not configured", 500);
 
     const response = await fetch(
@@ -376,7 +377,7 @@ export const verifyPaystack = async (
 
 /** POST /api/webhooks/paystack */
 export const paystackWebhook = async (req: Request, res: Response): Promise<void> => {
-  const secret = process.env.PAYSTACK_SECRET_KEY;
+  const secret = env.paystackSecretKey;
   if (!secret || !Buffer.isBuffer(req.body)) {
     res.sendStatus(500);
     return;

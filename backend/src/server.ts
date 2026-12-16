@@ -1,4 +1,4 @@
-import "./config/env.js";
+import { env } from "./config/env.js";
 import express, { Request, Response } from "express";
 import mongoose from "mongoose";
 import cookieParser from "cookie-parser";
@@ -25,30 +25,17 @@ import homeRoutes from "./modules/home/home.routes.js";
 import cartRoutes from "./modules/cart/cart.routes.js";
 import wishlistRoutes from "./modules/wishlist/wishlist.routes.js";
 import spiderHuntRoutes from "./modules/game/spiderHunt.routes.js";
-// import cron from 'node-cron';
-// import { homeService } from './modules/home/home.service.js';
 import { globalErrorHandler } from "./middleware/errorMiddleware.js";
 import { startFulfilmentRetryJob } from "./modules/order/order.fulfilment.js";
 
 const app = express();
 // Requests arrive via Vercel's proxy and then Render's load balancer, so the
 // real client IP is 2 hops back. Rate limits are keyed on it.
-app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS ?? 2));
+app.set("trust proxy", env.trustProxyHops);
 app.disable("x-powered-by");
 
-const PORT: number = Number(process.env.PORT) || 5000;
-const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:8080";
-
-// Sync metrics every hour
-// cron.schedule('0 0 * * 0', async () => {
-//   console.log('[Cron] Starting Platform Metrics sync...');
-//   try {
-//     await homeService.syncPlatformMetrics();
-//     console.log('[Cron] Platform Metrics sync successful.');
-//   } catch (error) {
-//     console.error('[Cron] Platform Metrics sync failed:', error);
-//   }
-// });
+const PORT = env.port;
+const CLIENT_URL = env.clientUrl || "http://localhost:8080";
 
 // CRITICAL: Raw body for webhook BEFORE express.json()
 app.use("/api/webhooks/paystack", express.raw({ type: "application/json" }));
@@ -103,7 +90,7 @@ app.get("/health", (_req: Request, res: Response) => {
 
 app.use(globalErrorHandler);
 
-const mongoUri = process.env.MONGO_URI;
+const mongoUri = env.mongoUri;
 if (!mongoUri) {
   console.error("MONGO_URI missing");
   process.exit(1);
@@ -125,7 +112,7 @@ async function assertTransactionsSupported(): Promise<void> {
     "MongoDB is running as a standalone server. Coins, voucher purchases and game cashouts need " +
     "transactions, which require a replica set. Use MongoDB Atlas, or start mongod with --replSet " +
     "and run rs.initiate() once.";
-  if (process.env.ALLOW_STANDALONE_MONGO === "true") {
+  if (env.allowStandaloneMongo) {
     console.warn(`[startup] ${message} Continuing because ALLOW_STANDALONE_MONGO=true.`);
     return;
   }
@@ -137,7 +124,6 @@ mongoose
   .then(async () => {
     await assertTransactionsSupported();
     startFulfilmentRetryJob();
-    // await homeService.syncPlatformMetrics(); // run immediately
     app.listen(PORT, () => {
       console.log(`Server running on ${PORT}`);
     });

@@ -31,6 +31,8 @@ The server loads `.env` through `src/config/env.ts`. In production, inject these
 | `PAYSTACK_SECRET_KEY` | Paystack server-side secret |
 | `TRUST_PROXY_HOPS` | Optional proxy hop count for client IPs; defaults to `2` for Vercel → Render |
 | `COOKIE_SAMESITE` | Optional cookie override; defaults to `lax`, set `none` only for cross-domain frontends |
+| `DISABLE_RATE_LIMITS` | Optional; set `true` to disable in-memory rate limits for local testing |
+| `ALLOW_STANDALONE_MONGO` | Optional; set `true` to start without a replica set (transactions will fail at runtime) |
 
 ## Commands
 

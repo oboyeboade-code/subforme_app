@@ -8,6 +8,8 @@
  *   EMAIL          – verified sender address in Brevo (Senders, domains & dedicated IPs)
  *   EMAIL_FROM_NAME (optional) – display name, defaults to "Subforme"
  */
+import { env } from "../config/env.js";
+
 const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
 const SEND_TIMEOUT_MS = 10_000;
 
@@ -19,8 +21,8 @@ export interface EmailMessage {
 }
 
 export const sendEmail = async ({ to, subject, html, text }: EmailMessage): Promise<void> => {
-  const apiKey = process.env.BREVO_API_KEY;
-  const senderEmail = process.env.EMAIL;
+  const apiKey = env.brevoApiKey;
+  const senderEmail = env.email;
   if (!apiKey || !senderEmail) {
     throw new Error("Email is not configured: BREVO_API_KEY and EMAIL are required");
   }
@@ -33,7 +35,7 @@ export const sendEmail = async ({ to, subject, html, text }: EmailMessage): Prom
       accept: "application/json",
     },
     body: JSON.stringify({
-      sender: { email: senderEmail, name: process.env.EMAIL_FROM_NAME || "Subforme" },
+      sender: { email: senderEmail, name: env.emailFromName },
       to: [{ email: to }],
       subject,
       htmlContent: html,
