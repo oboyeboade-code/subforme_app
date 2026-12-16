@@ -26,8 +26,20 @@ export const MODERN_STEPS: Step[] = [
 ];
 
 export const MODERN_FAQS: Faq[] = [
-  { q: "What if my network fails?", a: "Your codes are already in your inbox. Read one out — no transfer needed." },
-  { q: "Can a code be used twice?", a: "No. Every code is single-use and locked to the issuing vendor." },
-  { q: "Can I refund unused codes?", a: "Not for cash. Unused value converts to Subforme coins, spendable elsewhere." },
-  { q: "How do I become a vendor?", a: "Vendors are invite-only. Reach out via the vendor portal and our team will onboard you." },
+  {
+    q: "What if my network fails?",
+    a: "Your codes are already in your inbox. Read one out — no transfer needed.",
+  },
+  {
+    q: "Can a code be used twice?",
+    a: "No. Every code is single-use and locked to the issuing vendor.",
+  },
+  {
+    q: "Can I refund unused codes?",
+    a: "Not for cash. Unused value converts to Subforme coins, spendable elsewhere.",
+  },
+  {
+    q: "How do I become a vendor?",
+    a: "Vendors are invite-only. Reach out via the vendor portal and our team will onboard you.",
+  },
 ];

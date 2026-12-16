@@ -1,4 +1,10 @@
-import { ReactNode, ButtonHTMLAttributes, InputHTMLAttributes, forwardRef, type ElementType } from "react";
+import {
+  ReactNode,
+  ButtonHTMLAttributes,
+  InputHTMLAttributes,
+  forwardRef,
+  type ElementType,
+} from "react";
 import { cn } from "@/lib/utils";
 import { Slot } from "@radix-ui/react-slot";
 
@@ -15,10 +21,7 @@ export const Card = ({
   as?: ElementType;
   [k: string]: unknown;
 }) => (
-  <Tag
-    className={cn("modern-card p-6", interactive && "cursor-pointer", className)}
-    {...rest}
-  >
+  <Tag className={cn("modern-card p-6", interactive && "cursor-pointer", className)} {...rest}>
     {children}
   </Tag>
 );
@@ -27,7 +30,7 @@ export const Pill = ({
   children,
   tone = "ink",
   className,
-...props
+  ...props
 }: React.HTMLAttributes<HTMLSpanElement> & {
   tone?: "ink" | "red" | "orange" | "green" | "paper";
 }) => {
@@ -41,7 +44,7 @@ export const Pill = ({
 
   return (
     <span
-     {...props}
+      {...props}
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium",
         map[tone],
@@ -53,7 +56,7 @@ export const Pill = ({
   );
 };
 
-type BtnVariant = "primary" | "ghost" | "ink" | "soft" | "outline"; 
+type BtnVariant = "primary" | "ghost" | "ink" | "soft" | "outline";
 type BtnSize = "sm" | "md" | "lg";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -74,9 +77,9 @@ export const Button = ({
   asChild = false,
   isLoading = false,
   disabled,
- ...rest
+  ...rest
 }: ButtonProps) => {
-  const Comp = asChild? Slot : "button";
+  const Comp = asChild ? Slot : "button";
 
   const sizes: Record<BtnSize, string> = {
     sm: "px-3.5 py-1.5 text-sm",
@@ -88,17 +91,13 @@ export const Button = ({
     primary:
       "text-paper bg-gradient-to-br from-print-red to-print-orange shadow-[0_10px_24px_-10px_hsl(var(--print-red)/0.55)] hover:brightness-105 hover:-translate-y-0.5",
 
-    ghost:
-      "text-ink bg-paper/60 border border-ink/15 hover:bg-paper hover:border-ink/30",
+    ghost: "text-ink bg-paper/60 border border-ink/15 hover:bg-paper hover:border-ink/30",
 
-    ink:
-      "text-paper bg-ink hover:bg-ink/85",
+    ink: "text-paper bg-ink hover:bg-ink/85",
 
-    soft:
-      "text-ink bg-ink/[0.06] hover:bg-ink/[0.1] border border-transparent",
+    soft: "text-ink bg-ink/[0.06] hover:bg-ink/[0.1] border border-transparent",
 
-    outline: 
-      "text-ink bg-transparent border border-ink/20 hover:bg-ink/[0.06] hover:border-ink/30",
+    outline: "text-ink bg-transparent border border-ink/20 hover:bg-ink/[0.06] hover:border-ink/30",
   };
 
   return (
@@ -113,7 +112,7 @@ export const Button = ({
       )}
       {...rest}
     >
-      {isLoading? "Loading…" : children}
+      {isLoading ? "Loading…" : children}
     </Comp>
   );
 };
@@ -122,27 +121,22 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   hint?: string;
   error?: string;
-  icon?: React.ReactNode; 
+  icon?: React.ReactNode;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, hint, error, icon, className, id,...rest }, ref) => {
+  ({ label, hint, error, icon, className, id, ...rest }, ref) => {
     const inputId = id || rest.name;
     return (
       <div className="w-full">
         {label && (
-          <label
-            htmlFor={inputId}
-            className="block text-xs font-medium text-ink/70 mb-1.5"
-          >
+          <label htmlFor={inputId} className="block text-xs font-medium text-ink/70 mb-1.5">
             {label}
           </label>
         )}
-        <div className="relative"> 
+        <div className="relative">
           {icon && (
-            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/50">
-              {icon}
-            </div>
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/50">{icon}</div>
           )}
           <input
             ref={ref}
@@ -150,19 +144,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             className={cn(
               "w-full rounded-xl border border-ink/12 bg-paper px-4 py-3 text- text-ink placeholder:text-ink/35 transition-all",
               "focus:outline-none focus:border-print-red/40 focus:ring-4 focus:ring-print-red/10",
-              icon && "pl-10", 
+              icon && "pl-10",
               error && "border-print-red/60 focus:border-print-red focus:ring-print-red/15",
               className,
             )}
             {...rest}
           />
         </div>
-        {hint &&!error && (
-          <p className="mt-1.5 text- text-ink/55">{hint}</p>
-        )}
-        {error && (
-          <p className="mt-1.5 text- text-print-red">{error}</p>
-        )}
+        {hint && !error && <p className="mt-1.5 text- text-ink/55">{hint}</p>}
+        {error && <p className="mt-1.5 text- text-print-red">{error}</p>}
       </div>
     );
   },
@@ -183,17 +173,13 @@ export const SectionHeader = ({
 }) => (
   <div className={`mb-8 flex items-end justify-between gap-4 flex-wrap ${className}`}>
     <div>
-      {eyebrow && (
-        <p className="text-sm font-medium text-print-red">{eyebrow}</p>
-      )}
-      <h2 className="font-modern-display mt-2 text-3xl md:text-4xl tracking-tight">
-        {title}
-      </h2>
+      {eyebrow && <p className="text-sm font-medium text-print-red">{eyebrow}</p>}
+      <h2 className="font-modern-display mt-2 text-3xl md:text-4xl tracking-tight">{title}</h2>
     </div>
     {meta && <p className="text-sm text-ink/55">{meta}</p>}
   </div>
 );
 
 export const Divider = ({ className }: { className?: string }) => (
-  <div className={cn( "modern-divider", className)} />
+  <div className={cn("modern-divider", className)} />
 );

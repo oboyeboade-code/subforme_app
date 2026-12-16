@@ -5,14 +5,14 @@ import { ArrowRight, Loader2, ArrowLeft } from "lucide-react";
 import useSWR from "swr";
 import { Card, Input, Button, Pill } from "@/components/modern/UI";
 import { serviceApi, bookingApi, getVendorBusinessName, type Service } from "@/lib/api/";
+import { errorMessage } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 
 const KEYS = {
   SERVICES: "customer/services",
 } as const;
 
-const fetchServices = () =>
-  serviceApi.listServices().then((res) => res.data.services || []);
+const fetchServices = () => serviceApi.listServices().then((res) => res.data.services || []);
 
 const Book = () => {
   const navigate = useNavigate();
@@ -33,9 +33,7 @@ const Book = () => {
   const serviceId = searchParams.get("serviceId") || searchParams.get("ServiceId");
   const selectedService = services.find((o) => o._id === serviceId);
 
-  const vendorName = selectedService
-    ? getVendorBusinessName(selectedService.vendorBusinessId)
-    : "";
+  const vendorName = selectedService ? getVendorBusinessName(selectedService.vendorBusinessId) : "";
 
   const tags = Array.isArray(selectedService?.tags)
     ? selectedService?.tags.join(", ")
@@ -58,10 +56,10 @@ const Book = () => {
       });
 
       navigate("/app/bookings");
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         title: "Booking failed",
-        description: err.message || "Please try again",
+        description: errorMessage(err, "Please try again"),
         variant: "destructive",
       });
     } finally {
@@ -115,9 +113,22 @@ const Book = () => {
           )}
 
           <form onSubmit={onSubmit} className="space-y-4">
-            <Input name="name" label="Full name" placeholder="Ada Aluwe" required disabled={loading} />
+            <Input
+              name="name"
+              label="Full name"
+              placeholder="Ada Aluwe"
+              required
+              disabled={loading}
+            />
 
-            <Input name="email" type="email" label="Email" placeholder="ada@mail.com" required disabled={loading} />
+            <Input
+              name="email"
+              type="email"
+              label="Email"
+              placeholder="ada@mail.com"
+              required
+              disabled={loading}
+            />
 
             <label className="block">
               <span className="block text-xs font-medium text-ink/70 mb-1.5">Select location</span>

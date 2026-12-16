@@ -1,16 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import {
-  Calendar,
-  Building2,
-  ChevronDown,
-  ArrowRight,
-  Loader2,
-  CalendarCheck,
-} from "lucide-react";
+import { Calendar, Building2, ChevronDown, ArrowRight, Loader2, CalendarCheck } from "lucide-react";
 import { Card, Pill, Button } from "@/components/modern/UI";
 import { bookingApi, type Booking, type IBookingVendor, type IBookingService } from "@/lib/api/";
+import { errorMessage } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 
 const STATUS_FILTERS = [
@@ -88,10 +82,10 @@ const BookingHistory = () => {
 
       setNextCursor(pagination.nextCursor);
       setHasMore(pagination.hasMore);
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         title: "Could not load bookings",
-        description: err.message || "Please refresh or try again later.",
+        description: errorMessage(err, "Please refresh or try again later."),
         variant: "destructive",
       });
     } finally {
@@ -108,19 +102,17 @@ const BookingHistory = () => {
     try {
       setCancellingId(id);
       await bookingApi.cancelBooking(id);
-      setBookings((prev) =>
-        prev.map((b) => (b._id === id ? { ...b, status: "cancelled" } : b))
-      );
+      setBookings((prev) => prev.map((b) => (b._id === id ? { ...b, status: "cancelled" } : b)));
       toast({
         title: "Booking cancelled",
         description: "Your reservation has been cancelled.",
         variant: "default",
       });
       setConfirmCancelId(null);
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         title: "Failed to cancel booking",
-        description: err.message || "An error occurred while cancelling.",
+        description: errorMessage(err, "An error occurred while cancelling."),
         variant: "destructive",
       });
     } finally {
@@ -196,9 +188,7 @@ const BookingHistory = () => {
           </div>
           <div>
             <h3 className="font-modern-display text-xl text-ink">
-              {selectedStatus === "all"
-                ? "No bookings yet"
-                : `No ${selectedStatus} bookings`}
+              {selectedStatus === "all" ? "No bookings yet" : `No ${selectedStatus} bookings`}
             </h3>
             <p className="text-sm text-ink/60 mt-1 max-w-sm mx-auto">
               {selectedStatus === "all"
@@ -227,8 +217,7 @@ const BookingHistory = () => {
             const serviceName = service?.name || "Service reservation";
             const vendorName = vendor?.businessName || "Service provider";
             const price = booking.totalPriceNaira ?? service?.priceNaira ?? 0;
-            const canCancel =
-              booking.status === "pending" || booking.status === "confirmed";
+            const canCancel = booking.status === "pending" || booking.status === "confirmed";
             const isConfirmingCancel = confirmCancelId === booking._id;
             const isCancellingThis = cancellingId === booking._id;
 
@@ -251,9 +240,7 @@ const BookingHistory = () => {
                       </div>
 
                       <div>
-                        <h2 className="font-modern-display text-xl text-ink">
-                          {serviceName}
-                        </h2>
+                        <h2 className="font-modern-display text-xl text-ink">{serviceName}</h2>
                         <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-ink/70 mt-1">
                           <span className="flex items-center gap-1.5 font-medium text-ink">
                             <Building2 className="h-3.5 w-3.5 text-ink/50" />
@@ -266,9 +253,7 @@ const BookingHistory = () => {
                         </div>
                       </div>
 
-                      {vendor?.address && (
-                        <p className="text-xs text-ink/50">{vendor.address}</p>
-                      )}
+                      {vendor?.address && <p className="text-xs text-ink/50">{vendor.address}</p>}
                     </div>
 
                     {/* Right: Price & Action */}

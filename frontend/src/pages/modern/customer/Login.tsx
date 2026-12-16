@@ -25,7 +25,7 @@ const Login = () => {
     const trimmedEmail = email.trim();
     const trimmedPassword = password.trim();
 
-    if (!trimmedEmail ||!trimmedPassword) {
+    if (!trimmedEmail || !trimmedPassword) {
       toast.error({
         title: "Missing details",
         description: "Enter both your email and password to continue.",
@@ -96,7 +96,7 @@ const Login = () => {
         <div className="relative">
           <Input
             name="password"
-            type={show? "text" : "password"}
+            type={show ? "text" : "password"}
             label="Password"
             placeholder="••••••••"
             value={password}
@@ -106,12 +106,12 @@ const Login = () => {
           />
           <button
             type="button"
-            onClick={() => setShow((s) =>!s)}
+            onClick={() => setShow((s) => !s)}
             className="absolute right-3 top-9 text-ink/50 hover:text-ink transition-colors"
-            aria-label={show? "Hide password" : "Show password"}
+            aria-label={show ? "Hide password" : "Show password"}
             tabIndex={-1}
           >
-            {show? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
 
@@ -122,14 +122,8 @@ const Login = () => {
           Forgot password?
         </Link>
 
-        <Button
-          type="submit"
-          size="lg"
-          fullWidth
-          disabled={loading}
-          aria-busy={loading}
-        >
-          {loading? (
+        <Button type="submit" size="lg" fullWidth disabled={loading} aria-busy={loading}>
+          {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <>

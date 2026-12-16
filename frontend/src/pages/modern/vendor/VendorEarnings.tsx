@@ -29,7 +29,12 @@ const VendorEarnings = () => {
   });
 
   const rows = useMemo(() => earnings?.perService ?? [], [earnings]);
-  const totals = earnings?.totals ?? { grossNaira: 0, codesIssued: 0, codesUsed: 0, codesActive: 0 };
+  const totals = earnings?.totals ?? {
+    grossNaira: 0,
+    codesIssued: 0,
+    codesUsed: 0,
+    codesActive: 0,
+  };
 
   const displayName = profileData?.name || me?.vendor?.businessName || "Vendor";
   const headerLoading = loadingMe || loadingProfile;
@@ -37,7 +42,10 @@ const VendorEarnings = () => {
   const exportCsv = () => {
     const header = "service,price,codesIssued,codesUsed,codesActive,gross\n";
     const body = rows
-      .map((r) => `"${r.name}",${r.priceNaira},${r.codesIssued},${r.codesUsed},${r.codesActive},${r.grossNaira}`)
+      .map(
+        (r) =>
+          `"${r.name}",${r.priceNaira},${r.codesIssued},${r.codesUsed},${r.codesActive},${r.grossNaira}`,
+      )
       .join("\n");
     const blob = new Blob([header + body], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
@@ -64,7 +72,9 @@ const VendorEarnings = () => {
           {headerLoading ? (
             <Skeleton className="mb-3 h-5 w-32 rounded-full" />
           ) : (
-            <Pill tone="green" className="mb-3">{displayName}</Pill>
+            <Pill tone="green" className="mb-3">
+              {displayName}
+            </Pill>
           )}
           <h1 className="font-modern-display text-4xl md:text-6xl tracking-tight leading-[1.02]">
             Payout ledger
@@ -87,7 +97,9 @@ const VendorEarnings = () => {
           <>
             <Card>
               <p className="text-[11px] uppercase tracking-wider text-ink/55">Gross redeemed</p>
-              <p className="font-modern-display text-3xl text-print-green mt-2">{formatNaira(totals.grossNaira)}</p>
+              <p className="font-modern-display text-3xl text-print-green mt-2">
+                {formatNaira(totals.grossNaira)}
+              </p>
               <Button size="sm" className="mt-4" onClick={requestCashout}>
                 <Receipt className="h-3.5 w-3.5" /> Request cashout
               </Button>
@@ -99,7 +111,9 @@ const VendorEarnings = () => {
             </Card>
             <Card>
               <p className="text-[11px] uppercase tracking-wider text-ink/55">Codes used</p>
-              <p className="font-modern-display text-3xl text-print-orange mt-2">{totals.codesUsed}</p>
+              <p className="font-modern-display text-3xl text-print-orange mt-2">
+                {totals.codesUsed}
+              </p>
               <p className="mt-4 text-xs text-ink/55">Lifetime redemptions</p>
             </Card>
           </>
@@ -109,7 +123,9 @@ const VendorEarnings = () => {
       <section>
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <Pill tone="red" className="mb-2">Per service</Pill>
+            <Pill tone="red" className="mb-2">
+              Per service
+            </Pill>
             <h2 className="font-modern-display text-2xl md:text-3xl tracking-tight">
               Earnings breakdown
             </h2>
@@ -147,13 +163,22 @@ const VendorEarnings = () => {
           <Card className="p-0 overflow-hidden">
             <ul className="divide-y divide-ink/8">
               {rows.map((r) => (
-                <li key={r.serviceId} className="grid grid-cols-12 items-center gap-3 px-4 py-3.5 md:px-6 hover:bg-ink/[0.02] transition-colors">
+                <li
+                  key={r.serviceId}
+                  className="grid grid-cols-12 items-center gap-3 px-4 py-3.5 md:px-6 hover:bg-ink/[0.02] transition-colors"
+                >
                   <div className="col-span-12 md:col-span-5 min-w-0">
                     <p className="text-sm text-ink truncate">{r.name}</p>
-                    <p className="text-[11px] text-ink/45 mt-0.5">{formatNaira(r.priceNaira)} per redemption</p>
+                    <p className="text-[11px] text-ink/45 mt-0.5">
+                      {formatNaira(r.priceNaira)} per redemption
+                    </p>
                   </div>
-                  <span className="col-span-4 md:col-span-2 text-[11px] text-ink/55">{r.codesIssued} issued</span>
-                  <span className="col-span-4 md:col-span-2 text-[11px] text-print-green">{r.codesUsed} used</span>
+                  <span className="col-span-4 md:col-span-2 text-[11px] text-ink/55">
+                    {r.codesIssued} issued
+                  </span>
+                  <span className="col-span-4 md:col-span-2 text-[11px] text-print-green">
+                    {r.codesUsed} used
+                  </span>
                   <span className="col-span-4 md:col-span-3 font-modern-display text-right text-lg text-print-green">
                     {formatNaira(r.grossNaira)}
                   </span>

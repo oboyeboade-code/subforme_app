@@ -33,7 +33,10 @@ export type ServiceCode = {
 };
 
 export const codeApi = {
-  validate(authCode: string, servCode: string): Promise<ApiResponse<ServiceCodeValidationResponse>> {
+  validate(
+    authCode: string,
+    servCode: string,
+  ): Promise<ApiResponse<ServiceCodeValidationResponse>> {
     return api.post<ServiceCodeValidationResponse>("/api/services/code/validate", {
       authCode,
       servCode,

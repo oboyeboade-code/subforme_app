@@ -20,10 +20,10 @@ export const ThemeToggle = ({ variant = "modern", className }: Props) => {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const active = mounted ? theme ?? "system" : "system";
+  const active = mounted ? (theme ?? "system") : "system";
 
   if (variant === "icon") {
-    const next = (resolvedTheme === "dark" ? "light" : "dark");
+    const next = resolvedTheme === "dark" ? "light" : "dark";
     const Icon = resolvedTheme === "dark" ? Sun : Moon;
     return (
       <button
@@ -32,7 +32,7 @@ export const ThemeToggle = ({ variant = "modern", className }: Props) => {
         aria-label={`Switch to ${next} mode`}
         className={cn(
           "h-9 w-9 rounded-xl flex items-center justify-center bg-ink/[0.04] hover:bg-ink/[0.08] text-ink/70 hover:text-ink transition-colors",
-          className
+          className,
         )}
       >
         <Icon className="h-4 w-4" />
@@ -54,7 +54,7 @@ export const ThemeToggle = ({ variant = "modern", className }: Props) => {
               className={cn(
                 "flex-1 py-2.5 font-mono-display text-[10px] uppercase tracking-[0.2em] transition-colors flex items-center justify-center gap-1.5",
                 i > 0 && "border-l-2 border-ink",
-                on ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-paper-deep"
+                on ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-paper-deep",
               )}
               aria-pressed={on}
             >
@@ -79,7 +79,7 @@ export const ThemeToggle = ({ variant = "modern", className }: Props) => {
             onClick={() => setTheme(opt.value)}
             className={cn(
               "flex-1 py-2.5 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5",
-              on ? "bg-paper text-ink shadow-sm" : "text-ink/45 hover:text-ink"
+              on ? "bg-paper text-ink shadow-sm" : "text-ink/45 hover:text-ink",
             )}
             aria-pressed={on}
           >

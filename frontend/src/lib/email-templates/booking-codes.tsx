@@ -37,10 +37,7 @@ export interface BookingCodesEmailProps {
   bundles: BundleCard[];
 }
 
-export const BookingCodesEmail = ({
-  recipientName,
-  bundles,
-}: BookingCodesEmailProps) => {
+export const BookingCodesEmail = ({ recipientName, bundles }: BookingCodesEmailProps) => {
   const single = bundles.length === 1;
   return (
     <Html lang="en" dir="ltr">
@@ -52,9 +49,7 @@ export const BookingCodesEmail = ({
       </Preview>
       <Body style={body}>
         <Container style={container}>
-          <Heading style={h1}>
-            {recipientName ? `Hi ${recipientName},` : "Hi there,"}
-          </Heading>
+          <Heading style={h1}>{recipientName ? `Hi ${recipientName},` : "Hi there,"}</Heading>
           <Text style={lede}>
             {single
               ? "Your bundle is ready. Show a code at the counter to redeem."
@@ -66,8 +61,8 @@ export const BookingCodesEmail = ({
           ))}
 
           <Text style={footnote}>
-            Each code is single-use. Keep this email safe — you can also reveal
-            codes any time from your account.
+            Each code is single-use. Keep this email safe — you can also reveal codes any time from
+            your account.
           </Text>
         </Container>
       </Body>
@@ -208,11 +203,7 @@ function CodeChip({ code, used }: { code: string; used?: boolean }) {
               color: used ? "#a39e90" : "#6b6657",
             }}
           >
-            {used ? (
-              <span style={{ textDecoration: "line-through" }}>USED</span>
-            ) : (
-              "✓"
-            )}
+            {used ? <span style={{ textDecoration: "line-through" }}>USED</span> : "✓"}
           </td>
         </tr>
       </tbody>
@@ -233,8 +224,7 @@ function chunk<T>(arr: T[], size: number): T[][] {
 const ink = "#1a1a1a";
 const muted = "#8a8674";
 const paper = "#f5f1e8";
-const monoFont =
-  '"SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace';
+const monoFont = '"SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace';
 const serifFont =
   '"Söhne", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
 

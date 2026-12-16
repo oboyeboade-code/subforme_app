@@ -18,12 +18,7 @@ import {
 
 import { cn, errorMessage } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
-import {
-  cartApi,
-  serviceApi,
-  type Service,
-  type ICartItem,
-} from "@/lib/api/";
+import { cartApi, serviceApi, type Service, type ICartItem } from "@/lib/api/";
 
 /* ───────────────────────────────────────────
    KEYS & FETCHERS
@@ -60,7 +55,10 @@ const Lineup = () => {
   } = useSWR<Service[]>(KEYS.SERVICES, fetchServices, {
     ...SWR_OPTS,
     onError: (err) =>
-      toast.error({ title: "Failed to load services", description: err.message || "Try refreshing" }),
+      toast.error({
+        title: "Failed to load services",
+        description: err.message || "Try refreshing",
+      }),
   });
 
   const {
@@ -142,7 +140,10 @@ const Lineup = () => {
 
   const handleRemove = (id: string, name: string) => {
     const prev = cart;
-    mutateCart(cart.filter((c) => c.id !== id), false);
+    mutateCart(
+      cart.filter((c) => c.id !== id),
+      false,
+    );
     cartApi
       .removeFromCart(id)
       .then(() => {
@@ -365,7 +366,11 @@ const Lineup = () => {
                     className="relative h-20 w-20 shrink-0 border-2 border-ink bg-print-orange/20 flex items-center justify-center font-editorial italic text-2xl text-ink group overflow-hidden"
                   >
                     {item.image ? (
-                      <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="h-full w-full object-cover"
+                      />
                     ) : (
                       <span>{item.name.slice(0, 2).toUpperCase()}</span>
                     )}

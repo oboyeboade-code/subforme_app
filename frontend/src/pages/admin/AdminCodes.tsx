@@ -16,10 +16,7 @@ import {
   FilterBar,
   TableSurface,
 } from "@/components/admin/AdminMaisonPlus";
-import {
-  ListRowsSkeleton,
-  AdminEmptyState,
-} from "@/components/admin/AdminStates";
+import { ListRowsSkeleton, AdminEmptyState } from "@/components/admin/AdminStates";
 import { RefreshCw, Search, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -51,12 +48,9 @@ const fetchCodes = async (params: AdminListParams) => {
 };
 
 const codeEmail = (c: ServiceCode): string =>
-  typeof c.userId === "object" && c.userId
-    ? (c.userId as { email: string }).email
-    : "Customer";
+  typeof c.userId === "object" && c.userId ? (c.userId as { email: string }).email : "Customer";
 
-const codeIdentifier = (c: ServiceCode): string =>
-  c.serv_code || c.auth_code || c._id;
+const codeIdentifier = (c: ServiceCode): string => c.serv_code || c.auth_code || c._id;
 
 const statusMap: Record<string, "active" | "expired" | "used" | "unknown"> = {
   active: "active",
@@ -80,10 +74,7 @@ const AdminCodes = () => {
   const { data: overview } = useSWR("/admin/overview", () =>
     adminApi.getOverview().then((r) => r.data),
   );
-  const { data: services = [] } = useSWR<Service[]>(
-    SERVICES_KEY,
-    servicesFetcher,
-  );
+  const { data: services = [] } = useSWR<Service[]>(SERVICES_KEY, servicesFetcher);
 
   const {
     items: codes,
@@ -152,28 +143,21 @@ const AdminCodes = () => {
       label: "Code",
       width: "22%",
       render: (row: ServiceCode) => (
-        <p className="font-mono text-sm font-medium text-ink truncate">
-          {codeIdentifier(row)}
-        </p>
+        <p className="font-mono text-sm font-medium text-ink truncate">{codeIdentifier(row)}</p>
       ),
     },
     {
       key: "userId",
       label: "Customer",
       width: "25%",
-      render: (row: ServiceCode) => (
-        <p className="text-sm text-ink truncate">{codeEmail(row)}</p>
-      ),
+      render: (row: ServiceCode) => <p className="text-sm text-ink truncate">{codeEmail(row)}</p>,
     },
     {
       key: "serviceId",
       label: "Service",
       width: "22%",
       render: (row: ServiceCode) => {
-        const serviceId =
-          typeof row.serviceId === "string"
-            ? row.serviceId
-            : row.serviceId?._id;
+        const serviceId = typeof row.serviceId === "string" ? row.serviceId : row.serviceId?._id;
 
         const serviceName =
           (serviceId ? serviceNameById.get(serviceId) : undefined) ||
@@ -182,9 +166,7 @@ const AdminCodes = () => {
             : undefined) ||
           "Unknown";
 
-        return (
-          <p className="text-sm text-ink/75 truncate">{serviceName}</p>
-        );
+        return <p className="text-sm text-ink/75 truncate">{serviceName}</p>;
       },
     },
     {
@@ -193,9 +175,7 @@ const AdminCodes = () => {
       width: "13%",
       render: (row: ServiceCode) => (
         <p className="text-sm text-ink/60">
-          {row.expiresAt
-            ? new Date(row.expiresAt).toLocaleDateString("en-GB")
-            : "—"}
+          {row.expiresAt ? new Date(row.expiresAt).toLocaleDateString("en-GB") : "—"}
         </p>
       ),
     },
@@ -204,10 +184,7 @@ const AdminCodes = () => {
       label: "Status",
       width: "18%",
       render: (row: ServiceCode) => (
-        <StatusBadge
-          status={statusMap[row.status] || "unknown"}
-          label={row.status || "Unknown"}
-        />
+        <StatusBadge status={statusMap[row.status] || "unknown"} label={row.status || "Unknown"} />
       ),
     },
   ];
@@ -226,9 +203,7 @@ const AdminCodes = () => {
             onClick={handleRefreshCodes}
             disabled={refreshing}
           >
-            <RefreshCw
-              className={"h-4 w-4 " + (refreshing ? "animate-spin" : "")}
-            />
+            <RefreshCw className={"h-4 w-4 " + (refreshing ? "animate-spin" : "")} />
             {refreshing ? "Refreshing…" : "Refresh status"}
           </MaisonButton>
         }
@@ -262,29 +237,19 @@ const AdminCodes = () => {
               <span className="text-ink/45 font-normal ml-2">({codes.length} loaded)</span>
             )}
           </MaisonEyebrow>
-          {search && (
-            <MaisonEyebrow tone="muted">
-              Filtered search
-            </MaisonEyebrow>
-          )}
+          {search && <MaisonEyebrow tone="muted">Filtered search</MaisonEyebrow>}
         </div>
 
         {isLoading && <ListRowsSkeleton count={8} />}
         {!isLoading && codesErr && (
-          <Alert
-            type="error"
-            title="Unable to load codes"
-            message="Refresh or check connection."
-          />
+          <Alert type="error" title="Unable to load codes" message="Refresh or check connection." />
         )}
         {!isLoading && !codesErr && codes.length === 0 && (
           <AdminEmptyState
             index="—"
             title="No codes found"
             hint={
-              search
-                ? "Try adjusting your search terms."
-                : "No codes match this status filter."
+              search ? "Try adjusting your search terms." : "No codes match this status filter."
             }
           />
         )}

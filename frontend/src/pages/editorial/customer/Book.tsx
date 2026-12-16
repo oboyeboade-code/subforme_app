@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import useSWR from "swr";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { serviceApi, bookingApi, getVendorBusinessName, type Service } from "@/lib/api/";
+import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 const KEYS = {
@@ -41,9 +42,7 @@ const Book = () => {
   const serviceId = searchParams.get("serviceId") || searchParams.get("ServiceId");
   const selectedService = services.find((s) => s._id === serviceId);
 
-  const vendorName = selectedService
-    ? getVendorBusinessName(selectedService.vendorBusinessId)
-    : "";
+  const vendorName = selectedService ? getVendorBusinessName(selectedService.vendorBusinessId) : "";
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -68,10 +67,10 @@ const Book = () => {
       });
 
       navigate(pathFor("/app/bookings"));
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         title: "Booking failed",
-        description: err?.response?.data?.message || err?.message || "Please try again",
+        description: errorMessage(err, "Please try again"),
         variant: "destructive",
       });
     } finally {
@@ -85,8 +84,13 @@ const Book = () => {
         <div className="border-2 border-dashed border-ink/20 p-8 text-center bg-paper-deep/30">
           <AlertCircle className="h-10 w-10 text-print-red mx-auto mb-3" />
           <p className="font-editorial text-lg text-ink mb-1">Failed to load booking details</p>
-          <p className="text-xs font-mono-display text-muted-foreground mb-4">Please check your connection</p>
-          <Link to={pathFor("/app/services")} className="text-print-red underline font-mono-display text-xs uppercase tracking-wider">
+          <p className="text-xs font-mono-display text-muted-foreground mb-4">
+            Please check your connection
+          </p>
+          <Link
+            to={pathFor("/app/services")}
+            className="text-print-red underline font-mono-display text-xs uppercase tracking-wider"
+          >
             ← Back to services
           </Link>
         </div>
@@ -100,18 +104,14 @@ const Book = () => {
         <p className="font-mono-display text-[10px] uppercase tracking-[0.2em] text-print-red mb-2">
           Step · 01 of 02
         </p>
-        <h1 className="font-editorial text-4xl text-ink">
-          Book this service
-        </h1>
+        <h1 className="font-editorial text-4xl text-ink">Book this service</h1>
       </header>
 
       {servicesLoading ? (
         <div className="mb-6 h-24 border-2 border-ink/20 bg-card animate-pulse" />
       ) : selectedService ? (
         <div className="mb-6 p-4 border-2 border-ink bg-card">
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
-            Booking for
-          </p>
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Booking for</p>
           <h2 className="font-editorial text-2xl text-ink">
             {selectedService.name} {vendorName ? `— ${vendorName}` : ""}
           </h2>
@@ -120,7 +120,9 @@ const Book = () => {
           </p>
           {selectedService.tags && (
             <p className="text-sm text-print-red mt-1">
-              {Array.isArray(selectedService.tags) ? selectedService.tags.join(", ") : selectedService.tags}
+              {Array.isArray(selectedService.tags)
+                ? selectedService.tags.join(", ")
+                : selectedService.tags}
             </p>
           )}
         </div>
@@ -132,16 +134,30 @@ const Book = () => {
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <Field label="Full name">
-          <input type="text" required disabled={loading} className={inputCls} placeholder="Ada Aluwe" />
+          <input
+            type="text"
+            required
+            disabled={loading}
+            className={inputCls}
+            placeholder="Ada Aluwe"
+          />
         </Field>
 
         <Field label="Email">
-          <input type="email" required disabled={loading} className={inputCls} placeholder="ada@mail.com" />
+          <input
+            type="email"
+            required
+            disabled={loading}
+            className={inputCls}
+            placeholder="ada@mail.com"
+          />
         </Field>
 
         <Field label="Select location">
           <select required disabled={loading} className={inputCls} defaultValue="">
-            <option value="" disabled>Choose a branch</option>
+            <option value="" disabled>
+              Choose a branch
+            </option>
             <option>Ikeja Branch</option>
             <option>Yaba Branch</option>
             <option>Lekki Branch</option>
@@ -174,13 +190,7 @@ const Book = () => {
 const inputCls =
   "w-full border-2 border-ink bg-card px-3 py-2.5 font-mono-display text-sm text-ink outline-none focus:bg-paper disabled:opacity-50";
 
-const Field = ({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) => (
+const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <label className="block">
     <span className="font-mono-display text-[10px] uppercase tracking-[0.2em] text-muted-foreground block mb-1.5">
       {label}

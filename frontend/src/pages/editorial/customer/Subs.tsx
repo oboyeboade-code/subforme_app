@@ -48,7 +48,7 @@ const SubCard = ({ sub }: { sub: CustomerSubscription }) => {
               "font-mono-display text-[10px] uppercase tracking-widest px-2 py-0.5 border-2 border-ink shrink-0 font-bold",
               sub.status === "active" && "bg-print-green text-ink",
               sub.status === "used" && "bg-print-orange text-ink",
-              sub.status === "expired" && "bg-muted text-muted-foreground"
+              sub.status === "expired" && "bg-muted text-muted-foreground",
             )}
           >
             {sub.status}
@@ -106,7 +106,11 @@ const CodeRow = ({
             className="ml-2 text-ink hover:text-print-red transition-colors shrink-0"
             title="Copy code"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-print-green" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? (
+              <Check className="h-3.5 w-3.5 text-print-green" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" />
+            )}
           </button>
         )}
       </div>
@@ -184,7 +188,7 @@ const Subs = () => {
             disabled={isValidating}
             className={cn(
               "font-mono-display text-[10px] font-bold uppercase tracking-[0.2em] text-ink border-2 border-ink px-3 py-1 bg-paper",
-              "hover:bg-ink hover:text-paper transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              "hover:bg-ink hover:text-paper transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
             )}
           >
             {isValidating ? "Refreshing..." : "Refresh"}
@@ -270,13 +274,7 @@ const Grid = ({ children }: { children: React.ReactNode }) => (
   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{children}</div>
 );
 
-const EmptyState = ({
-  text,
-  action,
-}: {
-  text: string;
-  action?: React.ReactNode;
-}) => (
+const EmptyState = ({ text, action }: { text: string; action?: React.ReactNode }) => (
   <div className="w-full border-2 border-dashed border-ink/40 p-8 flex flex-col items-center justify-center gap-3 font-mono-display text-xs uppercase tracking-widest text-muted-foreground bg-paper/50">
     <p>{text}</p>
     {action}

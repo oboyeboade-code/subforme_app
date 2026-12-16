@@ -1,10 +1,4 @@
-const AppLogo = ({ 
-  className = "", 
-  inline = false 
-}: { 
-  className?: string;
-  inline?: boolean;
-}) => {
+const AppLogo = ({ className = "", inline = false }: { className?: string; inline?: boolean }) => {
   if (inline) {
     return (
       <span className={`font-modern-display font-semibold!normal-case tracking-tight ${className}`}>
@@ -23,7 +17,9 @@ const AppLogo = ({
   }
 
   return (
-    <span className={`font-modern-display text-xl font-semibold!normal-case tracking-tight inline-flex items-center gap-2 ${className}`}>
+    <span
+      className={`font-modern-display text-xl font-semibold!normal-case tracking-tight inline-flex items-center gap-2 ${className}`}
+    >
       <img src="/logo.png" alt="" className="h-6 w-6 rounded-md object-contain shrink-0" />
       <span className="inline-flex items-center">
         <span className="text-print-red italic">Sub</span>

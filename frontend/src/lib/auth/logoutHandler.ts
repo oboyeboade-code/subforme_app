@@ -12,7 +12,7 @@ import { mutate } from "swr";
 export const handleLogout = async (
   setIsLoggingOut: (loading: boolean) => void,
   navigate: (path: string, options?: { replace: boolean }) => void,
-  useV3Redirect?: boolean
+  useV3Redirect?: boolean,
 ) => {
   setIsLoggingOut(true);
 

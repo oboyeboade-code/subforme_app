@@ -40,11 +40,7 @@ const ConfirmNavLink = ({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className={cn("text-left", className)}
-      >
+      <button type="button" onClick={() => setOpen(true)} className={cn("text-left", className)}>
         {children}
       </button>
 

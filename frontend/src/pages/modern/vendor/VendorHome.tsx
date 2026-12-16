@@ -1,14 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  Star,
-  CheckCircle2,
-  CircleSlash,
-  MapPin,
-  Calendar,
-  Tag,
-} from "lucide-react";
+import { ArrowRight, Star, CheckCircle2, CircleSlash, MapPin, Calendar, Tag } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, Pill, Button } from "@/components/modern/UI";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -49,7 +41,9 @@ const VendorHome = () => {
         <Card className="md:col-span-2 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-print-red/[0.06] via-transparent to-print-orange/[0.05] pointer-events-none" />
           <div className="relative">
-            <Pill tone="red" className="mb-3">Vendor portal</Pill>
+            <Pill tone="red" className="mb-3">
+              Vendor portal
+            </Pill>
             {isLoading ? (
               <>
                 <Skeleton className="h-12 md:h-16 w-3/4 rounded-xl" />
@@ -78,7 +72,8 @@ const VendorHome = () => {
                   </span>
                   {vendor?.createdAt && (
                     <span className="inline-flex items-center gap-1.5">
-                      <Calendar className="h-3.5 w-3.5" /> Joined {new Date(vendor.createdAt).toLocaleDateString()}
+                      <Calendar className="h-3.5 w-3.5" /> Joined{" "}
+                      {new Date(vendor.createdAt).toLocaleDateString()}
                     </span>
                   )}
                 </div>
@@ -125,7 +120,9 @@ const VendorHome = () => {
                 </div>
                 <div className="flex items-baseline justify-between">
                   <span className="text-xs text-ink/65">Total redemptions</span>
-                  <span className="font-modern-display text-xl">{totalRedemptions.toLocaleString()}</span>
+                  <span className="font-modern-display text-xl">
+                    {totalRedemptions.toLocaleString()}
+                  </span>
                 </div>
               </div>
             )}
@@ -144,7 +141,9 @@ const VendorHome = () => {
       <section>
         <div className="flex items-end justify-between mb-5">
           <div>
-            <Pill tone="orange" className="mb-2">Catalogue</Pill>
+            <Pill tone="orange" className="mb-2">
+              Catalogue
+            </Pill>
             <h2 className="font-modern-display text-2xl md:text-3xl tracking-tight">
               Services on offer
             </h2>
@@ -180,9 +179,7 @@ const VendorHome = () => {
         ) : services.length === 0 ? (
           <Card className="px-6 py-16 text-center border-dashed">
             <p className="font-modern-display text-2xl">No services yet.</p>
-            <p className="mt-2 text-xs text-ink/55">
-              Request a listing to add your first offer.
-            </p>
+            <p className="mt-2 text-xs text-ink/55">Request a listing to add your first offer.</p>
           </Card>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">

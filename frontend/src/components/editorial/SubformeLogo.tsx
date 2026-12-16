@@ -1,10 +1,4 @@
-const AppLogo = ({
-  className = "",
-  inline = false
-}: {
-  className?: string;
-  inline?: boolean;
-}) => {
+const AppLogo = ({ className = "", inline = false }: { className?: string; inline?: boolean }) => {
   if (inline) {
     return (
       <span className={`font-editorial!normal-case tracking-tight ${className}`}>

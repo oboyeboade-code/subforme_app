@@ -2,12 +2,7 @@ import { FormEvent, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff, ArrowRight, Loader2 } from "lucide-react";
 import AdminAuthShell from "@/components/admin/AdminAuthShell";
-import {
-  MaisonInput,
-  MaisonButton,
-  MaisonEyebrow,
-  Rule,
-} from "@/components/admin/AdminMaison";
+import { MaisonInput, MaisonButton, MaisonEyebrow, Rule } from "@/components/admin/AdminMaison";
 import { toast } from "sonner";
 import { authApi } from "@/lib/api/";
 import { errorMessage } from "@/lib/utils";
@@ -63,9 +58,7 @@ const AdminResetPassword = () => {
       }
     >
       <MaisonEyebrow>Set new password</MaisonEyebrow>
-      <h2 className="font-modern-display text-[34px] tracking-[-0.01em] mt-3">
-        New password
-      </h2>
+      <h2 className="font-modern-display text-[34px] tracking-[-0.01em] mt-3">New password</h2>
       <p className="mt-2 text-sm text-ink/55">
         At least 12 characters. Mix letters, numbers, and symbols.
       </p>

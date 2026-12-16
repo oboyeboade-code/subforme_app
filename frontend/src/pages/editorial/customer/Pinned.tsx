@@ -64,7 +64,10 @@ const Pinned = () => {
   } = useSWR<Service[]>(KEYS.SERVICES, fetchServices, {
     ...SWR_OPTS,
     onError: (err) =>
-      toast.error({ title: "Failed to load services", description: err.message || "Try refreshing" }),
+      toast.error({
+        title: "Failed to load services",
+        description: err.message || "Try refreshing",
+      }),
   });
 
   const {
@@ -78,7 +81,11 @@ const Pinned = () => {
       toast.error({ title: "Failed to load pinned", description: err.message || "Try refreshing" }),
   });
 
-  const { data: cart = [], mutate: mutateCart } = useSWR<ICartItem[]>(KEYS.CART, fetchCart, SWR_OPTS);
+  const { data: cart = [], mutate: mutateCart } = useSWR<ICartItem[]>(
+    KEYS.CART,
+    fetchCart,
+    SWR_OPTS,
+  );
 
   const wishlistSet = useMemo(() => new Set(wishlist.map((w) => w.id)), [wishlist]);
   const cartMap = useMemo(
@@ -90,10 +97,7 @@ const Pinned = () => {
     [cart],
   );
 
-  const items = useMemo(
-    () => offers.filter((o) => wishlistSet.has(o._id)),
-    [offers, wishlistSet],
-  );
+  const items = useMemo(() => offers.filter((o) => wishlistSet.has(o._id)), [offers, wishlistSet]);
 
   const categories = useMemo(() => {
     const set = new Set(items.map((i) => i.category));
@@ -113,7 +117,7 @@ const Pinned = () => {
         (i) =>
           i.name.toLowerCase().includes(q) ||
           i.category.toLowerCase().includes(q) ||
-          getVendorBusinessName(i.vendorBusinessId, '').toLowerCase().includes(q),
+          getVendorBusinessName(i.vendorBusinessId, "").toLowerCase().includes(q),
       );
     }
     if (sortBy === "price-low") return [...result].sort((a, b) => a.priceNaira - b.priceNaira);
@@ -257,7 +261,8 @@ const Pinned = () => {
               Pinned
             </h1>
             <p className="mt-2 text-ink/60 font-mono-display text-[10px] uppercase tracking-wider max-w-lg">
-              A quiet shelf of services you've saved. Move any of them into your Lineup when the moment is right.
+              A quiet shelf of services you've saved. Move any of them into your Lineup when the
+              moment is right.
             </p>
           </div>
 
@@ -375,9 +380,7 @@ const Pinned = () => {
                 onClick={() => setActiveCat(c)}
                 className={cn(
                   "shrink-0 px-3 py-1.5 border-2 border-ink font-mono-display text-[10px] uppercase tracking-wider transition-colors",
-                  activeCat === c
-                    ? "bg-ink text-paper"
-                    : "bg-card text-ink hover:bg-paper",
+                  activeCat === c ? "bg-ink text-paper" : "bg-card text-ink hover:bg-paper",
                 )}
               >
                 {c}
@@ -410,7 +413,7 @@ const Pinned = () => {
       ) : (
         <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((item) => {
-            const vendorName = getVendorBusinessName(item.vendorBusinessId, '');
+            const vendorName = getVendorBusinessName(item.vendorBusinessId, "");
             const inLineup = cartMap[item._id] ?? 0;
             const isUpdating = updatingItems.has(item._id);
 

@@ -95,28 +95,36 @@ export const adminApi = {
   getOverview: () => api.get<AdminOverviewMetrics>("/api/admin/overview"),
   getSettings: () => api.get<AdminSettings>("/api/admin/settings"),
   getProviders: (params?: AdminListParams) =>
-    api.get<PaginatedResult<import("./vendorBusiness.api").VendorBusiness>>(`/api/admin/vendors${buildQueryString(params)}`),
+    api.get<PaginatedResult<import("./vendorBusiness.api").VendorBusiness>>(
+      `/api/admin/vendors${buildQueryString(params)}`,
+    ),
   getAdmins: (params?: AdminListParams) =>
     api.get<PaginatedResult<AdminAccount>>(`/api/admin/admins${buildQueryString(params)}`),
-  
-  createAdmin: (payload: Partial<IBaseUser> & { password?: string }) => 
-    api.post<AdminAccount>("/api/admin/admins", payload),
-    
-  updateAdmin: (id: string, payload: Partial<IBaseUser>) => 
-    api.patch<AdminAccount>(`/api/admin/admins/${id}`, payload),
-    
-  deleteAdmin: (id: string) => 
-    api.delete<void>(`/api/admin/admins/${id}`),
 
-  getContactMessages: (params?: AdminListParams) => 
-    api.get<PaginatedResult<IContactMessage>>(`/api/admin/contact-messages${buildQueryString(params)}`),
-    
-  updateContactMessage: (id: string, payload: Partial<IContactMessage>) => 
+  createAdmin: (payload: Partial<IBaseUser> & { password?: string }) =>
+    api.post<AdminAccount>("/api/admin/admins", payload),
+
+  updateAdmin: (id: string, payload: Partial<IBaseUser>) =>
+    api.patch<AdminAccount>(`/api/admin/admins/${id}`, payload),
+
+  deleteAdmin: (id: string) => api.delete<void>(`/api/admin/admins/${id}`),
+
+  getContactMessages: (params?: AdminListParams) =>
+    api.get<PaginatedResult<IContactMessage>>(
+      `/api/admin/contact-messages${buildQueryString(params)}`,
+    ),
+
+  updateContactMessage: (id: string, payload: Partial<IContactMessage>) =>
     api.patch<IContactMessage>(`/api/admin/contact-messages/${id}`, payload),
 
-  getListingRequests: (params?: AdminListParams) => 
-    api.get<PaginatedResult<IListingRequest>>(`/api/admin/listing-requests${buildQueryString(params)}`),
-    
-  reviewListingRequest: (id: string, status: "approved" | "rejected", reviewerNote?: string) => 
-    api.patch<IListingRequest>(`/api/admin/listing-requests/${id}/review`, { status, reviewerNote }),
+  getListingRequests: (params?: AdminListParams) =>
+    api.get<PaginatedResult<IListingRequest>>(
+      `/api/admin/listing-requests${buildQueryString(params)}`,
+    ),
+
+  reviewListingRequest: (id: string, status: "approved" | "rejected", reviewerNote?: string) =>
+    api.patch<IListingRequest>(`/api/admin/listing-requests/${id}/review`, {
+      status,
+      reviewerNote,
+    }),
 };

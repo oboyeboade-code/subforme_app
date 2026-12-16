@@ -20,12 +20,7 @@ import { Card, Pill, SectionHeader } from "@/components/modern/UI";
 import CheckoutModal from "@/components/modern/CheckoutModal";
 import { cn, errorMessage } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
-import {
-  cartApi,
-  serviceApi,
-  type Service,
-  type ICartItem,
-} from "@/lib/api/";
+import { cartApi, serviceApi, type Service, type ICartItem } from "@/lib/api/";
 
 /* ───────────────────────────────────────────
    KEYS & FETCHERS
@@ -75,7 +70,10 @@ const Lineup = () => {
   } = useSWR<Service[]>(KEYS.SERVICES, fetchServices, {
     ...SWR_OPTS,
     onError: (err) =>
-      toast.error({ title: "Failed to load services", description: err.message || "Try refreshing" }),
+      toast.error({
+        title: "Failed to load services",
+        description: err.message || "Try refreshing",
+      }),
   });
 
   const {
@@ -157,7 +155,10 @@ const Lineup = () => {
 
   const handleRemove = (id: string, name: string) => {
     const prev = cart;
-    mutateCart(cart.filter((c) => c.id !== id), false);
+    mutateCart(
+      cart.filter((c) => c.id !== id),
+      false,
+    );
     cartApi
       .removeFromCart(id)
       .then(() => {
@@ -221,7 +222,11 @@ const Lineup = () => {
   return (
     <div className="max-w-7xl mx-auto px-5 md:px-8 py-10 md:py-14">
       {/* HERO */}
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+      >
         <div className="relative overflow-hidden rounded-[24px] p-7 md:p-10 mb-12 text-paper bg-gradient-to-br from-print-red to-print-orange">
           <div
             className="absolute inset-0 opacity-15 pointer-events-none"
@@ -378,7 +383,11 @@ const Lineup = () => {
                       className="relative h-24 w-24 md:h-20 md:w-20 shrink-0 rounded-2xl overflow-hidden bg-ink/[0.04] border border-ink/10"
                     >
                       {item.image ? (
-                        <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="h-full w-full object-cover"
+                        />
                       ) : (
                         <div className="h-full w-full flex items-center justify-center font-modern-display text-xl text-ink/25">
                           {item.name.slice(0, 2).toUpperCase()}
@@ -484,9 +493,7 @@ const Lineup = () => {
                 <Sparkles className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-[11px] uppercase tracking-[0.2em] text-ink/50">
-                  Lineup total
-                </p>
+                <p className="text-[11px] uppercase tracking-[0.2em] text-ink/50">Lineup total</p>
                 <p className="font-modern-display text-2xl tabular-nums">
                   ₦{totals.subtotal.toLocaleString("en-NG")}
                 </p>

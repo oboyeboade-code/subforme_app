@@ -47,7 +47,11 @@ const Verify = () => {
 
   return (
     <div className="max-w-2xl mx-auto px-5 md:px-8 py-10 md:py-14">
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+      >
         <Card className="p-7 md:p-10">
           <div className="flex items-center gap-3 mb-3">
             <span className="h-10 w-10 rounded-2xl bg-gradient-to-br from-print-red to-print-orange text-paper flex items-center justify-center">
@@ -59,7 +63,8 @@ const Verify = () => {
             Verify service code
           </h1>
           <p className="text-sm text-muted-foreground mb-7">
-            Check a code assigned to your account before visiting the provider. This does not redeem the code.
+            Check a code assigned to your account before visiting the provider. This does not redeem
+            the code.
           </p>
 
           <div className="space-y-4">
@@ -98,7 +103,11 @@ const Verify = () => {
                       : "bg-print-red/10 text-print-red border border-print-red/25",
                   )}
                 >
-                  {result.ok ? <Check className="h-4 w-4" strokeWidth={3} /> : <X className="h-4 w-4" strokeWidth={3} />}
+                  {result.ok ? (
+                    <Check className="h-4 w-4" strokeWidth={3} />
+                  ) : (
+                    <X className="h-4 w-4" strokeWidth={3} />
+                  )}
                   {result.msg}
                 </motion.div>
               )}

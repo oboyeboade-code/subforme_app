@@ -25,7 +25,11 @@ const VendorForgotPassword = () => {
       await authApi.forgotPassword(email);
       setSent(true);
     } catch (err: unknown) {
-      toast({ title: "Couldn't send reset", description: errorMessage(err, "Try again"), variant: "destructive" });
+      toast({
+        title: "Couldn't send reset",
+        description: errorMessage(err, "Try again"),
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -41,7 +45,8 @@ const VendorForgotPassword = () => {
         <div>
           <p className="text-[11px] uppercase tracking-wider opacity-80">Need help?</p>
           <p className="mt-2 text-sm text-paper/90">
-            Email <span className="font-mono text-paper">providers@subforme.app</span> if your vendor ID isn't on hand.
+            Email <span className="font-mono text-paper">providers@subforme.app</span> if your
+            vendor ID isn't on hand.
           </p>
         </div>
       }
@@ -56,8 +61,8 @@ const VendorForgotPassword = () => {
           <CheckCircle2 className="h-6 w-6 text-print-green mb-2" />
           <p className="font-modern-display text-lg">Reset link queued</p>
           <p className="mt-1 text-sm text-ink/70">
-            If <span className="font-medium text-ink">{vendorId}</span> matches our records, an email is on its way to{" "}
-            <span className="font-medium text-ink">{email}</span>.
+            If <span className="font-medium text-ink">{vendorId}</span> matches our records, an
+            email is on its way to <span className="font-medium text-ink">{email}</span>.
           </p>
           <Button variant="ghost" fullWidth className="mt-5" onClick={() => setSent(false)}>
             <ArrowLeft className="h-4 w-4" /> Re-enter details
@@ -89,7 +94,10 @@ const VendorForgotPassword = () => {
           </Button>
 
           <p className="pt-1 text-center text-sm text-ink/65">
-            <Link to="/vendor-login" className="font-semibold text-ink underline underline-offset-4">
+            <Link
+              to="/vendor-login"
+              className="font-semibold text-ink underline underline-offset-4"
+            >
               ← Back to vendor sign in
             </Link>
           </p>

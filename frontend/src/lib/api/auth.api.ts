@@ -61,7 +61,7 @@ export interface ISuperAdmin extends IBaseUser {
 
 export type User = IAdmin | ICustomer | IVendor | ISuperAdmin | IBaseUser;
 
-type LoginResponse = {
+export type LoginResponse = {
   role: UserRole;
   uiVersion?: "editorial" | "modern";
 };
@@ -73,6 +73,10 @@ type MeResponse = {
 export const authApi = {
   login(email: string, password: string): Promise<ApiResponse<LoginResponse>> {
     return api.post<LoginResponse>("/api/login", { email, password });
+  },
+
+  demoLogin(role: UserRole): Promise<ApiResponse<LoginResponse>> {
+    return api.post<LoginResponse>("/api/demo-login", { role });
   },
 
   register(payload: Record<string, unknown>): Promise<ApiResponse<void>> {

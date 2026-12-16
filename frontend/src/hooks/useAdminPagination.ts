@@ -129,20 +129,17 @@ export function useAdminList<T extends { _id: string }>(
     await load(null, false);
   }, [load]);
 
-  const updateItem = useCallback(
-    (id: string, update: Partial<T> | ((item: T) => T)) => {
-      setItems((prev) =>
-        prev.map((item) =>
-          item._id === id
-            ? typeof update === "function"
-              ? (update as (item: T) => T)(item)
-              : { ...item, ...update }
-            : item,
-        ),
-      );
-    },
-    [],
-  );
+  const updateItem = useCallback((id: string, update: Partial<T> | ((item: T) => T)) => {
+    setItems((prev) =>
+      prev.map((item) =>
+        item._id === id
+          ? typeof update === "function"
+            ? (update as (item: T) => T)(item)
+            : { ...item, ...update }
+          : item,
+      ),
+    );
+  }, []);
 
   return {
     items,

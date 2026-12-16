@@ -58,7 +58,10 @@ const VendorLogin = () => {
           </p>
           <p className="mt-2 text-sm leading-relaxed">
             Want to list a service on Subforme?{" "}
-            <Link to="/editorial/vendor/request-listing" className="font-medium text-print-green underline-offset-4 hover:underline">
+            <Link
+              to="/editorial/vendor/request-listing"
+              className="font-medium text-print-green underline-offset-4 hover:underline"
+            >
               Request a listing →
             </Link>
           </p>
@@ -78,7 +81,10 @@ const VendorLogin = () => {
 
       <form onSubmit={onSubmit} className="mt-8 space-y-5">
         <div className="space-y-2">
-          <Label htmlFor="vendorId" className="font-mono-display text-xs uppercase tracking-[0.2em]">
+          <Label
+            htmlFor="vendorId"
+            className="font-mono-display text-xs uppercase tracking-[0.2em]"
+          >
             Vendor ID
           </Label>
           <Input
@@ -97,10 +103,16 @@ const VendorLogin = () => {
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <Label htmlFor="password" className="font-mono-display text-xs uppercase tracking-[0.2em]">
+            <Label
+              htmlFor="password"
+              className="font-mono-display text-xs uppercase tracking-[0.2em]"
+            >
               Password
             </Label>
-            <Link to="/editorial/vendor/forgot-password" className="font-mono-display text-[11px] uppercase tracking-[0.2em] text-ink/60 underline-offset-4 hover:underline">
+            <Link
+              to="/editorial/vendor/forgot-password"
+              className="font-mono-display text-[11px] uppercase tracking-[0.2em] text-ink/60 underline-offset-4 hover:underline"
+            >
               Reset?
             </Link>
           </div>
@@ -141,7 +153,10 @@ const VendorLogin = () => {
 
         <p className="pt-2 text-center text-sm text-ink/60">
           Looking to buy bundles instead?{" "}
-          <Link to="/editorial/login" className="font-medium text-ink underline-offset-4 hover:underline">
+          <Link
+            to="/editorial/login"
+            className="font-medium text-ink underline-offset-4 hover:underline"
+          >
             Customer sign-in →
           </Link>
         </p>

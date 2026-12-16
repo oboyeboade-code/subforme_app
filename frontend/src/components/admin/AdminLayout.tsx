@@ -1,9 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  Outlet,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LogOut,
@@ -72,8 +68,8 @@ const RadialHub = ({
   const count = actions.length;
   // Slightly narrower, safer arc span that avoids pushing too far left
   const arcStart = 175; // starts closer to pointing straight up-left rather than flat left
-  const arcEnd = 275;   // stops right before pointing completely flat down
-  const radius = 140;   // slightly dialed-back radius to keep it comfortably inside
+  const arcEnd = 275; // stops right before pointing completely flat down
+  const radius = 140; // slightly dialed-back radius to keep it comfortably inside
 
   const positions = useMemo(
     () =>
@@ -109,7 +105,7 @@ const RadialHub = ({
             {actions.map((a, i) => {
               const Icon = a.icon;
               const pos = positions[i];
-              // Items at the very beginning of the arc (index 0 or 1) lean left, 
+              // Items at the very beginning of the arc (index 0 or 1) lean left,
               // items near the end lean up. Let's direct tooltips intelligently:
               const isLeftEdge = i === 0 || i === 1;
               const isUpper = i >= actions.length - 2;
@@ -153,8 +149,8 @@ const RadialHub = ({
                       isUpper
                         ? "bottom-14 left-1/2 -translate-x-1/2" // Show on top for upper items
                         : isLeftEdge
-                        ? "left-14 top-1/2 -translate-y-1/2" // Flip label to the right side of the icon if it's hitting the left screen edge
-                        : "right-14 top-1/2 -translate-y-1/2"  // Normal left slide for others
+                          ? "left-14 top-1/2 -translate-y-1/2" // Flip label to the right side of the icon if it's hitting the left screen edge
+                          : "right-14 top-1/2 -translate-y-1/2", // Normal left slide for others
                     )}
                   >
                     {a.label}
@@ -165,7 +161,7 @@ const RadialHub = ({
           </>
         )}
       </AnimatePresence>
-      
+
       {/* Main Trigger Orb */}
       <motion.button
         type="button"
@@ -322,11 +318,31 @@ const AdminLayout = () => {
 
   const radialActions: RadialAction[] = [
     { key: "hub", label: "Hub", icon: Home, onSelect: () => navigate("/admin") },
-    { key: "overview", label: "Overview", icon: LayoutDashboard, onSelect: () => navigate("/admin/dashboard") },
-    { key: "providers", label: "Providers", icon: Users, onSelect: () => navigate("/admin/providers") },
-    { key: "services", label: "Services", icon: Briefcase, onSelect: () => navigate("/admin/services") },
+    {
+      key: "overview",
+      label: "Overview",
+      icon: LayoutDashboard,
+      onSelect: () => navigate("/admin/dashboard"),
+    },
+    {
+      key: "providers",
+      label: "Providers",
+      icon: Users,
+      onSelect: () => navigate("/admin/providers"),
+    },
+    {
+      key: "services",
+      label: "Services",
+      icon: Briefcase,
+      onSelect: () => navigate("/admin/services"),
+    },
     { key: "codes", label: "Codes", icon: Ticket, onSelect: () => navigate("/admin/codes") },
-    { key: "inbox", label: "Inbox", icon: MessageSquare, onSelect: () => navigate("/admin/messages") },
+    {
+      key: "inbox",
+      label: "Inbox",
+      icon: MessageSquare,
+      onSelect: () => navigate("/admin/messages"),
+    },
     {
       key: "logout",
       label: isLoggingOut ? "Signing…" : "Sign out",
@@ -344,11 +360,7 @@ const AdminLayout = () => {
         </div>
       </main>
 
-      <RadialHub
-        actions={radialActions}
-        open={hubOpen}
-        onToggle={() => setHubOpen((v) => !v)}
-      />
+      <RadialHub actions={radialActions} open={hubOpen} onToggle={() => setHubOpen((v) => !v)} />
 
       <CommandPalette
         open={paletteOpen}

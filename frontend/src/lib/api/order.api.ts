@@ -52,7 +52,8 @@ export function collectOrderCodes(order: Order | null | undefined): OrderCodeRow
   for (const booking of order?.bookingIds ?? []) {
     if (!booking || typeof booking === "string") continue;
     const service = booking.serviceId;
-    const serviceName = service && typeof service === "object" ? service.name ?? "Service" : "Service";
+    const serviceName =
+      service && typeof service === "object" ? (service.name ?? "Service") : "Service";
     for (const code of booking.serviceCodeIds ?? []) {
       rows.push({
         id: code._id,

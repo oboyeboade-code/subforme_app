@@ -42,8 +42,7 @@ const SWR_OPTS = { revalidateOnFocus: false } as const;
 
 const fetchers = {
   [KEYS.SERVICES]: () => serviceApi.listServices().then((res) => res.data.services),
-  [KEYS.CART]: (): Promise<ICartItem[]> =>
-    cartApi.getCart().then((res) => res.data.cart || []),
+  [KEYS.CART]: (): Promise<ICartItem[]> => cartApi.getCart().then((res) => res.data.cart || []),
   [KEYS.WISHLIST]: (): Promise<IWishlistItem[]> =>
     wishlistApi.getWishlist().then((res) => res.data.wishlist || []),
 };
@@ -130,12 +129,9 @@ const Readmore = () => {
     [cart],
   );
 
-  const wishlistSet = useMemo(
-    () => new Set(wishlist.map((item) => item.id)),
-    [wishlist],
-  );
+  const wishlistSet = useMemo(() => new Set(wishlist.map((item) => item.id)), [wishlist]);
 
-  const currentQty = service ? cartMap[service._id] ?? 1 : 1;
+  const currentQty = service ? (cartMap[service._id] ?? 1) : 1;
   const isInCart = service ? cartMap[service._id] !== undefined : false;
   const isInWishlist = service ? wishlistSet.has(service._id) : false;
 
@@ -203,9 +199,7 @@ const Readmore = () => {
     const previous = cart;
     const existing = cart.find((item) => item.id === service._id);
     const next = existing
-      ? cart.map((item) =>
-          item.id === service._id ? { ...item, qty } : item,
-        )
+      ? cart.map((item) => (item.id === service._id ? { ...item, qty } : item))
       : [...cart, { id: service._id, qty } as ICartItem];
 
     mutateCart(next, false);
@@ -292,7 +286,11 @@ const Readmore = () => {
     );
   }
 
-  const vendor = (service.vendorBusinessId && typeof service.vendorBusinessId === "object" ? service.vendorBusinessId : null) as PopulatedVendorBusiness | null;
+  const vendor = (
+    service.vendorBusinessId && typeof service.vendorBusinessId === "object"
+      ? service.vendorBusinessId
+      : null
+  ) as PopulatedVendorBusiness | null;
   const vendorName = vendor?.businessName || "Unknown Vendor";
   const subtotal = service.priceNaira * qty;
   const hasQtyChanged = qty !== currentQty;
@@ -315,10 +313,7 @@ const Readmore = () => {
         animate={{ opacity: 1, y: 0 }}
         className="flex items-center gap-2 mb-10 font-mono-display text-xs uppercase tracking-[0.18em] text-ink/50"
       >
-        <Link
-          to="/editorial/app/services"
-          className="hover:text-ink transition-colors"
-        >
+        <Link to="/editorial/app/services" className="hover:text-ink transition-colors">
           Offers
         </Link>
         <ChevronRight className="h-3 w-3" />
@@ -357,9 +352,7 @@ const Readmore = () => {
               </button>
               <button
                 onClick={handleWishlistToggle}
-                aria-label={
-                  isInWishlist ? "Remove from wishlist" : "Add to wishlist"
-                }
+                aria-label={isInWishlist ? "Remove from wishlist" : "Add to wishlist"}
                 className={cn(
                   "h-11 w-11 border-2 border-ink flex items-center justify-center transition-colors",
                   isInWishlist
@@ -367,9 +360,7 @@ const Readmore = () => {
                     : "bg-paper text-ink hover:bg-ink hover:text-white",
                 )}
               >
-                <Pin
-                  className={cn("h-4 w-4", isInWishlist && "fill-current")}
-                />
+                <Pin className={cn("h-4 w-4", isInWishlist && "fill-current")} />
               </button>
             </div>
           </div>
@@ -420,8 +411,7 @@ const Readmore = () => {
                 About Service
               </h2>
               <p className="font-editorial text-xl leading-relaxed text-ink/75">
-                {service.description ||
-                  "No detailed description provided for this service."}
+                {service.description || "No detailed description provided for this service."}
               </p>
             </section>
 
@@ -430,9 +420,7 @@ const Readmore = () => {
                 <h2 className="font-mono-display text-xs uppercase tracking-[0.2em] text-ink/50 mb-4">
                   Vendor Background
                 </h2>
-                <p className="text-sm leading-relaxed text-ink/70">
-                  {vendor.description}
-                </p>
+                <p className="text-sm leading-relaxed text-ink/70">{vendor.description}</p>
               </section>
             )}
           </div>
@@ -496,16 +484,8 @@ const Readmore = () => {
                     : "hover:bg-ink hover:text-white",
                 )}
               >
-                {isInCart ? (
-                  <Check className="h-4 w-4" />
-                ) : (
-                  <ShoppingBag className="h-4 w-4" />
-                )}
-                {isInCart
-                  ? hasQtyChanged
-                    ? `Update to ${qty}`
-                    : "In cart"
-                  : "Add to cart"}
+                {isInCart ? <Check className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
+                {isInCart ? (hasQtyChanged ? `Update to ${qty}` : "In cart") : "Add to cart"}
               </button>
 
               <button
@@ -547,13 +527,7 @@ interface EmptyStateProps {
   ctaLink: string;
 }
 
-const EmptyState = ({
-  icon: Icon,
-  title,
-  description,
-  ctaText,
-  ctaLink,
-}: EmptyStateProps) => (
+const EmptyState = ({ icon: Icon, title, description, ctaText, ctaLink }: EmptyStateProps) => (
   <div className="w-full text-center py-12 border-2 border-dashed border-ink/20 bg-paper-deep/30">
     <Icon className="h-12 w-12 text-ink/30 mx-auto mb-4" />
     <h3 className="font-editorial text-2xl text-ink mb-2">{title}</h3>

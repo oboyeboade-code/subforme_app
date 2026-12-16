@@ -25,7 +25,6 @@ const AuthShell = ({
 }: AuthShellProps) => {
   return (
     <div className="min-h-screen bg-paper text-ink">
-
       {/* HEADER */}
       <header className="border-b-2 border-ink">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-10">
@@ -51,7 +50,6 @@ const AuthShell = ({
 
       {/* MAIN */}
       <main className="mx-auto grid max-w-7xl gap-10 px-5 py-10 md:grid-cols-5 md:gap-12 md:px-10 md:py-16">
-
         {/* LEFT */}
         <section className="md:col-span-2">
           <p className={`font-mono-display text-xs uppercase tracking-[0.3em] ${accentClass}`}>
@@ -64,9 +62,7 @@ const AuthShell = ({
             {title}
           </h1>
 
-          <p className="mt-6 max-w-sm text-base leading-relaxed text-muted-foreground">
-            {lede}
-          </p>
+          <p className="mt-6 max-w-sm text-base leading-relaxed text-muted-foreground">{lede}</p>
 
           {aside && <div className="mt-10">{aside}</div>}
         </section>
@@ -82,11 +78,13 @@ const AuthShell = ({
       {/* FOOTER */}
       <footer className="border-t-2 border-ink bg-ink text-paper">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-5 py-6 font-mono-display text-[11px] uppercase tracking-[0.25em] md:px-10">
-          <span>&copy; <EdSubformeLogo inline className="text-sm !normal-case" /> &trade; {new Date().getFullYear()}</span>
+          <span>
+            &copy; <EdSubformeLogo inline className="text-sm !normal-case" /> &trade;{" "}
+            {new Date().getFullYear()}
+          </span>
           <span>Pay Without Struggle</span>
         </div>
       </footer>
-
     </div>
   );
 };

@@ -78,9 +78,12 @@ const Pinned = () => {
     error: offersError,
     isLoading: offersLoading,
   } = useSWR<Service[]>(KEYS.SERVICES, fetchServices, {
-  ...SWR_OPTS,
+    ...SWR_OPTS,
     onError: (err) =>
-      toast.error({ title: "Failed to load services", description: err.message || "Try refreshing" }),
+      toast.error({
+        title: "Failed to load services",
+        description: err.message || "Try refreshing",
+      }),
   });
 
   const {
@@ -89,12 +92,16 @@ const Pinned = () => {
     isLoading: wishlistLoading,
     mutate: mutateWishlist,
   } = useSWR<IWishlistItem[]>(KEYS.WISHLIST, fetchWishlist, {
-  ...SWR_OPTS,
+    ...SWR_OPTS,
     onError: (err) =>
       toast.error({ title: "Failed to load pinned", description: err.message || "Try refreshing" }),
   });
 
-  const { data: cart = [], mutate: mutateCart } = useSWR<ICartItem[]>(KEYS.CART, fetchCart, SWR_OPTS);
+  const { data: cart = [], mutate: mutateCart } = useSWR<ICartItem[]>(
+    KEYS.CART,
+    fetchCart,
+    SWR_OPTS,
+  );
 
   const wishlistSet = useMemo(() => new Set(wishlist.map((w) => w.id)), [wishlist]);
   const cartMap = useMemo(
@@ -106,14 +113,11 @@ const Pinned = () => {
     [cart],
   );
 
-  const items = useMemo(
-    () => offers.filter((o) => wishlistSet.has(o._id)),
-    [offers, wishlistSet],
-  );
+  const items = useMemo(() => offers.filter((o) => wishlistSet.has(o._id)), [offers, wishlistSet]);
 
   const categories = useMemo(() => {
     const set = new Set(items.map((i) => i.category));
-    return ["All",...Array.from(set)];
+    return ["All", ...Array.from(set)];
   }, [items]);
 
   useEffect(() => {
@@ -121,7 +125,7 @@ const Pinned = () => {
   }, [categories, activeCat]);
 
   const filtered = useMemo(() => {
-    let result = activeCat === "All"? items : items.filter((i) => i.category === activeCat);
+    let result = activeCat === "All" ? items : items.filter((i) => i.category === activeCat);
 
     if (query.trim()) {
       const q = query.toLowerCase();
@@ -129,7 +133,7 @@ const Pinned = () => {
         (i) =>
           i.name.toLowerCase().includes(q) ||
           i.category.toLowerCase().includes(q) ||
-          getVendorBusinessName(i.vendorBusinessId, '').toLowerCase().includes(q),
+          getVendorBusinessName(i.vendorBusinessId, "").toLowerCase().includes(q),
       );
     }
     if (sortBy === "price-low") return [...result].sort((a, b) => a.priceNaira - b.priceNaira);
@@ -145,28 +149,34 @@ const Pinned = () => {
 
   /* ─────── ACTIONS ─────── */
 
-  const handleUnpin = useCallback(async (id: string, name: string) => {
-    if (updatingItems.has(id)) return;
+  const handleUnpin = useCallback(
+    async (id: string, name: string) => {
+      if (updatingItems.has(id)) return;
 
-    const prev = wishlist;
-    setUpdatingItems(prev => new Set(prev).add(id));
-    mutateWishlist(wishlist.filter((w) => w.id!== id), false);
+      const prev = wishlist;
+      setUpdatingItems((prev) => new Set(prev).add(id));
+      mutateWishlist(
+        wishlist.filter((w) => w.id !== id),
+        false,
+      );
 
-    try {
-      const res = await wishlistApi.removeFromWishlist(id);
-      mutateWishlist(res.data.wishlist, false);
-      toast.success({ title: "Unpinned", description: name });
-    } catch (err: unknown) {
-      mutateWishlist(prev, false);
-      toast.error({ title: "Failed", description: errorMessage(err, "Try again") });
-    } finally {
-      setUpdatingItems(prev => {
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
-    }
-  }, [wishlist, mutateWishlist, updatingItems]);
+      try {
+        const res = await wishlistApi.removeFromWishlist(id);
+        mutateWishlist(res.data.wishlist, false);
+        toast.success({ title: "Unpinned", description: name });
+      } catch (err: unknown) {
+        mutateWishlist(prev, false);
+        toast.error({ title: "Failed", description: errorMessage(err, "Try again") });
+      } finally {
+        setUpdatingItems((prev) => {
+          const next = new Set(prev);
+          next.delete(id);
+          return next;
+        });
+      }
+    },
+    [wishlist, mutateWishlist, updatingItems],
+  );
 
   const handleClear = async () => {
     if (!items.length) return;
@@ -181,37 +191,40 @@ const Pinned = () => {
     }
   };
 
-  const handleMoveToLineup = useCallback(async (service: Service) => {
-    if (updatingItems.has(service._id)) return;
+  const handleMoveToLineup = useCallback(
+    async (service: Service) => {
+      if (updatingItems.has(service._id)) return;
 
-    const existing = cart.find((c) => c.id === service._id);
-    const nextQty = (existing?.qty?? 0) + 1;
-    const optimisticCart: ICartItem[] = existing
-    ? cart.map((c) => (c.id === service._id? {...c, qty: nextQty } : c))
-      : [...cart, { id: service._id, qty: 1 } as ICartItem];
+      const existing = cart.find((c) => c.id === service._id);
+      const nextQty = (existing?.qty ?? 0) + 1;
+      const optimisticCart: ICartItem[] = existing
+        ? cart.map((c) => (c.id === service._id ? { ...c, qty: nextQty } : c))
+        : [...cart, { id: service._id, qty: 1 } as ICartItem];
 
-    setUpdatingItems(prev => new Set(prev).add(service._id));
-    mutateCart(optimisticCart, false);
+      setUpdatingItems((prev) => new Set(prev).add(service._id));
+      mutateCart(optimisticCart, false);
 
-    try {
-      if (existing) {
-        await cartApi.updateCartItem(service._id, nextQty);
-      } else {
-        await cartApi.addToCart(service._id, 1);
+      try {
+        if (existing) {
+          await cartApi.updateCartItem(service._id, nextQty);
+        } else {
+          await cartApi.addToCart(service._id, 1);
+        }
+        mutateCart();
+        toast.success({ title: "Added to Lineup", description: service.name });
+      } catch (err: unknown) {
+        mutateCart(cart, false);
+        toast.error({ title: "Failed", description: errorMessage(err, "Try again") });
+      } finally {
+        setUpdatingItems((prev) => {
+          const next = new Set(prev);
+          next.delete(service._id);
+          return next;
+        });
       }
-      mutateCart();
-      toast.success({ title: "Added to Lineup", description: service.name });
-    } catch (err: unknown) {
-      mutateCart(cart, false);
-      toast.error({ title: "Failed", description: errorMessage(err, "Try again") });
-    } finally {
-      setUpdatingItems(prev => {
-        const next = new Set(prev);
-        next.delete(service._id);
-        return next;
-      });
-    }
-  }, [cart, mutateCart, updatingItems]);
+    },
+    [cart, mutateCart, updatingItems],
+  );
 
   const handleCheckoutSuccess = async () => {
     await Promise.all([
@@ -222,19 +235,19 @@ const Pinned = () => {
     setPayOpen(null);
   };
 
-  const currentPayItem = payOpen? items.find((i) => i._id === payOpen) : null;
+  const currentPayItem = payOpen ? items.find((i) => i._id === payOpen) : null;
   const payNowItems = currentPayItem
-  ? [{...currentPayItem, qty: cartMap[currentPayItem._id] || 1 }]
+    ? [{ ...currentPayItem, qty: cartMap[currentPayItem._id] || 1 }]
     : [];
 
   const activeFilters =
-    (query.trim()? 1 : 0) + (sortBy!== "newest"? 1 : 0) + (activeCat!== "All"? 1 : 0);
+    (query.trim() ? 1 : 0) + (sortBy !== "newest" ? 1 : 0) + (activeCat !== "All" ? 1 : 0);
   const isLoading = offersLoading || wishlistLoading;
   const hasError = offersError || wishlistError;
 
   /* ─────── ERROR ─────── */
 
-  if (hasError &&!isLoading) {
+  if (hasError && !isLoading) {
     return (
       <div className="max-w-7xl mx-auto px-5 md:px-8 py-10 md:py-14">
         <EmptyState
@@ -253,7 +266,11 @@ const Pinned = () => {
   return (
     <div className="max-w-7xl mx-auto px-5 md:px-8 py-10 md:py-14">
       {/* HERO */}
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+      >
         <div className="relative overflow-hidden rounded-[24px] p-7 md:p-10 mb-12 text-paper bg-gradient-to-br from-print-orange to-print-red">
           <div
             className="absolute inset-0 opacity-15 pointer-events-none"
@@ -273,8 +290,8 @@ const Pinned = () => {
                 Pinned
               </h1>
               <p className="mt-2 text-paper/85 text-sm max-w-lg">
-                A quiet shelf of services you've saved. Move any of them into your Lineup when the moment
-                is right.
+                A quiet shelf of services you've saved. Move any of them into your Lineup when the
+                moment is right.
               </p>
             </div>
 
@@ -307,8 +324,8 @@ const Pinned = () => {
 
       <SectionHeader
         eyebrow="Bookmarked"
-        title={items.length? "Saved shelf" : "Nothing pinned"}
-        meta={items.length? `${items.length} saved` : undefined}
+        title={items.length ? "Saved shelf" : "Nothing pinned"}
+        meta={items.length ? `${items.length} saved` : undefined}
       />
 
       {/* CONTROLS */}
@@ -375,7 +392,7 @@ const Pinned = () => {
                 className={cn(
                   "shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all",
                   activeCat === c
-                  ? "bg-ink text-paper shadow-[0_8px_18px_-10px_hsl(var(--ink)/0.5)]"
+                    ? "bg-ink text-paper shadow-[0_8px_18px_-10px_hsl(var(--ink)/0.5)]"
                     : "bg-ink/[0.04] text-ink/70 hover:bg-ink/[0.08]",
                 )}
               >
@@ -387,11 +404,11 @@ const Pinned = () => {
       )}
 
       {/* GRID */}
-      {isLoading? (
+      {isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           <PinnedCardSkeleton count={6} />
         </div>
-      ) : items.length === 0? (
+      ) : items.length === 0 ? (
         <EmptyState
           icon={Bookmark}
           title="Nothing pinned yet"
@@ -399,7 +416,7 @@ const Pinned = () => {
           ctaText="Explore Offers"
           ctaLink="/app/services"
         />
-      ) : filtered.length === 0? (
+      ) : filtered.length === 0 ? (
         <div className="text-center py-12 rounded-[18px] border border-ink/12 bg-ink/[0.02]">
           <p className="font-modern-display text-lg text-ink mb-2">No matches</p>
           <p className="text-ink/55 text-sm">Try another category or clear filters</p>
@@ -408,8 +425,8 @@ const Pinned = () => {
         <AnimatePresence mode="popLayout">
           <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {filtered.map((item, i) => {
-              const vendorName = getVendorBusinessName(item.vendorBusinessId, '');
-              const inLineup = cartMap[item._id]?? 0;
+              const vendorName = getVendorBusinessName(item.vendorBusinessId, "");
+              const inLineup = cartMap[item._id] ?? 0;
               const isUpdating = updatingItems.has(item._id);
 
               return (
@@ -425,7 +442,7 @@ const Pinned = () => {
                   <Card className="p-0 overflow-hidden h-full flex flex-col group">
                     {/* IMAGE */}
                     <div className="relative aspect-[4/3] overflow-hidden bg-ink/[0.04]">
-                      {item.image? (
+                      {item.image ? (
                         <img
                           src={item.image}
                           alt={item.name}
@@ -480,7 +497,9 @@ const Pinned = () => {
                         <p className="font-modern-display text-xl text-print-red tabular-nums">
                           ₦{item.priceNaira.toLocaleString("en-NG")}
                         </p>
-                        <span className="text-[10px] text-ink/40 uppercase tracking-wider">/ unit</span>
+                        <span className="text-[10px] text-ink/40 uppercase tracking-wider">
+                          / unit
+                        </span>
                       </div>
 
                       <div className="flex gap-2 mt-auto">
@@ -489,7 +508,7 @@ const Pinned = () => {
                           disabled={isUpdating}
                           className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-ink text-paper hover:bg-ink/90 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50"
                         >
-                          {inLineup > 0? (
+                          {inLineup > 0 ? (
                             <>
                               <Plus className="h-3.5 w-3.5" /> One more
                             </>
@@ -520,7 +539,7 @@ const Pinned = () => {
 
       <CheckoutModal
         open={!!payOpen}
-        onOpenChange={(v) =>!v && setPayOpen(null)}
+        onOpenChange={(v) => !v && setPayOpen(null)}
         items={payNowItems}
         standalone
         onSuccess={handleCheckoutSuccess}
@@ -550,7 +569,7 @@ const StatCard = ({
       )}
     >
       <p className="text-[11px] uppercase tracking-[0.2em] text-ink/50 mb-2">{label}</p>
-      <p className={cn("font-modern-display text-3xl", highlight? "text-print-red" : "text-ink")}>
+      <p className={cn("font-modern-display text-3xl", highlight ? "text-print-red" : "text-ink")}>
         {value}
       </p>
     </Card>
@@ -590,12 +609,19 @@ interface EmptyStateProps {
   onCtaClick?: () => void;
 }
 
-const EmptyState = ({ icon: Icon, title, description, ctaText, ctaLink, onCtaClick }: EmptyStateProps) => (
+const EmptyState = ({
+  icon: Icon,
+  title,
+  description,
+  ctaText,
+  ctaLink,
+  onCtaClick,
+}: EmptyStateProps) => (
   <div className="w-full text-center py-16 rounded-[18px] border border-ink/12 bg-ink/[0.02]">
     <Icon className="h-12 w-12 text-ink/20 mx-auto mb-4" />
     <h3 className="font-modern-display text-2xl text-ink mb-2">{title}</h3>
     <p className="text-ink/55 text-sm mb-6 max-w-md mx-auto">{description}</p>
-    {ctaLink? (
+    {ctaLink ? (
       <Link
         to={ctaLink}
         className="inline-flex items-center gap-2 bg-gradient-to-br from-print-orange to-print-red text-paper px-6 py-2.5 rounded-full font-medium text-sm hover:brightness-105 transition-all"

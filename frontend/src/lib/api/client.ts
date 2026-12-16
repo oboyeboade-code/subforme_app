@@ -19,7 +19,7 @@ export interface PaginationMetadata {
 export interface PaginatedResult<T> {
   items: T[];
   pagination: PaginationMetadata;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface AdminListParams {
@@ -31,10 +31,10 @@ export interface AdminListParams {
   isActive?: boolean | string;
   all?: boolean | string;
   paginate?: boolean | string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
-export function buildQueryString(params?: Record<string, any>): string {
+export function buildQueryString(params?: Record<string, unknown>): string {
   if (!params) return "";
   const searchParams = new URLSearchParams();
   for (const [key, val] of Object.entries(params)) {
@@ -46,18 +46,22 @@ export function buildQueryString(params?: Record<string, any>): string {
   return str ? `?${str}` : "";
 }
 
-export function extractItems<T>(data: any): T[] {
-  if (Array.isArray(data)) return data;
-  if (data && Array.isArray(data.items)) return data.items;
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+export function extractItems<T>(data: unknown): T[] {
+  if (Array.isArray(data)) return data as T[];
+  if (isRecord(data) && Array.isArray(data.items)) return data.items as T[];
   return [];
 }
 
-export function extractPagination(data: any): PaginationMetadata {
-  if (data && data.pagination) {
+export function extractPagination(data: unknown): PaginationMetadata {
+  if (isRecord(data) && isRecord(data.pagination)) {
+    const pagination = data.pagination;
     return {
-      nextCursor: data.pagination.nextCursor ?? null,
-      hasMore: Boolean(data.pagination.hasMore),
-      totalCount: Number(data.pagination.totalCount) || 0,
+      nextCursor: typeof pagination.nextCursor === "string" ? pagination.nextCursor : null,
+      hasMore: Boolean(pagination.hasMore),
+      totalCount: Number(pagination.totalCount) || 0,
     };
   }
   const items = extractItems(data);
@@ -84,7 +88,7 @@ async function tryFetch(input: RequestInfo, init?: RequestInit): Promise<Respons
 
 export async function apiRequest<TData>(
   path: string,
-  init?: RequestInit
+  init?: RequestInit,
 ): Promise<ApiResponse<TData>> {
   const res = await tryFetch(`${API_URL}${path}`, init);
   if (!res) throw new Error("Network error. Check your connection and API URL.");

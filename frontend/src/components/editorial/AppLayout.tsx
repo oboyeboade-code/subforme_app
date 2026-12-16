@@ -4,7 +4,14 @@ import useSWR from "swr";
 
 import { useRoleRedirect } from "@/hooks/use-role-redirect";
 import { handleLogout } from "@/lib/auth/logoutHandler";
-import { coinApi, cartApi, wishlistApi, type ICartItem, type IWishlistItem, type CoinBalanceData } from "@/lib/api";
+import {
+  coinApi,
+  cartApi,
+  wishlistApi,
+  type ICartItem,
+  type IWishlistItem,
+  type CoinBalanceData,
+} from "@/lib/api";
 
 import { EdAppHeader, EdMobileDrawer, EdSubformeLogo } from "@/components/editorial";
 import { SpiderModal, SettingsModal, FullPageLoader } from "@/components";
@@ -18,35 +25,32 @@ const TABS = [
 ];
 
 const AppLayout = () => {
-
   const [mobileOpen, setMobileOpen] = useState(false);
   const [spiderOpen, setSpiderOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const { data: coinsData, isLoading: coinsLoading } = useSWR<CoinBalanceData>(
     "coins/balance",
-    () => coinApi.getBalance().then(res => res.data),
-    { revalidateOnFocus: false }
+    () => coinApi.getBalance().then((res) => res.data),
+    { revalidateOnFocus: false },
   );
 
   const { data: cart, isLoading: cartLoading } = useSWR<ICartItem[]>(
     "customer/cart",
-    () => cartApi.getCart().then(res => res.data.cart || []),
-    { revalidateOnFocus: false }
+    () => cartApi.getCart().then((res) => res.data.cart || []),
+    { revalidateOnFocus: false },
   );
 
   const { data: wishlist = [] } = useSWR<IWishlistItem[]>(
     "customer/wishlist",
-    () => wishlistApi.getWishlist().then(res => res.data.wishlist || []),
-    { revalidateOnFocus: false }
+    () => wishlistApi.getWishlist().then((res) => res.data.wishlist || []),
+    { revalidateOnFocus: false },
   );
 
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const navigate = useNavigate();
 
-  const { isLoading, isError, role } = useRoleRedirect(
-    "/editorial/app"
-  );
+  const { isLoading, isError, role } = useRoleRedirect("/editorial/app");
 
   if (isLoading) {
     return <FullPageLoader text="Authenticating..." />;
@@ -56,7 +60,7 @@ const AppLayout = () => {
     return <Navigate to="/editorial/login" replace />;
   }
 
-  if (!cart || !coinsData) return <FullPageLoader text="Loading Data..." />
+  if (!cart || !coinsData) return <FullPageLoader text="Loading Data..." />;
 
   const handleLogOut = () => {
     if (isLoggingOut) return;
@@ -69,7 +73,6 @@ const AppLayout = () => {
   return (
     <>
       <div className="min-h-screen bg-paper text-ink flex flex-col">
-
         <EdAppHeader
           tabs={TABS}
           cartCount={cartTotalQty}
@@ -89,7 +92,7 @@ const AppLayout = () => {
           pinnedCount={pinnedCount}
           coins={coinsData?.balance ?? 0}
           onLogout={handleLogOut}
-          onOpenSpider={() => setSpiderOpen(true)}   // NEW
+          onOpenSpider={() => setSpiderOpen(true)} // NEW
         />
 
         <main className="flex-1">
@@ -98,9 +101,14 @@ const AppLayout = () => {
 
         <footer className="border-t-2 border-ink bg-paper-deep">
           <div className="max-w-6xl mx-auto px-6 py-4 font-mono-display text-xs uppercase tracking-wider text-muted-foreground flex items-center justify-between flex-wrap gap-3">
-          <span>&copy; <EdSubformeLogo inline className="text-sm !normal-case" /> &trade; {new Date().getFullYear()} · Editorial Ledger Vol. I</span>
+            <span>
+              &copy; <EdSubformeLogo inline className="text-sm !normal-case" /> &trade;{" "}
+              {new Date().getFullYear()} · Editorial Ledger Vol. I
+            </span>
             <div className="flex items-center gap-4">
-              <Link to="/editorial/app/voucher" className="hover:text-ink transition-colors">Rewards</Link>
+              <Link to="/editorial/app/voucher" className="hover:text-ink transition-colors">
+                Rewards
+              </Link>
               <button
                 type="button"
                 onClick={() => setSettingsOpen(true)}
@@ -113,11 +121,7 @@ const AppLayout = () => {
         </footer>
 
         <SpiderModal open={spiderOpen} onOpenChange={setSpiderOpen} />
-        <SettingsModal
-          open={settingsOpen}
-          onOpenChange={setSettingsOpen}
-        />
-        
+        <SettingsModal open={settingsOpen} onOpenChange={setSettingsOpen} />
       </div>
     </>
   );

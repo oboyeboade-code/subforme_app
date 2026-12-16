@@ -34,7 +34,11 @@ const VendorForgotPassword = () => {
       setSent(true);
       toast({ title: "Reset request received", description: "Admin will email a one-time link." });
     } catch (err: unknown) {
-      toast({ title: "Couldn't send reset", description: errorMessage(err, "Try again"), variant: "destructive" });
+      toast({
+        title: "Couldn't send reset",
+        description: errorMessage(err, "Try again"),
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -54,7 +58,8 @@ const VendorForgotPassword = () => {
             Need help?
           </p>
           <p className="mt-2 text-sm leading-relaxed">
-            Reach <span className="font-mono-display">providers@subforme.app</span> if your vendor ID isn't on hand.
+            Reach <span className="font-mono-display">providers@subforme.app</span> if your vendor
+            ID isn't on hand.
           </p>
         </div>
       }
@@ -74,8 +79,9 @@ const VendorForgotPassword = () => {
             <div>
               <p className="font-editorial text-lg">Reset link queued.</p>
               <p className="mt-1 text-sm text-ink/60">
-                If <span className="font-mono-display text-ink">{vendorId}</span> matches our records,
-                an email is on its way to <span className="font-mono-display text-ink">{email}</span>.
+                If <span className="font-mono-display text-ink">{vendorId}</span> matches our
+                records, an email is on its way to{" "}
+                <span className="font-mono-display text-ink">{email}</span>.
               </p>
             </div>
           </div>
@@ -83,7 +89,10 @@ const VendorForgotPassword = () => {
       ) : (
         <form onSubmit={onSubmit} className="mt-8 space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="vendorId" className="font-mono-display text-xs uppercase tracking-[0.2em]">
+            <Label
+              htmlFor="vendorId"
+              className="font-mono-display text-xs uppercase tracking-[0.2em]"
+            >
               Vendor ID
             </Label>
             <Input
@@ -117,12 +126,15 @@ const VendorForgotPassword = () => {
             disabled={loading} // <--- Prevent multiple submissions
             className="h-12 w-full rounded-none bg-print-green font-mono-display text-sm uppercase tracking-[0.2em] text-paper hover:bg-print-green/90"
           >
-            <Mail className="mr-2 h-4 w-4" /> 
+            <Mail className="mr-2 h-4 w-4" />
             {loading ? "Requesting reset..." : "Request reset link →"}
           </Button>
 
           <p className="pt-2 text-center text-sm text-ink/60">
-            <Link to={pathFor("/vendor-login")} className="font-medium text-ink underline-offset-4 hover:underline">
+            <Link
+              to={pathFor("/vendor-login")}
+              className="font-medium text-ink underline-offset-4 hover:underline"
+            >
               ← Back to vendor sign in
             </Link>
           </p>

@@ -82,7 +82,12 @@ export const HubTile = ({
         {title}
       </h3>
       {description && (
-        <p className={cn("text-sm max-w-md leading-relaxed", accent ? "text-paper/65" : "text-ink/55")}>
+        <p
+          className={cn(
+            "text-sm max-w-md leading-relaxed",
+            accent ? "text-paper/65" : "text-ink/55",
+          )}
+        >
           {description}
         </p>
       )}
@@ -199,9 +204,7 @@ export const HubMasthead = ({
       {title}
     </motion.h1>
     {subtitle && (
-      <p className="mt-4 max-w-xl text-sm md:text-base text-ink/55 leading-relaxed">
-        {subtitle}
-      </p>
+      <p className="mt-4 max-w-xl text-sm md:text-base text-ink/55 leading-relaxed">{subtitle}</p>
     )}
     <Rule weight="bold" className="mt-8" />
   </header>
@@ -227,7 +230,9 @@ export const MissionMasthead = ({
 }) => (
   <header className="pb-8">
     <nav className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.18em] text-ink/45 mb-5">
-      <Link to="/admin" className="hover:text-ink transition-colors">Hub</Link>
+      <Link to="/admin" className="hover:text-ink transition-colors">
+        Hub
+      </Link>
       <ChevronRight className="h-3 w-3" />
       <span>{section}</span>
       <ChevronRight className="h-3 w-3" />
@@ -292,9 +297,7 @@ export const StatStrip = ({ items, className }: { items: StatStripItem[]; classN
           {s.value}
         </div>
         {s.hint && (
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/45">
-            {s.hint}
-          </p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/45">{s.hint}</p>
         )}
       </div>
     ))}

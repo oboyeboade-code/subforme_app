@@ -47,7 +47,6 @@ const ContactSection = () => {
       aria-labelledby="contact-heading"
     >
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 py-16 md:grid-cols-12 md:gap-8 md:px-10 md:py-20">
-
         <aside className="md:col-span-4">
           <p className="font-mono-display text-[11px] uppercase tracking-[0.25em] text-print-red">
             ▍ Letters to the Editor
@@ -56,11 +55,12 @@ const ContactSection = () => {
             id="contact-heading"
             className="mt-4 font-editorial text-4xl leading-[0.95] tracking-tight md:text-5xl"
           >
-            Questions or feedback? <span className="italic text-print-red">We'd love to hear from you.</span>
+            Questions or feedback?{" "}
+            <span className="italic text-print-red">We'd love to hear from you.</span>
           </h2>
           <p className="mt-5 max-w-sm font-mono-display text-sm leading-relaxed text-ink/70">
-            Support, partnerships, or press inquiries. Drop a note and the right
-            desk will get back within one business day.
+            Support, partnerships, or press inquiries. Drop a note and the right desk will get back
+            within one business day.
           </p>
 
           <div className="mt-8 space-y-4">
@@ -136,7 +136,7 @@ const ContactSection = () => {
       </div>
     </section>
   );
-}
+};
 
 function Field({
   label,

@@ -8,7 +8,7 @@ export const VendorSkeleton = ({ className }: { className?: string }) => {
     <div
       className={cn(
         "animate-pulse border-2 border-ink/20 bg-ink/5 shadow-[2px_2px_0_0_hsl(var(--ink)/0.15)]",
-        className
+        className,
       )}
     />
   );
@@ -41,10 +41,7 @@ export const VendorRowsSkeleton = ({ count = 5 }: { count?: number }) => {
   return (
     <div className="border-2 border-ink/30 divide-y-2 divide-ink/20 bg-card">
       {Array.from({ length: count }).map((_, i) => (
-        <div
-          key={i}
-          className="grid grid-cols-12 items-center gap-3 px-4 py-3 md:px-6"
-        >
+        <div key={i} className="grid grid-cols-12 items-center gap-3 px-4 py-3 md:px-6">
           <div className="col-span-12 md:col-span-5 space-y-1.5">
             <VendorSkeleton className="h-4 w-44" />
             <VendorSkeleton className="h-3 w-28" />
@@ -147,7 +144,7 @@ export const VendorEmptyState = ({
     <div
       className={cn(
         "flex flex-col items-center justify-center border-2 border-dashed border-ink bg-card p-10 text-center shadow-[4px_4px_0_0_hsl(var(--ink))]",
-        className
+        className,
       )}
     >
       <p className="font-mono-display text-[11px] uppercase tracking-[0.25em] text-print-red">

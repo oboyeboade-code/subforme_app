@@ -70,29 +70,56 @@ const VendorServiceRequest = () => {
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const required = [business, contactName, email, phone, serviceName, category, pricing, description, payoutName];
+    const required = [
+      business,
+      contactName,
+      email,
+      phone,
+      serviceName,
+      category,
+      pricing,
+      description,
+      payoutName,
+    ];
     if (required.some((v) => !v.trim())) {
       toast({
         title: "Missing required details",
-        description: "Fill in business, contact name, email, phone, service, category, pricing, description, and payout fields.",
+        description:
+          "Fill in business, contact name, email, phone, service, category, pricing, description, and payout fields.",
         variant: "destructive",
       });
       return;
     }
     if (!terms) {
-      toast({ title: "Confirm the terms", description: "Tick the box to agree to the listing terms.", variant: "destructive" });
+      toast({
+        title: "Confirm the terms",
+        description: "Tick the box to agree to the listing terms.",
+        variant: "destructive",
+      });
       return;
     }
     if (payoutMethod === "bank" && (!bankName.trim() || !accountNumber.trim())) {
-      toast({ title: "Bank details needed", description: "Provide both bank name and account number.", variant: "destructive" });
+      toast({
+        title: "Bank details needed",
+        description: "Provide both bank name and account number.",
+        variant: "destructive",
+      });
       return;
     }
     if (payoutMethod === "mobile" && !mobileWallet.trim()) {
-      toast({ title: "Mobile money number needed", description: "Provide your mobile money wallet number.", variant: "destructive" });
+      toast({
+        title: "Mobile money number needed",
+        description: "Provide your mobile money wallet number.",
+        variant: "destructive",
+      });
       return;
     }
     if (payoutMethod === "wallet" && !walletAddress.trim()) {
-      toast({ title: "Wallet address needed", description: "Provide your crypto payout wallet address.", variant: "destructive" });
+      toast({
+        title: "Wallet address needed",
+        description: "Provide your crypto payout wallet address.",
+        variant: "destructive",
+      });
       return;
     }
 
@@ -100,7 +127,11 @@ const VendorServiceRequest = () => {
     if (estCodes.trim()) {
       parsedEstCodes = parseInt(estCodes.trim(), 10);
       if (isNaN(parsedEstCodes) || parsedEstCodes < 0) {
-        toast({ title: "Invalid code count", description: "Estimated codes must be a positive number.", variant: "destructive" });
+        toast({
+          title: "Invalid code count",
+          description: "Estimated codes must be a positive number.",
+          variant: "destructive",
+        });
         return;
       }
     }
@@ -131,9 +162,16 @@ const VendorServiceRequest = () => {
         uiVersion: "editorial",
       });
       setSubmitted(true);
-      toast({ title: "Request submitted", description: "Admin will review within 2 business days." });
+      toast({
+        title: "Request submitted",
+        description: "Admin will review within 2 business days.",
+      });
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } }; message?: string }).response?.data?.message || (err as { message?: string }).message || "Failed to submit listing request.";
+      const msg =
+        (err as { response?: { data?: { message?: string } }; message?: string }).response?.data
+          ?.message ||
+        (err as { message?: string }).message ||
+        "Failed to submit listing request.";
       toast({ title: "Submission failed", description: msg, variant: "destructive" });
     } finally {
       setIsSubmitting(false);
@@ -156,8 +194,8 @@ const VendorServiceRequest = () => {
             <div>
               <p className="font-editorial text-2xl">Request received.</p>
               <p className="mt-1 text-sm text-ink/60">
-                We've logged "<span className="font-mono-display text-ink">{serviceName}</span>" under{" "}
-                <span className="font-mono-display text-ink">{category}</span> for{" "}
+                We've logged "<span className="font-mono-display text-ink">{serviceName}</span>"
+                under <span className="font-mono-display text-ink">{category}</span> for{" "}
                 <span className="font-mono-display text-ink">{business}</span>.
               </p>
               <p className="mt-3 text-sm text-ink/60">
@@ -245,32 +283,81 @@ const VendorServiceRequest = () => {
 
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="business" className={labelClass}>Business name *</Label>
-              <Input id="business" value={business} onChange={(e) => setBusiness(e.target.value)} placeholder="Café Lumière" className={inputClass} />
+              <Label htmlFor="business" className={labelClass}>
+                Business name *
+              </Label>
+              <Input
+                id="business"
+                value={business}
+                onChange={(e) => setBusiness(e.target.value)}
+                placeholder="Café Lumière"
+                className={inputClass}
+              />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="contact" className={labelClass}>Contact person *</Label>
-              <Input id="contact" value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Ada Okafor" className={inputClass} />
+              <Label htmlFor="contact" className={labelClass}>
+                Contact person *
+              </Label>
+              <Input
+                id="contact"
+                value={contactName}
+                onChange={(e) => setContactName(e.target.value)}
+                placeholder="Ada Okafor"
+                className={inputClass}
+              />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email" className={labelClass}>Email *</Label>
-              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="hello@yourshop.com" className={inputClass} />
+              <Label htmlFor="email" className={labelClass}>
+                Email *
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="hello@yourshop.com"
+                className={inputClass}
+              />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="phone" className={labelClass}>Phone</Label>
-              <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+234 800 000 0000" className={inputClass} />
+              <Label htmlFor="phone" className={labelClass}>
+                Phone
+              </Label>
+              <Input
+                id="phone"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+234 800 000 0000"
+                className={inputClass}
+              />
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="website" className={labelClass}>
-                <span className="inline-flex items-center gap-1.5"><Globe className="h-3.5 w-3.5" /> Website / social</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Globe className="h-3.5 w-3.5" /> Website / social
+                </span>
               </Label>
-              <Input id="website" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://yourbusiness.com" className={inputClass} />
+              <Input
+                id="website"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                placeholder="https://yourbusiness.com"
+                className={inputClass}
+              />
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="address" className={labelClass}>
-                <span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" /> Business address</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5" /> Business address
+                </span>
               </Label>
-              <Input id="address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="12 Awolowo Rd, Ikoyi" className={inputClass} />
+              <Input
+                id="address"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="12 Awolowo Rd, Ikoyi"
+                className={inputClass}
+              />
             </div>
           </div>
         </fieldset>
@@ -282,8 +369,16 @@ const VendorServiceRequest = () => {
 
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="service" className={labelClass}>Service name *</Label>
-              <Input id="service" value={serviceName} onChange={(e) => setServiceName(e.target.value)} placeholder="Saturday Brunch Bundle" className={inputClass} />
+              <Label htmlFor="service" className={labelClass}>
+                Service name *
+              </Label>
+              <Input
+                id="service"
+                value={serviceName}
+                onChange={(e) => setServiceName(e.target.value)}
+                placeholder="Saturday Brunch Bundle"
+                className={inputClass}
+              />
             </div>
 
             <div className="space-y-2">
@@ -294,29 +389,58 @@ const VendorServiceRequest = () => {
                 </SelectTrigger>
                 <SelectContent>
                   {ALL_OFFER_CATEGORIES.map((c) => (
-                    <SelectItem key={c} value={c}>{c}</SelectItem>
+                    <SelectItem key={c} value={c}>
+                      {c}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="pricing" className={labelClass}>Pricing per code *</Label>
-              <Input id="pricing" value={pricing} onChange={(e) => setPricing(e.target.value)} placeholder="₦5,000 / code" className={inputClass} />
+              <Label htmlFor="pricing" className={labelClass}>
+                Pricing per code *
+              </Label>
+              <Input
+                id="pricing"
+                value={pricing}
+                onChange={(e) => setPricing(e.target.value)}
+                placeholder="₦5,000 / code"
+                className={inputClass}
+              />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="estCodes" className={labelClass}>Est. codes per month</Label>
-              <Input id="estCodes" inputMode="numeric" value={estCodes} onChange={(e) => setEstCodes(e.target.value)} placeholder="200" className={inputClass} />
+              <Label htmlFor="estCodes" className={labelClass}>
+                Est. codes per month
+              </Label>
+              <Input
+                id="estCodes"
+                inputMode="numeric"
+                value={estCodes}
+                onChange={(e) => setEstCodes(e.target.value)}
+                placeholder="200"
+                className={inputClass}
+              />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="hours" className={labelClass}>Operating hours</Label>
-              <Input id="hours" value={hours} onChange={(e) => setHours(e.target.value)} placeholder="Mon–Sat · 09:00–21:00" className={inputClass} />
+              <Label htmlFor="hours" className={labelClass}>
+                Operating hours
+              </Label>
+              <Input
+                id="hours"
+                value={hours}
+                onChange={(e) => setHours(e.target.value)}
+                placeholder="Mon–Sat · 09:00–21:00"
+                className={inputClass}
+              />
             </div>
 
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="description" className={labelClass}>Description *</Label>
+              <Label htmlFor="description" className={labelClass}>
+                Description *
+              </Label>
               <Textarea
                 id="description"
                 value={description}
@@ -327,7 +451,9 @@ const VendorServiceRequest = () => {
             </div>
 
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="redemption" className={labelClass}>Redemption instructions</Label>
+              <Label htmlFor="redemption" className={labelClass}>
+                Redemption instructions
+              </Label>
               <Textarea
                 id="redemption"
                 value={redemption}
@@ -347,17 +473,19 @@ const VendorServiceRequest = () => {
           <div className="space-y-2">
             <Label className={labelClass}>Where should payouts go? *</Label>
             <div className="grid gap-2 sm:grid-cols-3">
-              {([
+              {[
                 { id: "bank" as PayoutMethod, label: "Bank account" },
                 { id: "mobile" as PayoutMethod, label: "Mobile money" },
                 { id: "wallet" as PayoutMethod, label: "Crypto wallet" },
-              ]).map((opt) => (
+              ].map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
                   onClick={() => setPayoutMethod(opt.id)}
                   className={`h-12 border-2 border-ink font-mono-display text-xs uppercase tracking-[0.2em] transition-colors ${
-                    payoutMethod === opt.id ? "bg-print-green text-paper" : "bg-paper text-ink hover:bg-ink/5"
+                    payoutMethod === opt.id
+                      ? "bg-print-green text-paper"
+                      : "bg-paper text-ink hover:bg-ink/5"
                   }`}
                 >
                   {opt.label}
@@ -367,19 +495,44 @@ const VendorServiceRequest = () => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="payoutName" className={labelClass}>Account / payee name *</Label>
-            <Input id="payoutName" value={payoutName} onChange={(e) => setPayoutName(e.target.value)} placeholder="As it appears on the account" className={inputClass} />
+            <Label htmlFor="payoutName" className={labelClass}>
+              Account / payee name *
+            </Label>
+            <Input
+              id="payoutName"
+              value={payoutName}
+              onChange={(e) => setPayoutName(e.target.value)}
+              placeholder="As it appears on the account"
+              className={inputClass}
+            />
           </div>
 
           {payoutMethod === "bank" && (
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="bankName" className={labelClass}>Bank name *</Label>
-                <Input id="bankName" value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="GTBank" className={inputClass} />
+                <Label htmlFor="bankName" className={labelClass}>
+                  Bank name *
+                </Label>
+                <Input
+                  id="bankName"
+                  value={bankName}
+                  onChange={(e) => setBankName(e.target.value)}
+                  placeholder="GTBank"
+                  className={inputClass}
+                />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="accountNumber" className={labelClass}>Account number *</Label>
-                <Input id="accountNumber" inputMode="numeric" value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} placeholder="0123456789" className={inputClass} />
+                <Label htmlFor="accountNumber" className={labelClass}>
+                  Account number *
+                </Label>
+                <Input
+                  id="accountNumber"
+                  inputMode="numeric"
+                  value={accountNumber}
+                  onChange={(e) => setAccountNumber(e.target.value)}
+                  placeholder="0123456789"
+                  className={inputClass}
+                />
               </div>
             </div>
           )}
@@ -387,16 +540,32 @@ const VendorServiceRequest = () => {
           {payoutMethod === "mobile" && (
             <div className="space-y-2">
               <Label htmlFor="mobileWallet" className={labelClass}>
-                <span className="inline-flex items-center gap-1.5"><Phone className="h-3.5 w-3.5" /> Mobile money number *</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Phone className="h-3.5 w-3.5" /> Mobile money number *
+                </span>
               </Label>
-              <Input id="mobileWallet" value={mobileWallet} onChange={(e) => setMobileWallet(e.target.value)} placeholder="+233 24 000 0000" className={inputClass} />
+              <Input
+                id="mobileWallet"
+                value={mobileWallet}
+                onChange={(e) => setMobileWallet(e.target.value)}
+                placeholder="+233 24 000 0000"
+                className={inputClass}
+              />
             </div>
           )}
 
           {payoutMethod === "wallet" && (
             <div className="space-y-2">
-              <Label htmlFor="walletAddress" className={labelClass}>Wallet address (USDC · TRC-20) *</Label>
-              <Input id="walletAddress" value={walletAddress} onChange={(e) => setWalletAddress(e.target.value)} placeholder="T..." className={`${inputClass} font-mono`} />
+              <Label htmlFor="walletAddress" className={labelClass}>
+                Wallet address (USDC · TRC-20) *
+              </Label>
+              <Input
+                id="walletAddress"
+                value={walletAddress}
+                onChange={(e) => setWalletAddress(e.target.value)}
+                placeholder="T..."
+                className={`${inputClass} font-mono`}
+              />
             </div>
           )}
         </fieldset>
@@ -410,7 +579,9 @@ const VendorServiceRequest = () => {
               className="mt-1 h-4 w-4 accent-print-green"
             />
             <span className="text-ink/80">
-              I confirm the details above are accurate, and I agree to honour single-use codes issued through Subforme. I understand that listings are subject to admin approval and that payouts settle on a weekly cycle, less the platform fee.
+              I confirm the details above are accurate, and I agree to honour single-use codes
+              issued through Subforme. I understand that listings are subject to admin approval and
+              that payouts settle on a weekly cycle, less the platform fee.
             </span>
           </label>
         </fieldset>
@@ -420,7 +591,8 @@ const VendorServiceRequest = () => {
             type="submit"
             className="h-12 flex-1 rounded-none bg-print-green font-mono-display text-sm uppercase tracking-[0.2em] text-paper hover:bg-print-green/90"
           >
-            <Receipt className="mr-2 h-4 w-4" /> Submit listing request <ArrowRight className="ml-2 h-4 w-4" />
+            <Receipt className="mr-2 h-4 w-4" /> Submit listing request{" "}
+            <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
           <Link
             to="/editorial/vendor/dashboard"
@@ -432,7 +604,10 @@ const VendorServiceRequest = () => {
 
         <p className="text-center text-sm text-ink/60">
           New here?{" "}
-          <Link to="/editorial/register" className="font-medium text-ink underline-offset-4 hover:underline">
+          <Link
+            to="/editorial/register"
+            className="font-medium text-ink underline-offset-4 hover:underline"
+          >
             Customer registration is over here →
           </Link>
         </p>

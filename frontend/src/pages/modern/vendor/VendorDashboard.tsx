@@ -52,7 +52,12 @@ const VoucherRow = ({ item }: { item: VendorServiceCode }) => {
         </div>
 
         <div className="mt-4 flex items-center gap-2">
-          <Button variant="soft" size="sm" className="flex-1" onClick={() => setRevealed((v) => !v)}>
+          <Button
+            variant="soft"
+            size="sm"
+            className="flex-1"
+            onClick={() => setRevealed((v) => !v)}
+          >
             {revealed ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
             {revealed ? "Hide" : "Reveal"}
           </Button>
@@ -103,7 +108,7 @@ const VendorDashboard = () => {
 
   const activeCodes = useMemo(
     () => (me?.serviceCodes ?? []).filter((c) => c.status === "active"),
-    [me]
+    [me],
   );
 
   const [redeemOpen, setRedeemOpen] = useState(false);
@@ -143,7 +148,10 @@ const VendorDashboard = () => {
       await queryClient.invalidateQueries({ queryKey: ["vendor", "me"] });
       queryClient.invalidateQueries({ queryKey: ["vendor", "earnings"] });
       await queryClient.invalidateQueries({ queryKey: ["vendor", "earnings"] });
-      setTimeout(() => { setRedeemOpen(false); setFeedback(null); }, 900);
+      setTimeout(() => {
+        setRedeemOpen(false);
+        setFeedback(null);
+      }, 900);
     } catch (e: unknown) {
       setFeedback({ kind: "err", msg: errorMessage(e, "Redemption failed") });
     } finally {
@@ -155,7 +163,9 @@ const VendorDashboard = () => {
     <main className="max-w-7xl mx-auto px-5 md:px-8 py-10 md:py-14">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-8">
         <div>
-          <Pill tone="red" className="mb-3">Provider</Pill>
+          <Pill tone="red" className="mb-3">
+            Provider
+          </Pill>
           {headerLoading ? (
             <Skeleton className="h-12 md:h-16 w-72 rounded-xl" />
           ) : (
@@ -173,7 +183,10 @@ const VendorDashboard = () => {
 
       <section className="grid md:grid-cols-3 gap-5 mb-12">
         <button
-          onClick={() => { setRedeemOpen(true); setFeedback(null); }}
+          onClick={() => {
+            setRedeemOpen(true);
+            setFeedback(null);
+          }}
           className="md:col-span-2 group text-left"
         >
           <div className="relative overflow-hidden rounded-[20px] p-7 h-full text-paper bg-gradient-to-br from-print-red to-print-orange flex flex-col justify-between gap-6 transition-transform group-hover:-translate-y-1 shadow-[0_18px_40px_-18px_hsl(var(--print-red)/0.55)]">
@@ -184,7 +197,9 @@ const VendorDashboard = () => {
               <ScanLine className="h-6 w-6" />
             </div>
             <div>
-              <h2 className="font-modern-display text-3xl md:text-4xl tracking-tight">Redeem a code</h2>
+              <h2 className="font-modern-display text-3xl md:text-4xl tracking-tight">
+                Redeem a code
+              </h2>
               <p className="mt-2 text-sm text-paper/85">
                 Paste or type the customer's code → confirm in seconds
               </p>
@@ -226,7 +241,10 @@ const VendorDashboard = () => {
               </div>
             )}
           </div>
-          <Link to="/vendor/earnings" className="mt-5 text-xs text-print-red hover:underline underline-offset-4 self-start">
+          <Link
+            to="/vendor/earnings"
+            className="mt-5 text-xs text-print-red hover:underline underline-offset-4 self-start"
+          >
             View details →
           </Link>
         </Card>
@@ -243,41 +261,49 @@ const VendorDashboard = () => {
               <Skeleton className="h-5 w-24 rounded-full" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {Array.from({ length: 3 }).map((_, i) => <VoucherSkeleton key={i} />)}
+              {Array.from({ length: 3 }).map((_, i) => (
+                <VoucherSkeleton key={i} />
+              ))}
             </div>
           </div>
         ) : grouped.length === 0 ? (
           <Card className="px-6 py-16 text-center border-dashed">
             <p className="font-modern-display text-2xl">No outstanding bookings.</p>
-            <p className="mt-2 text-xs text-ink/55">
-              Redeemed services disappear from the ledger.
-            </p>
+            <p className="mt-2 text-xs text-ink/55">Redeemed services disappear from the ledger.</p>
           </Card>
         ) : (
           <>
-          {visibleGrouped.map(([customer, items]) => (
-            <div key={customer}>
-              <div className="mb-5 flex items-end justify-between">
-                <div>
-                  <Pill tone="red" className="mb-2">Customer</Pill>
-                  <h2 className="font-modern-display text-2xl md:text-3xl tracking-tight">{customer}</h2>
+            {visibleGrouped.map(([customer, items]) => (
+              <div key={customer}>
+                <div className="mb-5 flex items-end justify-between">
+                  <div>
+                    <Pill tone="red" className="mb-2">
+                      Customer
+                    </Pill>
+                    <h2 className="font-modern-display text-2xl md:text-3xl tracking-tight">
+                      {customer}
+                    </h2>
+                  </div>
+                  <Pill tone="ink">
+                    {items.length} {items.length === 1 ? "booking" : "bookings"}
+                  </Pill>
                 </div>
-                <Pill tone="ink">
-                  {items.length} {items.length === 1 ? "booking" : "bookings"}
-                </Pill>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {items.map((item) => (
+                    <VoucherRow key={item._id} item={item} />
+                  ))}
+                </div>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {items.map((item) => (
-                  <VoucherRow key={item._id} item={item} />
-                ))}
-              </div>
-            </div>
-          ))}
-          {hasMoreGroups && (
-            <button type="button" onClick={() => setVisibleGroupCount((count) => count + 6)} className="mx-auto rounded-full border border-ink px-4 py-2 text-sm font-medium hover:bg-ink hover:text-paper transition-colors">
-              Load more customers ({grouped.length - visibleGroupCount} remaining)
-            </button>
-          )}
+            ))}
+            {hasMoreGroups && (
+              <button
+                type="button"
+                onClick={() => setVisibleGroupCount((count) => count + 6)}
+                className="mx-auto rounded-full border border-ink px-4 py-2 text-sm font-medium hover:bg-ink hover:text-paper transition-colors"
+              >
+                Load more customers ({grouped.length - visibleGroupCount} remaining)
+              </button>
+            )}
           </>
         )}
       </section>
@@ -307,13 +333,19 @@ const VendorDashboard = () => {
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
-                <Pill tone="red" className="mb-2">Redeem</Pill>
+                <Pill tone="red" className="mb-2">
+                  Redeem
+                </Pill>
                 <h3 className="font-modern-display text-2xl mt-2">Enter customer code</h3>
-                <p className="mt-2 text-xs text-ink/55">Single-use · both codes required · locked to this provider</p>
+                <p className="mt-2 text-xs text-ink/55">
+                  Single-use · both codes required · locked to this provider
+                </p>
 
                 <div className="mt-6 space-y-4">
                   <div className="space-y-1.5">
-                    <label className="text-[10px] uppercase tracking-wider font-semibold text-ink/50 ml-1">Service code</label>
+                    <label className="text-[10px] uppercase tracking-wider font-semibold text-ink/50 ml-1">
+                      Service code
+                    </label>
                     <input
                       autoFocus
                       value={servCode}
@@ -323,7 +355,9 @@ const VendorDashboard = () => {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-[10px] uppercase tracking-wider font-semibold text-ink/50 ml-1">Auth code</label>
+                    <label className="text-[10px] uppercase tracking-wider font-semibold text-ink/50 ml-1">
+                      Auth code
+                    </label>
                     <input
                       value={authCode}
                       onChange={(e) => setAuthCode(e.target.value.toUpperCase())}
@@ -337,7 +371,9 @@ const VendorDashboard = () => {
                       initial={{ opacity: 0, y: -8 }}
                       animate={{ opacity: 1, y: 0 }}
                       className={`rounded-xl p-3 text-[11px] font-medium ${
-                        feedback.kind === "ok" ? "bg-print-green/10 text-print-green" : "bg-print-red/10 text-print-red"
+                        feedback.kind === "ok"
+                          ? "bg-print-green/10 text-print-green"
+                          : "bg-print-red/10 text-print-red"
                       }`}
                     >
                       {feedback.msg}

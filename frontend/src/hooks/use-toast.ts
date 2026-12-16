@@ -14,7 +14,13 @@ type ToastReturn = {
   update: (props: ToastProps) => void;
 };
 
-function toast({ title, description, variant = "default", duration, action }: ToastProps): ToastReturn {
+function toast({
+  title,
+  description,
+  variant = "default",
+  duration,
+  action,
+}: ToastProps): ToastReturn {
   const opts: ExternalToast = { description, duration, action };
 
   let id: string | number;
@@ -40,8 +46,12 @@ function toast({ title, description, variant = "default", duration, action }: To
     id,
     dismiss: () => sonnerToast.dismiss(id),
     update: (props) => {
-
-      const { title: newTitle, description: newDesc, variant: newVariant = variant, ...rest } = props;
+      const {
+        title: newTitle,
+        description: newDesc,
+        variant: newVariant = variant,
+        ...rest
+      } = props;
       const newOpts: ExternalToast = { description: newDesc, id, ...rest };
 
       if (newVariant === "destructive") sonnerToast.error(newTitle, newOpts);
@@ -60,7 +70,7 @@ toast.warning = (props: Omit<ToastProps, "variant">) => toast({ ...props, varian
 
 function useToast() {
   return {
-    toasts: [], 
+    toasts: [],
     toast,
     dismiss: (toastId?: string | number) => sonnerToast.dismiss(toastId),
   };

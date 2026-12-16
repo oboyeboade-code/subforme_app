@@ -22,11 +22,19 @@ const ResetPassword = () => {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (pw.length < 8) {
-      toast({ title: "Password too short", description: "Use at least 8 characters.", variant: "destructive" });
+      toast({
+        title: "Password too short",
+        description: "Use at least 8 characters.",
+        variant: "destructive",
+      });
       return;
     }
     if (pw !== pw2) {
-      toast({ title: "Passwords don't match", description: "Please retype both fields.", variant: "destructive" });
+      toast({
+        title: "Passwords don't match",
+        description: "Please retype both fields.",
+        variant: "destructive",
+      });
       return;
     }
     try {
@@ -35,7 +43,11 @@ const ResetPassword = () => {
       toast({ title: "Password updated", description: "You can sign in with your new password." });
       navigate("/editorial/login");
     } catch (err: unknown) {
-      toast({ title: "Couldn't reset password", description: errorMessage(err, "Link may be expired"), variant: "destructive" });
+      toast({
+        title: "Couldn't reset password",
+        description: errorMessage(err, "Link may be expired"),
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -112,7 +124,10 @@ const ResetPassword = () => {
         </Button>
 
         <p className="pt-2 text-center text-sm text-muted-foreground">
-          <Link to="/editorial/login" className="font-medium text-ink underline-offset-4 hover:underline">
+          <Link
+            to="/editorial/login"
+            className="font-medium text-ink underline-offset-4 hover:underline"
+          >
             ← Back to sign in
           </Link>
         </p>

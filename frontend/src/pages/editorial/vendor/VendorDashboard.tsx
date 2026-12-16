@@ -1,13 +1,7 @@
 import { Link } from "react-router-dom";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  ArrowUpRight,
-  Eye,
-  EyeOff,
-  ScanLine,
-  X,
-} from "lucide-react";
+import { ArrowUpRight, Eye, EyeOff, ScanLine, X } from "lucide-react";
 import { vendorBusinessApi, userApi, type VendorServiceCode } from "@/lib/api/";
 import {
   VendorCardsSkeleton,
@@ -246,33 +240,37 @@ const VendorDashboard = () => {
           />
         ) : (
           <>
-          {visibleGrouped.map(([customer, items]) => (
-            <div key={customer}>
-              <div className="mb-5 flex items-end justify-between border-b-2 border-ink pb-2">
-                <div>
-                  <p className="font-mono-display text-[11px] uppercase tracking-[0.25em] text-print-red">
-                    ▍ Customer
-                  </p>
-                  <h2 className="font-editorial text-2xl font-semibold tracking-tight md:text-3xl">
-                    {customer}
-                  </h2>
+            {visibleGrouped.map(([customer, items]) => (
+              <div key={customer}>
+                <div className="mb-5 flex items-end justify-between border-b-2 border-ink pb-2">
+                  <div>
+                    <p className="font-mono-display text-[11px] uppercase tracking-[0.25em] text-print-red">
+                      ▍ Customer
+                    </p>
+                    <h2 className="font-editorial text-2xl font-semibold tracking-tight md:text-3xl">
+                      {customer}
+                    </h2>
+                  </div>
+                  <span className="font-mono-display text-[11px] uppercase tracking-[0.25em] text-ink/60">
+                    {items.length} {items.length === 1 ? "booking" : "bookings"}
+                  </span>
                 </div>
-                <span className="font-mono-display text-[11px] uppercase tracking-[0.25em] text-ink/60">
-                  {items.length} {items.length === 1 ? "booking" : "bookings"}
-                </span>
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {items.map((item) => (
+                    <CodeCard key={item._id} item={item} />
+                  ))}
+                </div>
               </div>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {items.map((item) => (
-                  <CodeCard key={item._id} item={item} />
-                ))}
-              </div>
-            </div>
-          ))}
-          {hasMoreGroups && (
-            <button type="button" onClick={() => setVisibleGroupCount((count) => count + 6)} className="mx-auto border-2 border-ink px-4 py-2 font-mono-display text-xs uppercase tracking-wider hover:bg-ink hover:text-paper transition-colors">
-              Load more customers ({grouped.length - visibleGroupCount} remaining)
-            </button>
-          )}
+            ))}
+            {hasMoreGroups && (
+              <button
+                type="button"
+                onClick={() => setVisibleGroupCount((count) => count + 6)}
+                className="mx-auto border-2 border-ink px-4 py-2 font-mono-display text-xs uppercase tracking-wider hover:bg-ink hover:text-paper transition-colors"
+              >
+                Load more customers ({grouped.length - visibleGroupCount} remaining)
+              </button>
+            )}
           </>
         )}
       </section>

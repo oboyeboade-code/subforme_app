@@ -58,7 +58,10 @@ const ForgotPassword = () => {
             Remembered it?
           </p>
           <p className="mt-2 text-sm leading-relaxed">
-            <Link to="/editorial/login" className="font-medium text-print-red underline-offset-4 hover:underline">
+            <Link
+              to="/editorial/login"
+              className="font-medium text-print-red underline-offset-4 hover:underline"
+            >
               Back to sign in →
             </Link>
           </p>
@@ -78,7 +81,8 @@ const ForgotPassword = () => {
               <p className="font-editorial text-lg">Check your inbox.</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 We've sent a reset link to{" "}
-                <span className="font-mono-display text-ink">{email}</span>. It expires in 30 minutes.
+                <span className="font-mono-display text-ink">{email}</span>. It expires in 30
+                minutes.
               </p>
               <p className="mt-3 font-mono-display text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
                 Didn't get it?{" "}
@@ -115,12 +119,15 @@ const ForgotPassword = () => {
             disabled={loading} // <--- Prevent multiple clicks
             className="h-12 w-full rounded-none bg-print-red font-mono-display text-sm uppercase tracking-[0.2em] text-primary-foreground hover:bg-print-red/90"
           >
-            <Mail className="mr-2 h-4 w-4" /> 
+            <Mail className="mr-2 h-4 w-4" />
             {loading ? "Sending link..." : "Send reset link →"}
           </Button>
 
           <p className="pt-2 text-center text-sm text-muted-foreground">
-            <Link to="/editorial/login" className="font-medium text-ink underline-offset-4 hover:underline">
+            <Link
+              to="/editorial/login"
+              className="font-medium text-ink underline-offset-4 hover:underline"
+            >
               ← Back to sign in
             </Link>
           </p>

@@ -25,4 +25,3 @@ export const UIVersionProvider = ({ children }: { children: ReactNode }) => {
 
   return <UIVersionContext.Provider value={value}>{children}</UIVersionContext.Provider>;
 };
-

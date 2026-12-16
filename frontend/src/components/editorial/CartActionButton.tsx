@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Minus, Plus, ShoppingCart } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
-import { cartApi, type ICartItem  } from "@/lib/api/";
+import { cartApi, type ICartItem } from "@/lib/api/";
 import type { KeyedMutator } from "swr";
 
 type Props = {
@@ -97,6 +97,6 @@ const CartActionButton = ({ productId, isInCart, qty, refreshCart }: Props) => {
       </button>
     </div>
   );
-}
+};
 
 export default CartActionButton;

@@ -73,7 +73,7 @@ const MobileDrawer = ({
       <div
         className={cn(
           "fixed inset-0 z-[60] bg-ink/60 transition-opacity duration-300 md:hidden",
-          open ? "opacity-100" : "opacity-0 pointer-events-none"
+          open ? "opacity-100" : "opacity-0 pointer-events-none",
         )}
         onClick={onClose}
         aria-hidden="true"
@@ -85,7 +85,7 @@ const MobileDrawer = ({
           "fixed left-0 top-0 z-[70] h-full bg-paper border-r-2 border-ink md:hidden",
           "w-[88%] xs:w-[82%] sm:w-[70%] max-w-[360px]",
           "flex flex-col transition-transform duration-300 ease-out",
-          open ? "translate-x-0" : "-translate-x-full"
+          open ? "translate-x-0" : "-translate-x-full",
         )}
         role="dialog"
         aria-modal="true"
@@ -137,7 +137,7 @@ const MobileDrawer = ({
                       "block border-2 px-3 py-2 sm:py-2.5 font-mono-display text-[11px] sm:text-xs uppercase tracking-wider transition-colors",
                       isActive
                         ? "bg-ink text-paper border-ink"
-                        : "border-transparent text-ink hover:border-ink"
+                        : "border-transparent text-ink hover:border-ink",
                     )
                   }
                 >

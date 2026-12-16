@@ -23,12 +23,7 @@ import { ModernProfile } from "@/components/ProfileModal";
 
 import { Card, Pill, SectionHeader } from "@/components/modern/UI";
 
-import {
-  userApi,
-  serviceApi,
-  type CustomerSubscription,
-  type Profile,
-} from "@/lib/api/";
+import { userApi, serviceApi, type CustomerSubscription, type Profile } from "@/lib/api/";
 
 import { toast } from "@/hooks/use-toast";
 
@@ -45,8 +40,7 @@ const KEYS = {
 const SWR_OPTS = { revalidateOnFocus: false } as const;
 
 const fetchProfile = () => userApi.getProfile().then((res) => res.data);
-const fetchSubs = () =>
-  serviceApi.getSubscriptions().then((res) => res.data.subscriptions || []);
+const fetchSubs = () => serviceApi.getSubscriptions().then((res) => res.data.subscriptions || []);
 
 /* ───────────────────────────────────────────
    HELPERS
@@ -145,8 +139,14 @@ const Dashboard = () => {
   const type = profileData?.subscriptionPlan;
   const subs = useMemo(() => subscriptionsData || [], [subscriptionsData]);
 
-  const active = useMemo(() => subs.filter((s: CustomerSubscription) => s?.status === "active"), [subs]);
-  const history = useMemo(() => subs.filter((s: CustomerSubscription) => s?.status !== "active"), [subs]);
+  const active = useMemo(
+    () => subs.filter((s: CustomerSubscription) => s?.status === "active"),
+    [subs],
+  );
+  const history = useMemo(
+    () => subs.filter((s: CustomerSubscription) => s?.status !== "active"),
+    [subs],
+  );
 
   const expiringSoon = useMemo(
     () =>

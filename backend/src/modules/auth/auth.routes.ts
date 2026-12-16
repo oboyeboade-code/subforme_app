@@ -7,6 +7,7 @@ const router = Router();
 
 router.post("/register", limits.register, authController.register);
 router.post("/login", limits.loginPerIp, limits.loginPerAccount, authController.login);
+router.post("/demo-login", limits.demoLogin, authController.demoLogin);
 router.post("/logout", authController.logout);
 router.post("/forgot-password", limits.forgotPassword, authController.forgotPassword);
 router.post("/reset-password", limits.resetPassword, authController.resetPassword);

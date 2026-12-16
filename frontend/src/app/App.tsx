@@ -71,8 +71,6 @@ const AdminServices = lazy(() => import("@/pages/admin/AdminServices"));
 const AdminSettings = lazy(() => import("@/pages/admin/AdminSettings"));
 const AdminVendorRequests = lazy(() => import("@/pages/admin/AdminVendorRequests"));
 
-
-
 const EdAppLayout = lazy(() => import("@/components/editorial/AppLayout"));
 const EdVendorLayout = lazy(() => import("@/components/editorial/VendorLayout"));
 const AppLayout = lazy(() => import("@/components/modern/AppLayout"));
@@ -91,110 +89,128 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
           <BrowserRouter>
             <UIVersionProvider>
               <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
-              <Routes>
-                {/* Editorial Auth */}
-                <Route path="/editorial" element={<EdIndex />} />
-                <Route path="/editorial/login" element={<EdLogin />} />
-                <Route path="/editorial/forgot-password" element={<EdForgotPassword />} />
-                <Route path="/editorial/reset-password" element={<EdResetPassword />} />
-                <Route path="/editorial/vendor-login" element={<EdVendorLogin />} />
-                <Route path="/editorial/vendor/forgot-password" element={<EdVendorForgotPassword />} />
-                <Route path="/editorial/vendor/reset-password" element={<EdVendorResetPassword />} />
-                <Route path="/editorial/vendor/request-listing" element={<EdVendorServiceRequest />} />
-                <Route path="/editorial/vendor/listing-request" element={<EdVendorServiceRequest />} />
-                <Route path="/editorial/register" element={<EdRegister />} />
+                <Routes>
+                  {/* Editorial Auth */}
+                  <Route path="/editorial" element={<EdIndex />} />
+                  <Route path="/editorial/login" element={<EdLogin />} />
+                  <Route path="/editorial/forgot-password" element={<EdForgotPassword />} />
+                  <Route path="/editorial/reset-password" element={<EdResetPassword />} />
+                  <Route path="/editorial/vendor-login" element={<EdVendorLogin />} />
+                  <Route
+                    path="/editorial/vendor/forgot-password"
+                    element={<EdVendorForgotPassword />}
+                  />
+                  <Route
+                    path="/editorial/vendor/reset-password"
+                    element={<EdVendorResetPassword />}
+                  />
+                  <Route
+                    path="/editorial/vendor/request-listing"
+                    element={<EdVendorServiceRequest />}
+                  />
+                  <Route
+                    path="/editorial/vendor/listing-request"
+                    element={<EdVendorServiceRequest />}
+                  />
+                  <Route path="/editorial/register" element={<EdRegister />} />
 
-                {/* Modern Auth */}
-                <Route path="/" element={<Index />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/forgot-password" element={<ForgotPassword />} />
-                <Route path="/reset-password" element={<ResetPassword />} />
-                <Route path="/register" element={<Register />} />
-                <Route path="/vendor-login" element={<VendorLogin />} />
-                <Route path="/vendor/forgot-password" element={<VendorForgotPassword />} />
-                <Route path="/vendor/reset-password" element={<VendorResetPassword />} />
-                <Route path="/vendor/request-listing" element={<VendorServiceRequest />} />
-                <Route path="/vendor/listing-request" element={<VendorServiceRequest />} />
+                  {/* Modern Auth */}
+                  <Route path="/" element={<Index />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/forgot-password" element={<ForgotPassword />} />
+                  <Route path="/reset-password" element={<ResetPassword />} />
+                  <Route path="/register" element={<Register />} />
+                  <Route path="/vendor-login" element={<VendorLogin />} />
+                  <Route path="/vendor/forgot-password" element={<VendorForgotPassword />} />
+                  <Route path="/vendor/reset-password" element={<VendorResetPassword />} />
+                  <Route path="/vendor/request-listing" element={<VendorServiceRequest />} />
+                  <Route path="/vendor/listing-request" element={<VendorServiceRequest />} />
 
-                {/* Editorial App */}
-                <Route path="/editorial/app" element={<EdAppLayout />}>
-                  <Route index element={<EdAppHome />} />
-                  <Route path="services" element={<EdServices />} />
-                  <Route path="dashboard" element={<EdDashboard />} />
-                  <Route path="subs" element={<EdSubs />} />
-                  <Route path="readmore/:id" element={<EdReadmore />} />
-                  <Route path="book" element={<EdBook />} />
-                  <Route path="bookings" element={<EdBookingHistory />} />
-                  <Route path="booking-history" element={<Navigate to="/editorial/app/bookings" replace />} />
-                  <Route path="paid" element={<EdPaid />} />
-                  <Route path="verify" element={<EdVerify />} />
-                  <Route path="voucher" element={<EdVoucher />} />
-                  <Route path="lineup" element={<EdLineup />} />
-                  <Route path="pinned" element={<EdPinned />} />
-                  <Route path="provider/:id" element={<EdProviderDetail />} />
-                  <Route path="providers/:id" element={<EdProviderDetail />} />
-                </Route>
+                  {/* Editorial App */}
+                  <Route path="/editorial/app" element={<EdAppLayout />}>
+                    <Route index element={<EdAppHome />} />
+                    <Route path="services" element={<EdServices />} />
+                    <Route path="dashboard" element={<EdDashboard />} />
+                    <Route path="subs" element={<EdSubs />} />
+                    <Route path="readmore/:id" element={<EdReadmore />} />
+                    <Route path="book" element={<EdBook />} />
+                    <Route path="bookings" element={<EdBookingHistory />} />
+                    <Route
+                      path="booking-history"
+                      element={<Navigate to="/editorial/app/bookings" replace />}
+                    />
+                    <Route path="paid" element={<EdPaid />} />
+                    <Route path="verify" element={<EdVerify />} />
+                    <Route path="voucher" element={<EdVoucher />} />
+                    <Route path="lineup" element={<EdLineup />} />
+                    <Route path="pinned" element={<EdPinned />} />
+                    <Route path="provider/:id" element={<EdProviderDetail />} />
+                    <Route path="providers/:id" element={<EdProviderDetail />} />
+                  </Route>
 
-                {/* Modern App */}
-                <Route path="/app" element={<AppLayout />}>
-                  <Route index element={<AppHome />} />
-                  <Route path="services" element={<Services />} />
-                  <Route path="dashboard" element={<Dashboard />} />
-                  <Route path="subs" element={<Subs />} />
-                  <Route path="readmore/:id" element={<Readmore />} />
-                  <Route path="book" element={<Book />} />
-                  <Route path="bookings" element={<BookingHistory />} />
-                  <Route path="booking-history" element={<Navigate to="/app/bookings" replace />} />
-                  <Route path="paid" element={<Paid />} />
-                  <Route path="verify" element={<Verify />} />
-                  <Route path="voucher" element={<Voucher />} />
-                  <Route path="lineup" element={<Lineup />} />
-                  <Route path="pinned" element={<Pinned />} />
-                  <Route path="provider/:id" element={<ProviderDetail />} />
-                  <Route path="providers/:id" element={<ProviderDetail />} />
-                </Route>
+                  {/* Modern App */}
+                  <Route path="/app" element={<AppLayout />}>
+                    <Route index element={<AppHome />} />
+                    <Route path="services" element={<Services />} />
+                    <Route path="dashboard" element={<Dashboard />} />
+                    <Route path="subs" element={<Subs />} />
+                    <Route path="readmore/:id" element={<Readmore />} />
+                    <Route path="book" element={<Book />} />
+                    <Route path="bookings" element={<BookingHistory />} />
+                    <Route
+                      path="booking-history"
+                      element={<Navigate to="/app/bookings" replace />}
+                    />
+                    <Route path="paid" element={<Paid />} />
+                    <Route path="verify" element={<Verify />} />
+                    <Route path="voucher" element={<Voucher />} />
+                    <Route path="lineup" element={<Lineup />} />
+                    <Route path="pinned" element={<Pinned />} />
+                    <Route path="provider/:id" element={<ProviderDetail />} />
+                    <Route path="providers/:id" element={<ProviderDetail />} />
+                  </Route>
 
-                <Route path="/editorial/vendor" element={<EdVendorLayout />}>
-                  <Route index element={<EdVendorHome />} />
-                  <Route path="dashboard" element={<EdVendorDashboard />} />
-                  <Route path="earnings" element={<EdVendorEarnings />} />
-                </Route>
+                  <Route path="/editorial/vendor" element={<EdVendorLayout />}>
+                    <Route index element={<EdVendorHome />} />
+                    <Route path="dashboard" element={<EdVendorDashboard />} />
+                    <Route path="earnings" element={<EdVendorEarnings />} />
+                  </Route>
 
-                <Route path="/vendor" element={<VendorLayout />}>
-                  <Route index element={<VendorHome />} />
-                  <Route path="dashboard" element={<VendorDashboard />} />
-                  <Route path="earnings" element={<VendorEarnings />} />
-                </Route>
+                  <Route path="/vendor" element={<VendorLayout />}>
+                    <Route index element={<VendorHome />} />
+                    <Route path="dashboard" element={<VendorDashboard />} />
+                    <Route path="earnings" element={<VendorEarnings />} />
+                  </Route>
 
-                <Route path="/v3/app/paid" element={<LegacyPaidRedirect />} />
+                  <Route path="/v3/app/paid" element={<LegacyPaidRedirect />} />
 
-                <Route path="/admin/login" element={<AdminLogin />} />
-                <Route path="/admin/forgot-password" element={<AdminForgotPassword />} />
-                <Route path="/admin/reset-password" element={<AdminResetPassword />} />
-                <Route path="/admin" element={<AdminLayout />}>
-                  <Route index element={<AdminHome />} />
-                  <Route path="dashboard" element={<AdminDashboard />} />
-                  <Route path="providers" element={<AdminProviders />} />
-                  <Route path="services" element={<AdminServices />} />
-                  <Route path="codes" element={<AdminCodes />} />
-                  <Route path="settings" element={<AdminSettings />} />
-                  <Route path="messages" element={<AdminContactMessages />} />
-                  <Route path="vendor-requests" element={<AdminVendorRequests />} />
-                </Route>
+                  <Route path="/admin/login" element={<AdminLogin />} />
+                  <Route path="/admin/forgot-password" element={<AdminForgotPassword />} />
+                  <Route path="/admin/reset-password" element={<AdminResetPassword />} />
+                  <Route path="/admin" element={<AdminLayout />}>
+                    <Route index element={<AdminHome />} />
+                    <Route path="dashboard" element={<AdminDashboard />} />
+                    <Route path="providers" element={<AdminProviders />} />
+                    <Route path="services" element={<AdminServices />} />
+                    <Route path="codes" element={<AdminCodes />} />
+                    <Route path="settings" element={<AdminSettings />} />
+                    <Route path="messages" element={<AdminContactMessages />} />
+                    <Route path="vendor-requests" element={<AdminVendorRequests />} />
+                  </Route>
 
-                <Route path="*" element={<NotFound />} />
-              </Routes>
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
               </Suspense>
             </UIVersionProvider>
           </BrowserRouter>
-      </TooltipProvider>
-    </ThemeProvider>
+        </TooltipProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

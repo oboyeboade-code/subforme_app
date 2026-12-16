@@ -161,13 +161,21 @@ interface EmptyStateProps {
   onCtaClick?: () => void;
 }
 
-const EmptyState = ({ icon: Icon, title, description, ctaText, ctaLink, onCtaClick }: EmptyStateProps) => (
+const EmptyState = ({
+  icon: Icon,
+  title,
+  description,
+  ctaText,
+  ctaLink,
+  onCtaClick,
+}: EmptyStateProps) => (
   <div className="w-full lg:col-span-full text-center py-12 2xl:py-8 rounded-[18px] border border-ink/12 bg-ink/[0.02]">
     <Icon className="h-12 w-12 text-ink/20 mx-auto mb-4" />
     <h3 className="font-modern-display text-lg text-ink mb-2">{title}</h3>
     <p className="text-ink/55 text-sm mb-6">{description}</p>
-    {ctaText && (ctaLink || onCtaClick) && (
-      ctaLink ? (
+    {ctaText &&
+      (ctaLink || onCtaClick) &&
+      (ctaLink ? (
         <Link
           to={ctaLink}
           className="inline-flex items-center gap-2 bg-gradient-to-br from-print-red to-print-orange text-paper px-6 py-2.5 rounded-full font-medium text-sm hover:brightness-105 transition-all"
@@ -183,8 +191,7 @@ const EmptyState = ({ icon: Icon, title, description, ctaText, ctaLink, onCtaCli
           {ctaText}
           <RefreshCw className="h-4 w-4" />
         </button>
-      )
-    )}
+      ))}
   </div>
 );
 
@@ -198,7 +205,10 @@ const TopProviderCard = ({ provider, index }: { provider: TopProvider; index: nu
 
   return (
     <motion.div variants={fade} initial="hidden" animate="show" custom={index}>
-      <Link to={`/app/provider/${provider.id}`} className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-print-red rounded-[18px]">
+      <Link
+        to={`/app/provider/${provider.id}`}
+        className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-print-red rounded-[18px]"
+      >
         <Card className="p-0 overflow-hidden h-full hover:shadow-soft transition-shadow">
           <div
             className={`h-28 bg-gradient-to-br ${getHueGradient(
@@ -233,7 +243,9 @@ const TopProviderCard = ({ provider, index }: { provider: TopProvider; index: nu
           </div>
 
           <div className="p-5 space-y-3">
-            <h3 className="font-modern-display text-xl text-ink truncate">{provider.providerName}</h3>
+            <h3 className="font-modern-display text-xl text-ink truncate">
+              {provider.providerName}
+            </h3>
 
             {provider.services.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
@@ -393,7 +405,8 @@ const MetricsSection = ({ metrics, loading, error }: MetricsSectionProps) => (
         </div>
 
         {/* Top Providers & Trending Services */}
-        {(metrics.topProviders?.length ?? 0) > 0 || (metrics.mostOrderedServices?.length ?? 0) > 0 ? (
+        {(metrics.topProviders?.length ?? 0) > 0 ||
+        (metrics.mostOrderedServices?.length ?? 0) > 0 ? (
           <motion.div variants={fade} initial="hidden" animate="show" custom={3}>
             <Card className="p-5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -503,64 +516,64 @@ const CategoriesSection = ({ categories, loading, error }: CategoriesSectionProp
   const hasMore = visibleCount < categories.length;
 
   return (
-  <section className="mb-14">
-    <SectionHeader eyebrow="Categories" title="Browse by type" />
+    <section className="mb-14">
+      <SectionHeader eyebrow="Categories" title="Browse by type" />
 
-    {loading ? (
-      <CategoriesSkeleton />
-    ) : error ? (
-      <EmptyState
-        icon={AlertCircle}
-        title="Couldn't load categories"
-        description="We had trouble fetching categories"
-        ctaText="Retry"
-        onCtaClick={() => window.location.reload()}
-      />
-    ) : categories.length > 0 ? (
-      <>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        {visibleCategories.map((c, i) => {
-          const rawKey = c.iconName ?? c.name;
-          const iconKey = rawKey.toLowerCase().replace(/[^a-z0-9]/g, "");
-          const Icon = CATEGORY_ICONS[iconKey] ?? Sparkles;
+      {loading ? (
+        <CategoriesSkeleton />
+      ) : error ? (
+        <EmptyState
+          icon={AlertCircle}
+          title="Couldn't load categories"
+          description="We had trouble fetching categories"
+          ctaText="Retry"
+          onCtaClick={() => window.location.reload()}
+        />
+      ) : categories.length > 0 ? (
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            {visibleCategories.map((c, i) => {
+              const rawKey = c.iconName ?? c.name;
+              const iconKey = rawKey.toLowerCase().replace(/[^a-z0-9]/g, "");
+              const Icon = CATEGORY_ICONS[iconKey] ?? Sparkles;
 
-          return (
-            <motion.div key={c.name} variants={fade} initial="hidden" animate="show" custom={i}>
-              <Link
-                to={`/app/services?category=${encodeURIComponent(c.name)}`}
-                className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-print-red rounded-[18px]"
-              >
-                <Card className="p-0 aspect-square flex flex-col items-center justify-center gap-3 hover:shadow-soft transition-shadow">
-                  <span className="h-12 w-12 rounded-2xl bg-gradient-to-br from-print-red/15 to-print-orange/15 flex items-center justify-center text-print-red">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <span className="text-sm font-medium text-center px-2">{c.name}</span>
-                </Card>
-              </Link>
-            </motion.div>
-          );
-        })}
-      </div>
-      {hasMore && (
-        <button
-          type="button"
-          onClick={() => setVisibleCount((count) => Math.min(count + 6, categories.length))}
-          className="mt-5 rounded-full bg-ink px-4 py-2 text-sm font-medium text-paper hover:bg-print-red transition-colors"
-        >
-          Load more categories
-        </button>
+              return (
+                <motion.div key={c.name} variants={fade} initial="hidden" animate="show" custom={i}>
+                  <Link
+                    to={`/app/services?category=${encodeURIComponent(c.name)}`}
+                    className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-print-red rounded-[18px]"
+                  >
+                    <Card className="p-0 aspect-square flex flex-col items-center justify-center gap-3 hover:shadow-soft transition-shadow">
+                      <span className="h-12 w-12 rounded-2xl bg-gradient-to-br from-print-red/15 to-print-orange/15 flex items-center justify-center text-print-red">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="text-sm font-medium text-center px-2">{c.name}</span>
+                    </Card>
+                  </Link>
+                </motion.div>
+              );
+            })}
+          </div>
+          {hasMore && (
+            <button
+              type="button"
+              onClick={() => setVisibleCount((count) => Math.min(count + 6, categories.length))}
+              className="mt-5 rounded-full bg-ink px-4 py-2 text-sm font-medium text-paper hover:bg-print-red transition-colors"
+            >
+              Load more categories
+            </button>
+          )}
+        </>
+      ) : (
+        <EmptyState
+          icon={Sparkles}
+          title="No categories yet"
+          description="Categories will appear here once they're set up"
+          ctaText="View all services"
+          ctaLink="/app/services"
+        />
       )}
-      </>
-    ) : (
-      <EmptyState
-        icon={Sparkles}
-        title="No categories yet"
-        description="Categories will appear here once they're set up"
-        ctaText="View all services"
-        ctaLink="/app/services"
-      />
-    )}
-  </section>
+    </section>
   );
 };
 
@@ -576,7 +589,10 @@ const AppHome = () => {
   } = useSWR(KEYS.TOP_PROVIDERS, fetchTopProviders, {
     ...SWR_OPTS,
     onError: (e) =>
-      toast.error({ title: "Failed to load top providers", description: e.message ?? "Try refreshing" }),
+      toast.error({
+        title: "Failed to load top providers",
+        description: e.message ?? "Try refreshing",
+      }),
   });
 
   const {
@@ -586,7 +602,10 @@ const AppHome = () => {
   } = useSWR(KEYS.CATEGORIES, fetchCategories, {
     ...SWR_OPTS,
     onError: (e) =>
-      toast.error({ title: "Failed to load categories", description: e.message ?? "Try refreshing" }),
+      toast.error({
+        title: "Failed to load categories",
+        description: e.message ?? "Try refreshing",
+      }),
   });
 
   const {
@@ -596,14 +615,21 @@ const AppHome = () => {
   } = useSWR(KEYS.PLATFORM_METRICS, fetchPlatformMetrics, {
     ...SWR_OPTS,
     onError: (e) =>
-      toast.error({ title: "Failed to load platform metrics", description: e.message ?? "Try refreshing" }),
+      toast.error({
+        title: "Failed to load platform metrics",
+        description: e.message ?? "Try refreshing",
+      }),
   });
 
   return (
     <div className="max-w-7xl mx-auto px-5 md:px-8 py-10 md:py-14">
       <HeroSection />
       <ProvidersSection providers={providers} loading={loadingProviders} error={providersError} />
-      <CategoriesSection categories={categories} loading={loadingCategories} error={categoriesError} />
+      <CategoriesSection
+        categories={categories}
+        loading={loadingCategories}
+        error={categoriesError}
+      />
       <MetricsSection metrics={metrics} loading={loadingMetrics} error={metricsError} />
     </div>
   );

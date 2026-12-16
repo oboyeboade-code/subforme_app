@@ -60,7 +60,10 @@ const Login = () => {
           </p>
           <p className="mt-2 text-sm leading-relaxed">
             Customers can open an account in under a minute.{" "}
-            <Link to="/editorial/register" className="font-medium text-print-red underline-offset-4 hover:underline">
+            <Link
+              to="/editorial/register"
+              className="font-medium text-print-red underline-offset-4 hover:underline"
+            >
               Register as a customer →
             </Link>
           </p>
@@ -130,9 +133,7 @@ const Login = () => {
 
         <div className="flex items-center gap-3 pt-2">
           <span className="h-px flex-1 bg-ink/20" />
-          <span className="text-xs uppercase tracking-widest text-muted-foreground">
-            Or
-          </span>
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">Or</span>
           <span className="h-px flex-1 bg-ink/20" />
         </div>
 

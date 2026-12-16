@@ -1,4 +1,9 @@
-import { ApiResponse, buildQueryString, type AdminListParams, type PaginatedResult } from "./client";
+import {
+  ApiResponse,
+  buildQueryString,
+  type AdminListParams,
+  type PaginatedResult,
+} from "./client";
 import { api } from "./client";
 import { IService, IServiceCode } from "./service.api";
 import type { AppCategory } from "./home.api";
@@ -39,13 +44,13 @@ export type VendorUIStatus = "active" | "paused" | "pending";
 export interface Provider {
   /** Same as id; the admin list hook keys rows by _id. */
   _id: string;
-  id: string;                     
-  name: string;                   
-  category: string;     
-  state: string;                  
-  country: string;                
-  services: number;               
-  status: VendorUIStatus;         
+  id: string;
+  name: string;
+  category: string;
+  state: string;
+  country: string;
+  services: number;
+  status: VendorUIStatus;
 }
 
 export type VendorServiceDoc = IService;
@@ -105,18 +110,25 @@ export const vendorBusinessApi = {
   },
 
   getVendors(params?: AdminListParams): Promise<ApiResponse<PaginatedResult<VendorBusiness>>> {
-    return api.get<PaginatedResult<VendorBusiness>>(`/api/admin/vendors${buildQueryString(params)}`);
+    return api.get<PaginatedResult<VendorBusiness>>(
+      `/api/admin/vendors${buildQueryString(params)}`,
+    );
   },
 
   getVendorById(id: string): Promise<ApiResponse<AdminVendorDetail>> {
     return api.get<AdminVendorDetail>(`/api/admin/vendors/${id}`);
   },
 
-  createVendor(payload: Partial<Omit<IVendorBusiness, "ownerUserId">> & { ownerUserId?: string }): Promise<ApiResponse<VendorBusiness>> {
+  createVendor(
+    payload: Partial<Omit<IVendorBusiness, "ownerUserId">> & { ownerUserId?: string },
+  ): Promise<ApiResponse<VendorBusiness>> {
     return api.post<VendorBusiness>("/api/admin/providers", payload);
   },
 
-  updateVendor(id: string, payload: Partial<IVendorBusiness>): Promise<ApiResponse<VendorBusiness>> {
+  updateVendor(
+    id: string,
+    payload: Partial<IVendorBusiness>,
+  ): Promise<ApiResponse<VendorBusiness>> {
     return api.patch<VendorBusiness>(`/api/admin/providers/${id}`, payload);
   },
 

@@ -37,6 +37,11 @@ const requirePassword = (value: unknown): string => {
   return password;
 };
 
+type DemoRole = keyof typeof env.demoAccounts;
+const DEMO_ROLES: readonly DemoRole[] = ["customer", "vendor", "admin", "super-admin"];
+const isDemoRole = (value: unknown): value is DemoRole =>
+  typeof value === "string" && DEMO_ROLES.includes(value as DemoRole);
+
 export const authController = {
   register: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -73,6 +78,43 @@ export const authController = {
       );
       res.cookie("token", token, cookieOptions);
       res.status(200).json({ status: "success", message: "Login successful", data: { role, uiVersion } });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  demoLogin: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const role = (req.body ?? {}).role;
+      if (!isDemoRole(role)) throw new AppError("Invalid demo role", 400);
+      if (!env.demoLoginEnabled) throw new AppError("Demo login is disabled", 403);
+
+      const account = env.demoAccounts[role];
+      if (!account) {
+        throw new AppError(`Demo login is not configured for ${role}`, 403);
+      }
+
+      const result = await authService
+        .login(account.email, account.password)
+        .catch((error: unknown) => {
+          if (error instanceof AppError && error.statusCode === 401) {
+            console.warn(
+              `[demo-login] credentials rejected for role "${role}"; check DEMO_* env vars.`
+            );
+          }
+          throw error;
+        });
+
+      if (result.role !== role) {
+        throw new AppError("Demo account role does not match the requested role", 503);
+      }
+
+      res.cookie("token", result.token, cookieOptions);
+      res.status(200).json({
+        status: "success",
+        message: "Demo login successful",
+        data: { role: result.role, uiVersion: result.uiVersion },
+      });
     } catch (error) {
       next(error);
     }
