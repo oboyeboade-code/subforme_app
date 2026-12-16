@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { adminApi, serviceApi, type AdminOverviewMetrics } from "@/lib/api/";
+import { errorMessage } from "@/lib/utils";
 
 /* ─────────────────────────────────────────────────────────────
  * AdminDashboard — "Overview" mission deck.
@@ -66,14 +67,14 @@ const AdminDashboard = () => {
       await serviceApi.refreshServiceCodes();
       mutate();
       toast.success("Code statuses refreshed");
-    } catch (e: any) {
-      toast.error(e?.message ?? "Refresh failed");
+    } catch (e: unknown) {
+      toast.error(errorMessage(e, "Refresh failed"));
     } finally {
       setRefreshing(false);
     }
   };
 
-  const systemHealthy = (overview?.systemStatus ?? "") === "Healthy";
+  const systemHealthy = (overview?.systemStatus ?? "").toLowerCase() === "healthy";
 
   const stats = [
     {
@@ -252,7 +253,7 @@ const AdminDashboard = () => {
               <div className="flex items-center gap-4 min-w-0">
                 <x.icon className="h-5 w-5 text-ink/45 group-hover:text-ink transition-colors shrink-0" />
                 <div className="min-w-0">
-                  <p className="font-v3-display text-lg text-ink truncate">{x.label}</p>
+                  <p className="font-modern-display text-lg text-ink truncate">{x.label}</p>
                   <p className="text-xs text-ink/55 truncate">{x.desc}</p>
                 </div>
               </div>

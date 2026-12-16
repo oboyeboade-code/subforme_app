@@ -207,7 +207,7 @@ const SuperAdminSchema = new Schema<ISuperAdmin>({
   canManageSettings: { type: Boolean, default: false },
   canPerformBackups: { type: Boolean, default: false },
   twoFactorSecret: { type: String },
-  managedAdmins: [{ type: Schema.Types.ObjectId, ref: "Admin" }],
+  managedAdmins: [{ type: Schema.Types.ObjectId, ref: "User" }],
 });
 
 export const SuperAdminModel = UserModel.discriminator<ISuperAdmin>(

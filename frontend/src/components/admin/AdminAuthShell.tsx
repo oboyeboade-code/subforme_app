@@ -1,8 +1,6 @@
-import { ReactNode, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Lock } from "lucide-react";
-import { AppLogo } from "@/components/app/SubformeLogo";
 import { MaisonEyebrow, Rule, MonoTag } from "./AdminMaison";
 import { PulseDot, BentoCell } from "./AdminMaisonPlus";
 
@@ -35,15 +33,6 @@ const greeting = () => {
   return "Good night";
 };
 
-const useClock = () => {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  return now;
-};
-
 const fade = {
   hidden: { opacity: 0, y: 12 },
   show: (i = 0) => ({
@@ -58,19 +47,8 @@ const fade = {
 };
 
 const AdminAuthShell = ({ eyebrow, title, lede, aside, children }: Props) => {
-  const now = useClock();
-  const issue = `Vol. ${now.getFullYear()} · ${now.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-  })}`;
-  const time = now.toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
-
   return (
-    <div className="min-h-screen bg-paper text-ink font-v3 flex flex-col relative overflow-hidden">
+    <div className="min-h-screen bg-paper text-ink font-modern flex flex-col relative overflow-hidden">
       {/* Background plate — same dotted grain as the hub */}
       <div
         aria-hidden
@@ -81,45 +59,6 @@ const AdminAuthShell = ({ eyebrow, title, lede, aside, children }: Props) => {
           backgroundSize: "18px 18px",
         }}
       />
-
-      {/* Console masthead — the one editorial clock */}
-      <div className="relative border-b border-ink/10 bg-ink/[0.015]">
-        <div className="max-w-[1320px] mx-auto px-6 md:px-10 py-2.5 flex items-center gap-6">
-          <div className="flex items-center gap-2">
-            <PulseDot tone="green" />
-            <MaisonEyebrow>Console live</MaisonEyebrow>
-          </div>
-          <span className="hidden sm:inline h-3 w-px bg-ink/15" />
-          <MaisonEyebrow className="hidden sm:inline">{issue}</MaisonEyebrow>
-          <MaisonEyebrow className="hidden md:inline text-center flex-1">
-            The Subforme Ledger — Admin Edition
-          </MaisonEyebrow>
-          <MaisonEyebrow className="ml-auto md:ml-0 tabular-nums text-ink/70">
-            {time} <span className="text-ink/35">UTC</span>
-          </MaisonEyebrow>
-        </div>
-      </div>
-
-      {/* Logo header */}
-      <header className="relative border-b-2 border-ink/15">
-        <div className="max-w-[1320px] mx-auto px-6 md:px-10 h-[84px] grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
-          <div className="flex min-w-0 items-center gap-4">
-            <Link to="/v3" className="flex items-center gap-3 shrink-0">
-              <AppLogo />
-              <MonoTag tone="red">Admin</MonoTag>
-            </Link>
-          </div>
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <Link
-              to="/v3"
-              className="group inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-ink/55 hover:text-ink transition-colors"
-            >
-              <span aria-hidden className="transition-transform group-hover:-translate-x-0.5">←</span>
-              Customer site
-            </Link>
-          </div>
-        </div>
-      </header>
 
       <main className="relative flex-1">
         <div className="max-w-[1320px] mx-auto px-6 md:px-10 py-10 md:py-14 space-y-10">
@@ -134,7 +73,7 @@ const AdminAuthShell = ({ eyebrow, title, lede, aside, children }: Props) => {
             <div>
               <MaisonEyebrow>{greeting()} · Mission Control</MaisonEyebrow>
               <Rule weight="bold" className="mt-3 mb-5 max-w-[64px]" />
-              <h1 className="font-v3-display text-[44px] md:text-[64px] leading-[0.94] tracking-[-0.025em] text-ink max-w-[14ch]">
+              <h1 className="font-modern-display text-[44px] md:text-[64px] leading-[0.94] tracking-[-0.025em] text-ink max-w-[14ch]">
                 {title}
               </h1>
             </div>
@@ -219,27 +158,6 @@ const AdminAuthShell = ({ eyebrow, title, lede, aside, children }: Props) => {
           </div>
         </div>
       </main>
-
-      {/* Footer — quiet ledger line, no fake telemetry */}
-      <footer className="relative border-t-2 border-ink/15 mt-6">
-        <div className="max-w-[1320px] mx-auto px-6 md:px-10 py-6">
-          <div className="flex items-center gap-3 min-w-0">
-            <PulseDot tone="green" />
-            <MaisonEyebrow className="truncate">
-              <span>
-                &copy;{" "}
-                <AppLogo inline className="text-sm !normal-case" /> &trade;{" "}
-                {new Date().getFullYear()}
-              </span>
-            </MaisonEyebrow>
-          </div>
-
-          <Rule className="mt-5" />
-          <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-ink/40">
-            Restricted console · Access logged · v3.mission-control
-          </p>
-        </div>
-      </footer>
     </div>
   );
 };

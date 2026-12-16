@@ -29,7 +29,7 @@ const AdminLogin = () => {
     await handleLogin({
       email,
       password,
-      expectedRole: "admin",
+      expectedRole: ["admin", "super-admin"],
       setLoading,
       navigate,
       queryClient,
@@ -64,7 +64,7 @@ const AdminLogin = () => {
         <MaisonEyebrow>The Admin Portal</MaisonEyebrow>
       </div>
 
-      <h2 className="font-v3-display text-[36px] tracking-[-0.015em] mt-4">Sign in</h2>
+      <h2 className="font-modern-display text-[36px] tracking-[-0.015em] mt-4">Sign in</h2>
       <p className="mt-2 text-sm text-ink/55">Use your admin email and password.</p>
       <Rule className="my-6" />
 
@@ -124,7 +124,7 @@ const AdminLogin = () => {
         <p className="text-center font-mono text-[10px] uppercase tracking-[0.18em] text-ink/50">
           Not an admin?{" "}
           <Link
-            to="/v3/login"
+            to="/login"
             className="text-ink border-b border-ink/30 hover:border-ink pb-0.5"
           >
             Customer sign-in →

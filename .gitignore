@@ -12,11 +12,12 @@ node_modules
 
 # Environment variables
 .env*
+!.env.example
 *.local
 .dev.vars
 
 # Build outputs
-# dist
+dist
 dist-ssr
 .output
 .vinxi

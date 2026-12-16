@@ -6,36 +6,43 @@ export interface Params {
   serviceId: string;
 }
 
-// Wishlist is stored on the customer document (see user.service.ts).
 export const wishlistController = {
-  async get(req: Request, res: Response, next: NextFunction) {
+  async get(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const wishlist = await wishlistService.wishlist(req.user!.userId);
+      const wishlist = await wishlistService.get(req.user!.userId);
       res.status(200).json({ status: "success", message: "Wishlist fetched successfully", data: { wishlist } });
-    } catch (e) { next(e); }
+    } catch (error) {
+      next(error);
+    }
   },
 
-  async add(req: Request, res: Response, next: NextFunction) {
+  async add(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const { serviceId } = req.body;
+      const { serviceId } = req.body ?? {};
       if (!serviceId) throw new AppError("serviceId is required", 400);
-      const wishlist = await wishlistService.addToWishlist(req.user!.userId, serviceId);
+      const wishlist = await wishlistService.add(req.user!.userId, serviceId);
       res.status(200).json({ status: "success", message: "Added to wishlist", data: { wishlist } });
-    } catch (e) { next(e); }
+    } catch (error) {
+      next(error);
+    }
   },
 
-  async remove(req: Request<Params>, res: Response, next: NextFunction) {
+  async remove(req: Request<Params>, res: Response, next: NextFunction): Promise<void> {
     try {
       const { serviceId } = req.params;
-      const wishlist = await wishlistService.removeFromWishlist(req.user!.userId, serviceId);
+      const wishlist = await wishlistService.remove(req.user!.userId, serviceId);
       res.status(200).json({ status: "success", message: "Removed from wishlist", data: { wishlist } });
-    } catch (e) { next(e); }
+    } catch (error) {
+      next(error);
+    }
   },
 
-  async clear(req: Request, res: Response, next: NextFunction) {
+  async clear(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const wishlist = await wishlistService.clearWishlist(req.user!.userId);
+      const wishlist = await wishlistService.clear(req.user!.userId);
       res.status(200).json({ status: "success", message: "Wishlist cleared", data: { wishlist } });
-    } catch (e) { next(e); }
+    } catch (error) {
+      next(error);
+    }
   },
 };

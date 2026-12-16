@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { AppError } from "./errorMiddleware.js";
-import type { UserRole } from "../modules/_shared/user.model.js";
+import type { UserRole } from "../modules/user/user.model.js";
 
 export const authorize =
   (...roles: UserRole[]) =>

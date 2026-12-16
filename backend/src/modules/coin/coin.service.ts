@@ -20,7 +20,7 @@ export const coinService = {
       const customer = await CustomerModel.findByIdAndUpdate(
         userId,
         { $inc: { coins: amount } },
-        { new: true, session, runValidators: true }
+        { returnDocument: 'after', session, runValidators: true }
       ).select("coins");
 
       if (!customer) throw new AppError("Customer not found", 404);
@@ -61,7 +61,7 @@ export const coinService = {
       const customer = await CustomerModel.findOneAndUpdate(
         { _id: userId, coins: { $gte: amount } },
         { $inc: { coins: -amount } },
-        { new: true, session: session }
+        { returnDocument: 'after', session: session }
       ).select("coins");
 
       if (!customer) throw new AppError("Insufficient coins or customer not found", 400);

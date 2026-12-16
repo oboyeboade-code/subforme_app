@@ -1,3 +1,5 @@
+import mongoose from "mongoose";
+
 export interface TopProvider {
   id: string;
   providerName: string;
@@ -8,6 +10,8 @@ export interface TopProvider {
 export interface AppCategory {
   name: string;
   iconName?: string;
+  serviceCount?: number;
+  providerCount?: number;
 }
 
 export interface IPlatformMetric {
@@ -19,6 +23,7 @@ export interface IPlatformMetric {
 
   totalRevenue: number;
   activeUsersCount: number;
+  lastUpdatedBy?: mongoose.Types.ObjectId;
   systemHealthStatus: "healthy" | "degraded" | "down";
 
   metadata?: {

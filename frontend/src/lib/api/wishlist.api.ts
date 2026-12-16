@@ -1,4 +1,5 @@
-import { apiRequest, ApiResponse } from "./client";
+import { ApiResponse } from "./client";
+import { api } from "./client";
 import { IWishlistItem } from "./auth.api";
 
 export type WishlistResponse = {
@@ -7,26 +8,18 @@ export type WishlistResponse = {
 
 export const wishlistApi = {
   getWishlist(): Promise<ApiResponse<WishlistResponse>> {
-    return apiRequest<WishlistResponse>("/api/wishlist");
+    return api.get<WishlistResponse>("/api/wishlist");
   },
 
   addToWishlist(serviceId: string): Promise<ApiResponse<WishlistResponse>> {
-    return apiRequest<WishlistResponse>("/api/wishlist", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ serviceId }),
-    });
+    return api.post<WishlistResponse>("/api/wishlist", { serviceId });
   },
 
   removeFromWishlist(serviceId: string): Promise<ApiResponse<WishlistResponse>> {
-    return apiRequest<WishlistResponse>(`/api/wishlist/${serviceId}`, {
-      method: "DELETE",
-    });
+    return api.delete<WishlistResponse>(`/api/wishlist/${serviceId}`);
   },
 
   clearWishlist(): Promise<ApiResponse<WishlistResponse>> {
-    return apiRequest<WishlistResponse>("/api/wishlist", {
-      method: "DELETE",
-    });
+    return api.delete<WishlistResponse>("/api/wishlist");
   },
 };

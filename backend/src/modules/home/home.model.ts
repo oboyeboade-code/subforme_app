@@ -38,6 +38,11 @@ const PlatformMetricSchema = new Schema<IPlatformMetric>(
       min: 0,
     },
 
+    lastUpdatedBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+    },
+
     systemHealthStatus: {
       type: String,
       enum: ["healthy", "degraded", "down"],

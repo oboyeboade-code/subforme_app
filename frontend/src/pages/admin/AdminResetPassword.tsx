@@ -9,6 +9,8 @@ import {
   Rule,
 } from "@/components/admin/AdminMaison";
 import { toast } from "sonner";
+import { authApi } from "@/lib/api/";
+import { errorMessage } from "@/lib/utils";
 
 const AdminResetPassword = () => {
   const [pw, setPw] = useState("");
@@ -18,10 +20,14 @@ const AdminResetPassword = () => {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const token = params.get("token") || "demo-token";
+  const token = params.get("token");
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!token) {
+      toast.error("This password reset link is invalid or incomplete.");
+      return;
+    }
     if (pw.length < 12) {
       toast.error("Admin passwords need at least 12 characters.");
       return;
@@ -31,11 +37,15 @@ const AdminResetPassword = () => {
       return;
     }
     setIsLoading(true);
-    setTimeout(() => {
+    try {
+      await authApi.resetPassword(token, pw);
       setIsLoading(false);
       toast.success("Admin password updated.");
       navigate("/admin/login");
-    }, 800);
+    } catch (error: unknown) {
+      setIsLoading(false);
+      toast.error(errorMessage(error, "Unable to reset password."));
+    }
   };
 
   return (
@@ -47,13 +57,13 @@ const AdminResetPassword = () => {
         <div>
           <MaisonEyebrow>Recovery token</MaisonEyebrow>
           <p className="mt-3 font-mono text-xs tracking-[0.08em] text-ink/65 break-all bg-ink/[0.04] border-l-2 border-ink/30 px-3 py-2">
-            {token.slice(0, 32)}…
+            {token ? `${token.slice(0, 32)}…` : "Missing token"}
           </p>
         </div>
       }
     >
       <MaisonEyebrow>Set new password</MaisonEyebrow>
-      <h2 className="font-v3-display text-[34px] tracking-[-0.01em] mt-3">
+      <h2 className="font-modern-display text-[34px] tracking-[-0.01em] mt-3">
         New password
       </h2>
       <p className="mt-2 text-sm text-ink/55">

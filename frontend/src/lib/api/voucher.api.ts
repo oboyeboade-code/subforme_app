@@ -1,4 +1,5 @@
-import { apiRequest, ApiResponse } from "./client";
+import { ApiResponse } from "./client";
+import { api } from "./client";
 
 export interface IVoucher {
   _id: string;
@@ -26,15 +27,11 @@ export const voucherApi = {
     newBalance: number;
     coinsSpent: number;
   }>> {
-    return apiRequest<{
+    return api.post<{
       voucher: { code: string; valueNaira: number; expiresAt: string | null };
       newBalance: number;
       coinsSpent: number;
-    }>("/api/vouchers/buy", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ valueNaira }),
-    });
+    }>("/api/vouchers/buy", { valueNaira });
   },
 
   validateVoucher(code: string, cartTotal: number): Promise<ApiResponse<{
@@ -44,32 +41,22 @@ export const voucherApi = {
     newTotal: number;
     expiresAt: string | null;
   }>> {
-    return apiRequest<{
+    return api.post<{
       valid: boolean;
       code: string;
       discountApplied: number;
       newTotal: number;
       expiresAt: string | null;
-    }>("/api/vouchers/validate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code, cartTotal }),
-    });
+    }>("/api/vouchers/validate", { code, cartTotal });
   },
 
   listMyVouchers(): Promise<ApiResponse<{
     vouchers: IVoucher[]
   }>> {
-    return apiRequest<{vouchers: IVoucher[]}>("/api/vouchers", {
-      method: "GET",
-    });
+    return api.get<{ vouchers: IVoucher[] }>("/api/vouchers");
   },
 
-  getMarketVouchers(): Promise<ApiResponse<{vouchers: IVoucher[]}>> {
-    return apiRequest<{
-      vouchers: IVoucher[]
-    }>("/api/vouchers/market", {
-      method: "GET",
-    });
+  getMarketVouchers(): Promise<ApiResponse<{ vouchers: IVoucher[] }>> {
+    return api.get<{ vouchers: IVoucher[] }>("/api/vouchers/market");
   },
 };

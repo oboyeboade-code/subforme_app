@@ -15,5 +15,12 @@ export default defineConfig({
     host: "::",
     port: 8080,
     strictPort: true,
+    // Local dev: forward API calls to the backend so cookies stay same-origin.
+    proxy: {
+      "/api": {
+        target: process.env.VITE_DEV_API_TARGET || "http://localhost:5000",
+        changeOrigin: true,
+      },
+    },
   },
 });

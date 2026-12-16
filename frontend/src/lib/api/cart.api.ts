@@ -1,5 +1,6 @@
-import { apiRequest, ApiResponse } from "./client";
-import type { ICartItem } from "./auth.api"; // Re-using ICartItem from auth.api
+import { ApiResponse } from "./client";
+import { api } from "./client";
+import type { ICartItem } from "./auth.api";
 
 export type CartResponse = {
   cart: ICartItem[];
@@ -7,34 +8,22 @@ export type CartResponse = {
 
 export const cartApi = {
   getCart(): Promise<ApiResponse<CartResponse>> {
-    return apiRequest<CartResponse>("/api/cart");
+    return api.get<CartResponse>("/api/cart");
   },
 
   addToCart(serviceId: string, quantity = 1): Promise<ApiResponse<CartResponse>> {
-    return apiRequest<CartResponse>("/api/cart", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ serviceId, quantity }),
-    });
+    return api.post<CartResponse>("/api/cart", { serviceId, quantity });
   },
 
   removeFromCart(serviceId: string): Promise<ApiResponse<CartResponse>> {
-    return apiRequest<CartResponse>(`/api/cart/${serviceId}`, {
-      method: "DELETE",
-    });
+    return api.delete<CartResponse>(`/api/cart/${serviceId}`);
   },
 
   updateCartItem(serviceId: string, quantity: number): Promise<ApiResponse<CartResponse>> {
-    return apiRequest<CartResponse>(`/api/cart/${serviceId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ quantity }),
-    });
+    return api.patch<CartResponse>(`/api/cart/${serviceId}`, { quantity });
   },
 
   clearCart(): Promise<ApiResponse<CartResponse>> {
-    return apiRequest<CartResponse>("/api/cart", {
-      method: "DELETE",
-    });
+    return api.delete<CartResponse>("/api/cart");
   },
 };

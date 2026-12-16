@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { motion } from "framer-motion";
 import useSWR from "swr";
 import {
@@ -18,13 +18,24 @@ import {
   SegmentToggle,
 } from "@/components/admin/AdminMaisonPlus";
 import { CardsSkeleton, AdminEmptyState } from "@/components/admin/AdminStates";
-import { V3Card } from "@/components/v3/V3UI";
-import { vendorBusinessApi, homeApi, type VendorBusiness, type  Provider } from "@/lib/api/";
-import { Search, MapPin, Layers, Pause, Play, LayoutGrid, Rows3 } from "lucide-react";
+import { Card } from "@/components/modern/UI";
+import {
+  vendorBusinessApi,
+  adminApi,
+  homeApi,
+  extractItems,
+  extractPagination,
+  type VendorBusiness,
+  type Provider,
+  type AdminListParams,
+} from "@/lib/api/";
+import { useAdminList } from "@/hooks/useAdminPagination";
+import { Search, MapPin, Layers, Pause, Play, LayoutGrid, Rows3, Loader2 } from "lucide-react";
 
 /* ─────────────────────────────────────────────────────────────
  * AdminProviders — vendor directory.
  * Toggle between editorial table and gallery (card) view.
+ * Cursor-paginated with server-side search and category filtering.
  * ───────────────────────────────────────────────────────────── */
 
 const adaptVendorToProvider = (v: VendorBusiness): Provider => {
@@ -33,6 +44,7 @@ const adaptVendorToProvider = (v: VendorBusiness): Provider => {
     .map((s) => s.trim())
     .reverse();
   return {
+    _id: v._id,
     id: v._id,
     name: v.businessName,
     category: v.category as string,
@@ -44,8 +56,8 @@ const adaptVendorToProvider = (v: VendorBusiness): Provider => {
   } as Provider;
 };
 
-export const ProviderCard = ({ p, action }: { p: Provider; action?: React.ReactNode }) => (
-  <V3Card className="p-6 space-y-4">
+export const ProviderCard = ({ p, action }: { p: Omit<Provider, "_id">; action?: React.ReactNode }) => (
+  <Card className="p-6 space-y-4">
     <div className="flex items-center justify-between">
       <MaisonEyebrow>{p.category}</MaisonEyebrow>
       <StatusDot tone={p.status === "active" ? "green" : "muted"} />
@@ -68,55 +80,65 @@ export const ProviderCard = ({ p, action }: { p: Provider; action?: React.ReactN
       </span>
     </div>
     {action}
-  </V3Card>
+  </Card>
 );
 
-const VENDORS_KEY = "/admin/vendors";
-const vendorsFetcher = () =>
-  vendorBusinessApi.getVendors().then((r) => (r.data ?? []).map(adaptVendorToProvider));
+const fetchProviders = async (params: AdminListParams) => {
+  const r = await vendorBusinessApi.getVendors(params);
+  const rawItems = extractItems<VendorBusiness>(r.data);
+  const items = rawItems.map(adaptVendorToProvider);
+  return {
+    items,
+    pagination: extractPagination(r.data),
+  };
+};
 
 const AdminProviders = () => {
   const { data: PROVIDER_CATEGORIES = [] } = useSWR("/categories", () =>
     homeApi.getCategories().then((r) => r.data),
   );
+  const { data: overview } = useSWR("/admin/overview", () =>
+    adminApi.getOverview().then((r) => r.data),
+  );
+
   const [query, setQuery] = useState("");
   const [activeCat, setActiveCat] = useState<string | "All">("All");
   const [view, setView] = useState<"table" | "cards">("table");
 
-  const { data: providers = [], error, isLoading } = useSWR<Provider[]>(VENDORS_KEY, vendorsFetcher);
-
-  const filtered = useMemo(
-    () =>
-      providers.filter((p) => {
-        const matchesQuery =
-          !query ||
-          p.name.toLowerCase().includes(query.toLowerCase()) ||
-          p.state.toLowerCase().includes(query.toLowerCase());
-        const matchesCat = activeCat === "All" || p.category === activeCat;
-        return matchesQuery && matchesCat;
-      }),
-    [providers, query, activeCat],
-  );
+  const {
+    items: providers,
+    isLoading,
+    isLoadingMore,
+    hasMore,
+    totalCount,
+    error,
+    loadMore,
+  } = useAdminList<Provider>(fetchProviders, {
+    search: query,
+    category: activeCat,
+    limit: 24,
+  });
 
   const stats = useMemo(() => {
-    const active = providers.filter((p) => p.status === "active").length;
-    const paused = providers.filter((p) => p.status === "paused").length;
-    const pending = providers.filter((p) => p.status === "pending").length;
+    const total = overview?.providersCount ?? totalCount;
+    const active = overview?.activeProvidersCount ?? providers.filter((p) => p.status === "active").length;
     return [
-      { label: "Total", value: providers.length.toLocaleString(), hint: "All providers" },
+      { label: "Total", value: total.toLocaleString(), hint: "All providers" },
       { label: "Active", value: active.toLocaleString(), hint: "Live storefronts", tone: "green" as const },
-      { label: "Paused", value: paused.toLocaleString(), hint: "Temporarily off", tone: "amber" as const },
-      { label: "Pending", value: pending.toLocaleString(), hint: "Awaiting approval" },
+      { label: "Current view", value: totalCount.toLocaleString(), hint: activeCat === "All" && !query ? "Total catalog" : "Matching query" },
+      { label: "Loaded", value: providers.length.toLocaleString(), hint: "In memory" },
     ];
-  }, [providers]);
+  }, [overview, totalCount, activeCat, query, providers]);
 
   const categoryTabs = [
-    { key: "All" as const, label: "All", count: providers.length },
-    ...PROVIDER_CATEGORIES.map((cat: any) => ({
-      key: cat.name as string,
-      label: cat.name,
-      count: providers.filter((p) => p.category === cat.name).length,
-    })),
+    { key: "All" as const, label: "All", count: totalCount },
+    ...PROVIDER_CATEGORIES.map((cat: { name: string } | string) => {
+      const catName = typeof cat === "string" ? cat : cat.name;
+      return {
+        key: catName,
+        label: catName,
+      };
+    }),
   ];
 
   const columns = [
@@ -157,7 +179,6 @@ const AdminProviders = () => {
       render: (row: Provider) => (
         <StatusBadge
           status={row.status === "active" ? "active" : row.status === "paused" ? "rejected" : "pending"}
-          // label={row.status.charAt(0).toUpperCase() + row.status.slice(1)}
           label={row.status}
           icon={row.status === "active" ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
         />
@@ -208,7 +229,10 @@ const AdminProviders = () => {
       <section>
         <div className="flex items-baseline justify-between mb-4">
           <MaisonEyebrow>
-            {filtered.length} Provider{filtered.length !== 1 ? "s" : ""}
+            {totalCount} Provider{totalCount !== 1 ? "s" : ""}
+            {providers.length < totalCount && (
+              <span className="text-ink/45 font-normal ml-2">({providers.length} loaded)</span>
+            )}
           </MaisonEyebrow>
           <MaisonEyebrow tone="muted">{view === "table" ? "Table view" : "Gallery view"}</MaisonEyebrow>
         </div>
@@ -217,31 +241,51 @@ const AdminProviders = () => {
         {!isLoading && error && (
           <AdminEmptyState index="00" title="Unable to load providers" hint="Try refreshing or contact support." />
         )}
-        {!isLoading && !error && filtered.length === 0 && (
+        {!isLoading && !error && providers.length === 0 && (
           <AdminEmptyState index="—" title="No providers found" hint="Adjust filters or search terms." />
         )}
 
-        {!isLoading && !error && filtered.length > 0 && view === "table" && (
+        {!isLoading && !error && providers.length > 0 && view === "table" && (
           <TableSurface>
             <DataTable
               columns={columns}
-              data={filtered}
+              data={providers}
               onRowClick={(row) => console.log("Provider selected:", row)}
             />
           </TableSurface>
         )}
 
-        {!isLoading && !error && filtered.length > 0 && view === "cards" && (
+        {!isLoading && !error && providers.length > 0 && view === "cards" && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3 }}
             className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"
           >
-            {filtered.map((p) => (
+            {providers.map((p) => (
               <ProviderCard key={p.id} p={p} />
             ))}
           </motion.div>
+        )}
+
+        {hasMore && (
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
+              onClick={loadMore}
+              disabled={isLoadingMore}
+              className="inline-flex items-center gap-2 rounded-full border border-ink px-5 py-2.5 text-sm font-medium hover:bg-ink hover:text-paper transition-colors disabled:opacity-50"
+            >
+              {isLoadingMore ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Loading more providers…
+                </>
+              ) : (
+                <>Load more providers ({totalCount - providers.length} remaining)</>
+              )}
+            </button>
+          </div>
         )}
       </section>
 

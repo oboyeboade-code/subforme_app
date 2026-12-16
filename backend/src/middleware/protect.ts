@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import Blacklist from "../modules/auth/blacklist.model.js";
 import { AppError } from "./errorMiddleware.js";
+import { env } from "../config/env.js";
 import type { AuthTokenPayload } from "../types/express.js";
 
 export const protect = async (
@@ -21,7 +22,7 @@ export const protect = async (
       throw new AppError("Session invalid, please login again", 401);
     }
 
-    const secret = process.env.JWT_SECRET;
+    const secret = env.jwtSecret;
     if (!secret) throw new AppError("Server misconfiguration", 500);
 
     const decoded = jwt.verify(token, secret) as AuthTokenPayload;

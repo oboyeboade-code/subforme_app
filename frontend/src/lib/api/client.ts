@@ -1,18 +1,82 @@
-const API_URL = import.meta.env.VITE_API_URL;
+// Empty by default: the browser calls /api/... on the frontend's own domain and
+// Vercel (vercel.json) or the Vite dev server (vite.config.ts) forwards it to the
+// backend. Keeping the API same-origin makes the auth cookie first-party, so
+// Safari and Incognito don't block it.
+const API_URL = ((import.meta.env.VITE_API_URL as string | undefined) ?? "").replace(/\/$/, "");
 
 export type ApiResponse<TData> = {
-  businessName: string;
   status: "success" | "error";
-  message: string;
+  message?: string;
   data: TData;
+};
+
+export interface PaginationMetadata {
+  nextCursor: string | null;
+  hasMore: boolean;
+  totalCount: number;
 }
+
+export interface PaginatedResult<T> {
+  items: T[];
+  pagination: PaginationMetadata;
+  [key: string]: any;
+}
+
+export interface AdminListParams {
+  cursor?: string;
+  limit?: number | string;
+  search?: string;
+  status?: string;
+  category?: string;
+  isActive?: boolean | string;
+  all?: boolean | string;
+  paginate?: boolean | string;
+  [key: string]: any;
+}
+
+export function buildQueryString(params?: Record<string, any>): string {
+  if (!params) return "";
+  const searchParams = new URLSearchParams();
+  for (const [key, val] of Object.entries(params)) {
+    if (val !== undefined && val !== null && val !== "") {
+      searchParams.append(key, String(val));
+    }
+  }
+  const str = searchParams.toString();
+  return str ? `?${str}` : "";
+}
+
+export function extractItems<T>(data: any): T[] {
+  if (Array.isArray(data)) return data;
+  if (data && Array.isArray(data.items)) return data.items;
+  return [];
+}
+
+export function extractPagination(data: any): PaginationMetadata {
+  if (data && data.pagination) {
+    return {
+      nextCursor: data.pagination.nextCursor ?? null,
+      hasMore: Boolean(data.pagination.hasMore),
+      totalCount: Number(data.pagination.totalCount) || 0,
+    };
+  }
+  const items = extractItems(data);
+  return {
+    nextCursor: null,
+    hasMore: false,
+    totalCount: items.length,
+  };
+}
+
+type ErrorResponse = {
+  status?: "success" | "error";
+  message?: string;
+  data?: unknown;
+};
 
 async function tryFetch(input: RequestInfo, init?: RequestInit): Promise<Response | null> {
   try {
-    const res = await fetch(input, { credentials: "include", ...init });
-    const ct = res.headers.get("content-type") || "";
-    if (!ct.includes("application/json") && res.redirected) return null;
-    return res;
+    return await fetch(input, { credentials: "include", ...init });
   } catch {
     return null;
   }
@@ -23,20 +87,34 @@ export async function apiRequest<TData>(
   init?: RequestInit
 ): Promise<ApiResponse<TData>> {
   const res = await tryFetch(`${API_URL}${path}`, init);
+  if (!res) throw new Error("Network error. Check your connection and API URL.");
 
-  if (!res) {
-    throw new Error("Network error");
+  const contentType = res.headers.get("content-type") || "";
+  const body = contentType.includes("application/json")
+    ? ((await res.json().catch(() => null)) as ApiResponse<TData> | ErrorResponse | null)
+    : null;
+
+  if (!res.ok || !body || body.status === "error") {
+    const message = body && "message" in body ? body.message : undefined;
+    throw new Error(message || `Request failed (${res.status})`);
   }
 
-  const body: ApiResponse<TData> = await res.json().catch(() => ({
-    status: "error",
-    message: "Invalid JSON",
-    data: null as TData,
-  }));
-
-  if (!res.ok || body.status === "error") {
-    throw new Error(body?.message || "Request failed");
-  }
-
-  return body;
+  return body as ApiResponse<TData>;
 }
+
+export const api = {
+  get: <T>(path: string) => apiRequest<T>(path),
+  post: <T>(path: string, body?: unknown) =>
+    apiRequest<T>(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }),
+  patch: <T>(path: string, body?: unknown) =>
+    apiRequest<T>(path, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }),
+  delete: <T>(path: string) => apiRequest<T>(path, { method: "DELETE" }),
+};

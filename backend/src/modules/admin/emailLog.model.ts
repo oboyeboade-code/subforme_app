@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface IEmailLog extends Document {
-  recipient: string;
+  recipient: mongoose.Types.ObjectId;
   templateName: string;
   status: "sent" | "failed" | "opened" | "clicked";
   providerMessageId?: string;
@@ -13,7 +13,7 @@ export interface IEmailLog extends Document {
 
 const EmailLogSchema = new Schema<IEmailLog>(
   {
-    recipient: { type: String, required: true },
+    recipient: { type: Schema.Types.ObjectId, required: true },
     templateName: { type: String, required: true },
     status: {
       type: String,

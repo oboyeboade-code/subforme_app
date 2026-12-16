@@ -1,6 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import useSWR from "swr";
 import {
   Rule,
   MaisonEyebrow,
@@ -12,7 +11,14 @@ import {
 } from "@/components/admin/AdminMaison";
 import { MissionMasthead, StatStrip, BentoCell, PulseDot } from "@/components/admin/AdminMaisonPlus";
 import { AdminEmptyState } from "@/components/admin/AdminStates";
-import { adminApi, type IListingRequest } from "@/lib/api/";
+import {
+  adminApi,
+  extractItems,
+  extractPagination,
+  type IListingRequest,
+  type AdminListParams,
+} from "@/lib/api/";
+import { useAdminList } from "@/hooks/useAdminPagination";
 import {
   Search,
   Loader2,
@@ -30,6 +36,7 @@ import { cn } from "@/lib/utils";
 
 /* ─────────────────────────────────────────────────────────────
  * AdminVendorRequests — listing petition triage as split-pane.
+ * Cursor-paginated with server-side search and status filtering.
  * ───────────────────────────────────────────────────────────── */
 
 export type VendorRequestStatus = "pending" | "approved" | "rejected";
@@ -58,7 +65,7 @@ const adapt = (l: IListingRequest & { _id?: string }): VendorServiceRequest => {
     .map((s) => s.trim())
     .reverse();
   return {
-    _id: (l as any)._id ?? "",
+    _id: (l as { _id?: string })._id ?? "",
     businessName: l.businessName,
     contactName: l.contactName,
     email: l.email,
@@ -87,62 +94,63 @@ type TabKey = (typeof TABS)[number]["key"];
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 
-const REQUESTS_KEY = "/admin/listing-requests";
-const fetcher = () =>
-  adminApi.getListingRequests().then((r) => (r.data ?? []).map(adapt));
+const fetchRequests = async (params: AdminListParams) => {
+  const r = await adminApi.getListingRequests(params);
+  const raw = extractItems<IListingRequest>(r.data);
+  return {
+    items: raw.map(adapt),
+    pagination: extractPagination(r.data),
+  };
+};
 
 const AdminVendorRequests = () => {
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState<TabKey>("pending");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const { data: requests = [], error, isLoading, mutate } =
-    useSWR<VendorServiceRequest[]>(REQUESTS_KEY, fetcher);
-
-  const filtered = useMemo(() => {
-    let r = requests;
-    if (activeTab !== "all") r = r.filter((x) => x.status === activeTab);
-    const q = search.trim().toLowerCase();
-    if (q) {
-      r = r.filter(
-        (x) =>
-          x.businessName.toLowerCase().includes(q) ||
-          x.contactName.toLowerCase().includes(q) ||
-          x.email.toLowerCase().includes(q) ||
-          x.category.toLowerCase().includes(q),
-      );
-    }
-    return [...r].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
-  }, [requests, search, activeTab]);
+  const {
+    items: requests,
+    isLoading,
+    isLoadingMore,
+    hasMore,
+    totalCount,
+    error,
+    loadMore,
+    refresh,
+    updateItem,
+  } = useAdminList<VendorServiceRequest>(fetchRequests, {
+    search,
+    status: activeTab,
+    limit: 30,
+  });
 
   useEffect(() => {
-    if (!selectedId && filtered.length) setSelectedId(filtered[0]._id);
-    if (selectedId && !filtered.find((m) => m._id === selectedId)) {
-      setSelectedId(filtered[0]?._id ?? null);
+    if (!selectedId && requests.length) setSelectedId(requests[0]._id);
+    if (selectedId && !requests.find((m) => m._id === selectedId)) {
+      setSelectedId(requests[0]?._id ?? null);
     }
-  }, [filtered, selectedId]);
+  }, [requests, selectedId]);
 
   const selected = useMemo(
     () => requests.find((r) => r._id === selectedId) ?? null,
     [requests, selectedId],
   );
 
-  const tabs = [
-    { key: "pending" as const, label: "Pending", count: requests.filter((r) => r.status === "pending").length },
-    { key: "approved" as const, label: "Approved", count: requests.filter((r) => r.status === "approved").length },
-    { key: "rejected" as const, label: "Rejected", count: requests.filter((r) => r.status === "rejected").length },
-    { key: "all" as const, label: "All", count: requests.length },
-  ];
+  const tabs = useMemo(() => {
+    return TABS.map((t) => ({
+      key: t.key,
+      label: t.label,
+      count: t.key === activeTab ? totalCount : undefined,
+    }));
+  }, [activeTab, totalCount]);
 
   const stats = useMemo(() => {
-    const pending = requests.filter((r) => r.status === "pending").length;
     return [
-      { label: "Petitions", value: requests.length.toLocaleString(), hint: "All-time" },
-      { label: "Pending", value: pending.toLocaleString(), hint: "Awaiting review", tone: pending ? ("amber" as const) : undefined },
-      { label: "Approved", value: requests.filter((r) => r.status === "approved").length.toLocaleString(), hint: "Onboarded", tone: "green" as const },
-      { label: "Rejected", value: requests.filter((r) => r.status === "rejected").length.toLocaleString(), hint: "Declined", tone: "red" as const },
+      { label: "Petitions", value: totalCount.toLocaleString(), hint: "In current filter" },
+      { label: "Loaded", value: requests.length.toLocaleString(), hint: "In memory" },
+      { label: "Status", value: activeTab.toUpperCase(), hint: "Active filter", tone: activeTab === "pending" ? ("amber" as const) : undefined },
     ];
-  }, [requests]);
+  }, [totalCount, requests.length, activeTab]);
 
   return (
     <div className="space-y-8">
@@ -153,9 +161,9 @@ const AdminVendorRequests = () => {
         description="Vendors petitioning to list a new service. Review documents and approve or decline with a note."
         actions={
           <div className="hidden md:flex items-center gap-2">
-            <PulseDot tone={stats[1].value === "0" ? "green" : "amber"} />
+            <PulseDot tone={totalCount === 0 ? "green" : "amber"} />
             <MaisonEyebrow>
-              {stats[1].value === "0" ? "Queue empty" : `${stats[1].value} to review`}
+              {totalCount === 0 ? "Queue empty" : `${totalCount} in view`}
             </MaisonEyebrow>
           </div>
         }
@@ -175,7 +183,7 @@ const AdminVendorRequests = () => {
           layoutId="requests-tabs"
           tabs={tabs}
           value={activeTab}
-          onChange={(v) => setActiveTab(v)}
+          onChange={(v) => setActiveTab(v as TabKey)}
         />
       </div>
 
@@ -192,7 +200,7 @@ const AdminVendorRequests = () => {
               <AdminEmptyState index="00" title="Unable to load petitions" />
             </div>
           )}
-          {!isLoading && !error && filtered.length === 0 && (
+          {!isLoading && !error && requests.length === 0 && (
             <div className="p-6">
               <AdminEmptyState
                 index="—"
@@ -201,44 +209,65 @@ const AdminVendorRequests = () => {
               />
             </div>
           )}
-          {!isLoading && !error && filtered.length > 0 && (
-            <ul className="divide-y divide-ink/8 max-h-[70vh] overflow-y-auto">
-              {filtered.map((r) => {
-                const isActive = r._id === selectedId;
-                return (
-                  <li key={r._id}>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedId(r._id)}
-                      className={cn(
-                        "w-full text-left flex items-start gap-3 px-5 py-4 transition-colors",
-                        isActive ? "bg-ink/[0.04]" : "hover:bg-ink/[0.02]",
-                      )}
-                    >
-                      <span
+          {!isLoading && !error && requests.length > 0 && (
+            <>
+              <ul className="divide-y divide-ink/8 max-h-[70vh] overflow-y-auto">
+                {requests.map((r) => {
+                  const isActive = r._id === selectedId;
+                  return (
+                    <li key={r._id}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(r._id)}
                         className={cn(
-                          "mt-2 h-2 w-2 rounded-full shrink-0",
-                          r.status === "pending" && "bg-amber-500",
-                          r.status === "approved" && "bg-green-500",
-                          r.status === "rejected" && "bg-red-500",
+                          "w-full text-left flex items-start gap-3 px-5 py-4 transition-colors",
+                          isActive ? "bg-ink/[0.04]" : "hover:bg-ink/[0.02]",
                         )}
-                      />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-baseline justify-between gap-3 mb-1">
-                          <p className="text-sm font-semibold text-ink truncate">{r.businessName}</p>
-                          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/45 whitespace-nowrap shrink-0">
-                            {fmtDate(r.createdAt)}
-                          </span>
+                      >
+                        <span
+                          className={cn(
+                            "mt-2 h-2 w-2 rounded-full shrink-0",
+                            r.status === "pending" && "bg-amber-500",
+                            r.status === "approved" && "bg-green-500",
+                            r.status === "rejected" && "bg-red-500",
+                          )}
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-baseline justify-between gap-3 mb-1">
+                            <p className="text-sm font-semibold text-ink truncate">{r.businessName}</p>
+                            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/45 whitespace-nowrap shrink-0">
+                              {fmtDate(r.createdAt)}
+                            </span>
+                          </div>
+                          <p className="text-sm text-ink/70 truncate">{r.contactName} · {r.category}</p>
+                          <p className="text-xs text-ink/50 truncate mt-1">{r.email}</p>
                         </div>
-                        <p className="text-sm text-ink/70 truncate">{r.contactName} · {r.category}</p>
-                        <p className="text-xs text-ink/50 truncate mt-1">{r.email}</p>
-                      </div>
-                      <ChevronRight className={cn("h-4 w-4 shrink-0 mt-2", isActive ? "text-ink" : "text-ink/25")} />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+                        <ChevronRight className={cn("h-4 w-4 shrink-0 mt-2", isActive ? "text-ink" : "text-ink/25")} />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {hasMore && (
+                <div className="p-4 border-t border-ink/8 text-center">
+                  <button
+                    type="button"
+                    onClick={loadMore}
+                    disabled={isLoadingMore}
+                    className="inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-sm font-medium hover:bg-ink hover:text-paper transition-colors disabled:opacity-50"
+                  >
+                    {isLoadingMore ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Loading…
+                      </>
+                    ) : (
+                      <>Load more ({totalCount - requests.length} remaining)</>
+                    )}
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </BentoCell>
 
@@ -260,7 +289,11 @@ const AdminVendorRequests = () => {
                 </p>
               </motion.div>
             ) : (
-              <RequestPreview key={selected._id} request={selected} onChanged={() => mutate()} />
+              <RequestPreview
+                key={selected._id}
+                request={selected}
+                onChanged={() => refresh()}
+              />
             )}
           </AnimatePresence>
         </BentoCell>
@@ -284,14 +317,15 @@ const RequestPreview = ({
   const decide = async (kind: "approve" | "reject") => {
     setActing(kind);
     try {
-      await adminApi.reviewListingRequest(request._id,
+      await adminApi.reviewListingRequest(
+        request._id,
         kind === "approve" ? "approved" : "rejected",
         kind === "reject" ? note : undefined,
       );
       toast.success(kind === "approve" ? "Approved" : "Rejected");
       onChanged();
-    } catch (e: any) {
-      toast.error(e?.message ?? "Action failed");
+    } catch (e: unknown) {
+      toast.error((e as Error)?.message ?? "Action failed");
     } finally {
       setActing(null);
     }
@@ -307,13 +341,13 @@ const RequestPreview = ({
     >
       <div className="px-7 pt-7 pb-5 border-b border-ink/10">
         <MaisonEyebrow>Submitted {fmtDate(request.createdAt)}</MaisonEyebrow>
-        <h2 className="font-v3-display text-2xl md:text-3xl tracking-[-0.01em] text-ink mt-3 truncate">
+        <h2 className="font-modern-display text-2xl md:text-3xl tracking-[-0.01em] text-ink mt-3 truncate">
           {request.businessName}
         </h2>
         <div className="mt-3 flex items-center gap-3 flex-wrap">
           <span className="text-sm text-ink/65 truncate min-w-0">{request.contactName}</span>
           <StatusBadge
-            status={request.status as any}
+            status={request.status as "pending" | "approved" | "rejected"}
             label={
               request.status === "pending"
                 ? "Pending"

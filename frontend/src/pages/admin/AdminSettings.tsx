@@ -18,21 +18,23 @@ import {
   Search, Plus, Pencil, Trash2, RefreshCw, ShieldCheck, MapPin,
   Pen, Eraser, Sparkles, Users, Radio, ArrowRight,
 } from "lucide-react";
-import type { Service, Provider, AdminAccount as UIAdminAccount } from "@/lib/page/data";
+import type { Service, Provider, AdminAccount as UIAdminAccount } from "@/data/types";
 import {
   homeApi, adminApi, serviceApi, vendorBusinessApi,
+  extractItems,
   type VendorBusiness, type Service as BackendService,
   type AdminAccount as BackendAdmin,
 } from "@/lib/api/";
 import { ProviderCard } from "./AdminProviders";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { cn, errorMessage } from "@/lib/utils";
 
 /* ─── adapters (unchanged) ──────────────────────────── */
 const adaptVendorToProvider = (v: VendorBusiness): Provider => {
   const [stateLoose = "—", countryLoose = "—"] = (v.address ?? "")
     .split(",").map((s) => s.trim()).reverse();
   return {
+    _id: v._id,
     id: v._id, name: v.businessName,
     category: v.category as Provider["category"],
     state: stateLoose, country: countryLoose,
@@ -44,22 +46,26 @@ const adaptBackendService = (s: BackendService): Service => ({
   _id: s._id, name: s.name, category: s.category, priceNaira: s.priceNaira,
 } as Service);
 const adaptBackendAdmin = (a: BackendAdmin): UIAdminAccount => ({
-  id: a._id, name: (a as any).name ?? a.email, email: a.email,
+  id: a._id, name: (a as { name?: string }).name ?? a.email, email: a.email,
   role: a.role === "super-admin" ? "Super Admin" : "Regional",
-  state: (a as any).region ?? "—", country: "—",
+  state: (a as { region?: string }).region ?? "—", country: "—",
 } as UIAdminAccount);
+
+/** Providers carry `id`, services carry `_id`; dialogs accept either. */
+type ActTarget = { id?: string; _id?: string; name: string };
+const targetId = (item: ActTarget): string => String(item.id ?? item._id ?? "");
 
 const SETTINGS_KEY = "/admin/settings";
 const settingsFetcher = async () => {
-  const [vendors, services, admins] = await Promise.all([
-    vendorBusinessApi.getVendors().then((r) => r.data ?? []),
-    serviceApi.getAllServicesAdmin().then((r) => r.data ?? []),
-    adminApi.getAdmins().then((r) => r.data ?? []),
+  const [vendorsRes, servicesRes, adminsRes] = await Promise.all([
+    vendorBusinessApi.getVendors({ limit: 100 }).then((r) => extractItems<VendorBusiness>(r.data)),
+    serviceApi.getAllServicesAdmin({ limit: 100 }).then((r) => extractItems<BackendService>(r.data)),
+    adminApi.getAdmins({ limit: 100 }).then((r) => extractItems<BackendAdmin>(r.data)),
   ]);
   return {
-    providers: vendors.map(adaptVendorToProvider),
-    services: services.map(adaptBackendService),
-    admins: admins.map(adaptBackendAdmin),
+    providers: vendorsRes.map(adaptVendorToProvider),
+    services: servicesRes.map(adaptBackendService),
+    admins: adminsRes.map(adaptBackendAdmin),
   };
 };
 const useAdminSettingsData = () => {
@@ -74,7 +80,7 @@ const useAdminSettingsData = () => {
 
 type OpKey = "modify" | "delete" | "create" | "admins" | "refresh";
 
-const OPS: { key: OpKey; index: string; label: string; hint: string; icon: any; tone?: "danger" | "accent" }[] = [
+const OPS: { key: OpKey; index: string; label: string; hint: string; icon: React.ComponentType<{ className?: string }>; tone?: "danger" | "accent" }[] = [
   { key: "modify",  index: "I",   label: "Modify entries",  hint: "Edit providers & services",   icon: Pen },
   { key: "delete",  index: "II",  label: "Delete entries",  hint: "Permanently remove records",  icon: Eraser, tone: "danger" },
   { key: "create",  index: "III", label: "Create entries",  hint: "Add provider or service",     icon: Sparkles, tone: "accent" },
@@ -84,7 +90,7 @@ const OPS: { key: OpKey; index: string; label: string; hint: string; icon: any; 
 
 const PAGE_SIZE = 6;
 
-const V3Select = ({
+const Select = ({
   label, children, ...rest
 }: React.SelectHTMLAttributes<HTMLSelectElement> & { label?: string }) => (
   <label className="block space-y-1">
@@ -196,7 +202,7 @@ const ProviderServiceWorkbench = ({
         items={[
           { label: "Providers", value: providers.length, hint: "in directory" },
           { label: "Services",  value: services.length,  hint: "in catalog" },
-          { label: "Viewing",   value: sub,              hint: mode === "delete" ? "destructive mode" : "edit mode", tone: mode === "delete" ? "danger" : "default" },
+          { label: "Viewing",   value: sub,              hint: mode === "delete" ? "destructive mode" : "edit mode", tone: mode === "delete" ? "red" : "default" },
         ]}
       />
 
@@ -269,7 +275,7 @@ const ProviderServiceWorkbench = ({
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-ink">{s.name}</p>
                   <p className="text-xs text-ink/55 mt-1">
-                    {(s as any).category} · ₦{(s as any).priceNaira?.toLocaleString?.() ?? "—"}
+                    {(s as { category?: string; priceNaira?: number }).category} · ₦{(s as { category?: string; priceNaira?: number }).priceNaira?.toLocaleString?.() ?? "—"}
                   </p>
                 </div>
                 <MaisonButton
@@ -300,7 +306,7 @@ const ProviderServiceWorkbench = ({
 const ModifyDialog = ({
   target, onClose,
 }: {
-  target: { kind: "provider" | "service"; item: any } | null;
+  target: { kind: "provider" | "service"; item: ActTarget } | null;
   onClose: () => void;
 }) => {
   const [name, setName] = useState("");
@@ -312,15 +318,15 @@ const ModifyDialog = ({
     setBusy(true);
     try {
       if (target.kind === "provider") {
-        await vendorBusinessApi.updateVendor(target.item.id, { businessName: name });
+        await vendorBusinessApi.updateVendor(targetId(target.item), { businessName: name });
       } else {
-        await serviceApi.updateService(target.item.id, { name });
+        await serviceApi.updateService(targetId(target.item), { name });
       }
       await globalMutate(SETTINGS_KEY);
       toast.success(`${target.kind} updated`);
       onClose();
-    } catch (e: any) {
-      toast.error(e?.message ?? "Save failed");
+    } catch (e: unknown) {
+      toast.error(errorMessage(e, "Save failed"));
     } finally { setBusy(false); }
   };
 
@@ -350,7 +356,7 @@ const ModifyDialog = ({
 const DeleteDialog = ({
   target, onClose,
 }: {
-  target: { kind: "provider" | "service"; item: any } | null;
+  target: { kind: "provider" | "service"; item: ActTarget } | null;
   onClose: () => void;
 }) => {
   const [busy, setBusy] = useState(false);
@@ -358,30 +364,30 @@ const DeleteDialog = ({
   const handleDelete = async () => {
     setBusy(true);
     try {
-      if (target.kind === "provider") await vendorBusinessApi.deleteVendor(target.item.id);
-      else await serviceApi.deleteService(target.item.id);
+      if (target.kind === "provider") await vendorBusinessApi.deleteVendor(targetId(target.item));
+      else await serviceApi.deleteService(targetId(target.item));
       await globalMutate(SETTINGS_KEY);
       toast.success(`${target.item.name} deleted`);
       onClose();
-    } catch (e: any) {
-      toast.error(e?.message ?? "Delete failed");
+    } catch (e: unknown) {
+      toast.error(errorMessage(e, "Delete failed"));
     } finally { setBusy(false); }
   };
   return (
     <Dialog open={!!target} onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <MaisonEyebrow tone="red">Permanent action</MaisonEyebrow>
+            <MaisonEyebrow tone="red">Reversible action</MaisonEyebrow>
           <DialogTitle>Delete {target.kind}?</DialogTitle>
           <DialogDescription>
-            This will permanently remove <strong>{target.item.name}</strong>. This action cannot be undone.
+            This will {target.kind === "provider" ? "suspend" : "deactivate"} <strong>{target.item.name}</strong> without removing its historical records.
           </DialogDescription>
         </DialogHeader>
         <Rule />
         <DialogFooter>
           <MaisonButton variant="ghost" onClick={onClose} disabled={busy}>Cancel</MaisonButton>
           <MaisonButton variant="danger" onClick={handleDelete} disabled={busy}>
-            {busy ? "Deleting…" : "Delete permanently"}
+            {busy ? "Updating…" : target.kind === "provider" ? "Suspend provider" : "Deactivate service"}
           </MaisonButton>
         </DialogFooter>
       </DialogContent>
@@ -395,10 +401,16 @@ const CreateWorkbench = () => {
     "/categories",
     () => homeApi.getCategories().then((res) => res.data)
   );
+  const { data: providers = [] } = useSWR(
+    "/admin/providers",
+    () => vendorBusinessApi.getVendors().then((res) => extractItems<VendorBusiness>(res.data))
+  );
   const [formKind, setFormKind] = useState<"provider" | "service" | null>(null);
   const [name, setName] = useState("");
   const [category, setCategory] = useState<string>(PROVIDER_CATEGORIES[0]?.name ?? "");
   const [priceNaira, setPriceNaira] = useState<string>("");
+  const [ownerUserId, setOwnerUserId] = useState("");
+  const [vendorBusinessId, setVendorBusinessId] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -408,6 +420,8 @@ const CreateWorkbench = () => {
   const reset = () => {
     setName(""); setPriceNaira("");
     setCategory(PROVIDER_CATEGORIES[0]?.name ?? "");
+    setOwnerUserId("");
+    setVendorBusinessId("");
   };
 
   const create = async () => {
@@ -415,18 +429,27 @@ const CreateWorkbench = () => {
     setBusy(true);
     try {
       if (formKind === "provider") {
-        await vendorBusinessApi.createVendor({ businessName: name, category });
+        await vendorBusinessApi.createVendor({
+          businessName: name,
+          category,
+          ownerUserId,
+          slug: name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+        });
       } else {
         await serviceApi.createService({
-          name, category, priceNaira: Number(priceNaira) || 0,
+          name,
+          category,
+          priceNaira: Number(priceNaira) || 0,
+          vendorBusinessId,
+          slug: name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
         });
       }
       await globalMutate(SETTINGS_KEY);
       toast.success(`${formKind} created`);
       setFormKind(null);
       reset();
-    } catch (e: any) {
-      toast.error(e?.message ?? "Create failed");
+    } catch (e: unknown) {
+      toast.error(errorMessage(e, "Create failed"));
     } finally { setBusy(false); }
   };
 
@@ -451,7 +474,7 @@ const CreateWorkbench = () => {
             )}
           >
             <MaisonEyebrow className="group-hover:text-paper/55">Begin a new entry</MaisonEyebrow>
-            <div className="font-v3-display text-3xl mt-3 capitalize">{k}</div>
+            <div className="font-modern-display text-3xl mt-3 capitalize">{k}</div>
             <p className="text-sm opacity-60 mt-3 max-w-xs">
               {k === "provider"
                 ? "Add a merchant or vendor to the directory."
@@ -474,24 +497,49 @@ const CreateWorkbench = () => {
           <div className="space-y-4">
             <MaisonInput label="Name" value={name} onChange={(e) => setName(e.target.value)} />
             {formKind === "service" && (
+              <>
+                <MaisonInput
+                  label="Price (Naira)" type="number" min="0"
+                  value={priceNaira}
+                  onChange={(e) => setPriceNaira(e.target.value)}
+                />
+                <Select
+                  label="Provider" value={vendorBusinessId}
+                  onChange={(e) => setVendorBusinessId(e.target.value)}
+                >
+                  <option value="">Select a provider</option>
+                  {providers.map((provider) => (
+                    <option key={provider._id} value={provider._id}>{provider.businessName}</option>
+                  ))}
+                </Select>
+              </>
+            )}
+            {formKind === "provider" && (
               <MaisonInput
-                label="Price (Naira)" type="number"
-                value={priceNaira}
-                onChange={(e) => setPriceNaira(e.target.value)}
+                label="Owner user ID"
+                placeholder="Existing vendor user ObjectId"
+                value={ownerUserId}
+                onChange={(e) => setOwnerUserId(e.target.value)}
               />
             )}
-            <V3Select
+            <Select
               label="Category" value={category}
               onChange={(e) => setCategory(e.target.value)}
             >
               {PROVIDER_CATEGORIES.map((c) => (
                 <option key={c.name} value={c.name}>{c.name}</option>
               ))}
-            </V3Select>
+            </Select>
           </div>
           <DialogFooter>
             <MaisonButton variant="ghost" onClick={() => setFormKind(null)} disabled={busy}>Cancel</MaisonButton>
-            <MaisonButton variant="primary" onClick={create} disabled={busy || !name.trim()}>
+            <MaisonButton
+              variant="primary"
+              onClick={create}
+              disabled={busy || !name.trim() ||
+                (formKind === "provider" && !ownerUserId.trim()) ||
+                (formKind === "service" && !vendorBusinessId)}
+            >
               {busy ? "Creating…" : `Create ${formKind}`}
             </MaisonButton>
           </DialogFooter>
@@ -510,11 +558,12 @@ const AdminsWorkbench = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [region, setRegion] = useState("");
+  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (editing) { setName(editing.name); setEmail(editing.email); setRegion(editing.state ?? ""); }
-    else if (creating) { setName(""); setEmail(""); setRegion(""); }
+    else if (creating) { setName(""); setEmail(""); setRegion(""); setPassword(""); }
   }, [editing, creating]);
 
   const filteredAdmins = useMemo(
@@ -531,7 +580,7 @@ const AdminsWorkbench = () => {
       await adminApi.deleteAdmin(id);
       await globalMutate(SETTINGS_KEY);
       toast.success("Admin removed");
-    } catch (e: any) { toast.error(e?.message ?? "Delete failed"); }
+    } catch (e: unknown) { toast.error(errorMessage(e, "Delete failed")); }
   };
 
   const saveAdmin = async () => {
@@ -539,18 +588,18 @@ const AdminsWorkbench = () => {
     try {
       if (editing) {
         await adminApi.updateAdmin(editing.id, {
-          email, ...({ name, region } as any),
+          email, ...({ name, region } as Record<string, unknown>),
         });
         toast.success("Admin updated");
       } else {
         await adminApi.createAdmin({
-          email, role: "admin", ...({ name, region } as any),
+          email, role: "admin", password, ...({ name, region } as Record<string, unknown>),
         });
         toast.success("Admin added");
       }
       await globalMutate(SETTINGS_KEY);
       setEditing(null); setCreating(false);
-    } catch (e: any) { toast.error(e?.message ?? "Save failed"); }
+    } catch (e: unknown) { toast.error(errorMessage(e, "Save failed")); }
     finally { setBusy(false); }
   };
 
@@ -562,8 +611,8 @@ const AdminsWorkbench = () => {
       <StatStrip
         items={[
           { label: "Total admins", value: admins.length },
-          { label: "Super",        value: supers, tone: "danger" },
-          { label: "Regional",     value: regionals, tone: "accent" },
+          { label: "Super",        value: supers, tone: "red" },
+          { label: "Regional",     value: regionals, tone: "amber" },
         ]}
       />
 
@@ -655,10 +704,23 @@ const AdminsWorkbench = () => {
             <MaisonInput label="Name"          value={name}   onChange={(e) => setName(e.target.value)} />
             <MaisonInput label="Email"         value={email}  onChange={(e) => setEmail(e.target.value)} />
             <MaisonInput label="Region / State" value={region} onChange={(e) => setRegion(e.target.value)} />
+            {!editing && (
+              <MaisonInput
+                label="Initial password"
+                type="password"
+                minLength={12}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            )}
           </div>
           <DialogFooter>
             <MaisonButton variant="ghost" onClick={() => { setEditing(null); setCreating(false); }} disabled={busy}>Cancel</MaisonButton>
-            <MaisonButton variant="primary" onClick={saveAdmin} disabled={busy || !email.trim()}>
+            <MaisonButton
+              variant="primary"
+              onClick={saveAdmin}
+              disabled={busy || !email.trim() || (!editing && password.length < 12)}
+            >
               {busy ? "Saving…" : editing ? "Save" : "Add"}
             </MaisonButton>
           </DialogFooter>
@@ -686,7 +748,7 @@ const RefreshWorkbench = () => {
       ]);
       setLast(new Date().toLocaleString());
       toast.success("Code status refreshed");
-    } catch (e: any) { toast.error(e?.message ?? "Refresh failed"); }
+    } catch (e: unknown) { toast.error(errorMessage(e, "Refresh failed")); }
     finally { setBusy(false); }
   };
 
@@ -696,7 +758,7 @@ const RefreshWorkbench = () => {
         items={[
           { label: "Service",      value: "Code microservice" },
           { label: "Last refresh", value: last ?? "—" },
-          { label: "State",        value: busy ? "Running" : "Idle", tone: busy ? "accent" : "default" },
+          { label: "State",        value: busy ? "Running" : "Idle", tone: busy ? "amber" : "default" },
         ]}
       />
 
@@ -708,7 +770,7 @@ const RefreshWorkbench = () => {
             <RefreshCw className={cn("w-7 h-7 text-ink/70", busy && "animate-spin")} />
           </div>
           <MaisonEyebrow>Maintenance</MaisonEyebrow>
-          <div className="font-v3-display text-3xl md:text-4xl mt-3">Refresh code status</div>
+          <div className="font-modern-display text-3xl md:text-4xl mt-3">Refresh code status</div>
           <p className="text-sm text-ink/60 mt-3 max-w-md mx-auto">
             Pulls the latest expirations from the code microservice and loads newly issued codes.
           </p>
@@ -729,8 +791,8 @@ const AdminSettings = () => {
   const navigate = useNavigate();
   const initial = (location.hash.replace("#", "") as OpKey) || "modify";
   const [op, setOp] = useState<OpKey>(OPS.some((t) => t.key === initial) ? initial : "modify");
-  const [modifyTarget, setModifyTarget] = useState<{ kind: "provider" | "service"; item: any } | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<{ kind: "provider" | "service"; item: any } | null>(null);
+  const [modifyTarget, setModifyTarget] = useState<{ kind: "provider" | "service"; item: ActTarget } | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ kind: "provider" | "service"; item: ActTarget } | null>(null);
 
   useEffect(() => {
     const h = location.hash.replace("#", "") as OpKey;
@@ -750,7 +812,7 @@ const AdminSettings = () => {
         index="No. 04"
         section="Operations"
         title="Settings"
-        lede="The operations console. Pick an action on the left rail; the workbench on the right responds."
+        description="The operations console. Pick an action on the left rail; the workbench on the right responds."
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8 items-start">
@@ -762,7 +824,7 @@ const AdminSettings = () => {
           <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-ink/10 pb-4">
             <div>
               <MaisonEyebrow>Workbench · {current.index}</MaisonEyebrow>
-              <h2 className="font-v3-display text-3xl md:text-4xl tracking-[-0.01em] mt-2">{current.label}</h2>
+              <h2 className="font-modern-display text-3xl md:text-4xl tracking-[-0.01em] mt-2">{current.label}</h2>
               <p className="text-sm text-ink/55 mt-1">{current.hint}</p>
             </div>
           </div>

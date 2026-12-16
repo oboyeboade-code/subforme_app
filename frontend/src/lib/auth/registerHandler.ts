@@ -1,6 +1,7 @@
 import { toast } from "@/hooks/use-toast";
 import type { NavigateFunction } from "react-router-dom";
-import { authApi } from "@/lib/api/";
+import { authApi } from "@/lib/api/auth.api";
+import { errorMessage } from "@/lib/utils";
 
 type RegisterParams = {
   payload: Record<string, string>;
@@ -27,10 +28,10 @@ export async function handleRegister({
     });
 
     navigate(redirectTo);
-  } catch (err: any) {
+  } catch (err: unknown) {
     toast({
       title: "Error",
-      description: err.message || "Something went wrong",
+      description: errorMessage(err, "Something went wrong"),
       variant: "destructive",
     });
   } finally {
