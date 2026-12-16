@@ -167,14 +167,15 @@ export function toModernVendorCards(categories: LiveCategory[]): VendorCard[] {
 }
 
 /** Static editorial fallback cards (derived from the shared metadata). */
-export const LANDING_PROVIDER_CATEGORIES: ProviderCategoryCard[] = LANDING_CATEGORY_PRESENTATION.map((c) => ({
-  name: c.editorialName,
-  tagline: c.tagline,
-  accent: c.editorialAccent,
-  rule: c.editorialRule,
-  count: c.count,
-  featured: c.featured,
-}));
+export const LANDING_PROVIDER_CATEGORIES: ProviderCategoryCard[] =
+  LANDING_CATEGORY_PRESENTATION.map((c) => ({
+    name: c.editorialName,
+    tagline: c.tagline,
+    accent: c.editorialAccent,
+    rule: c.editorialRule,
+    count: c.count,
+    featured: c.featured,
+  }));
 
 /** Static modern fallback cards (derived from the shared metadata). */
 export const MODERN_VENDORS: VendorCard[] = LANDING_CATEGORY_PRESENTATION.map((c) => ({

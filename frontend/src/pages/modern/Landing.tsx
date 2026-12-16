@@ -24,7 +24,7 @@ import {
 } from "@/data/landing/categories";
 import { homeApi } from "@/lib/api/";
 import ContactSection from "@/components/modern/ContactSection";
-import AppLogo from '@/components/modern/SubformeLogo';
+import AppLogo from "@/components/modern/SubformeLogo";
 import { handleGuestLogin } from "@/lib/auth/loginHandler";
 import { useQueryClient } from "@tanstack/react-query";
 import { useUIVersion } from "@/components/uiversion/use-ui-version";
@@ -32,26 +32,36 @@ import GuestLoginFab from "@/components/GuestLoginFab";
 
 const STEP_ICONS = { Wallet, Mail, Zap } as const;
 const VENDOR_ICONS = {
-  Coffee, Car, Scissors, ShoppingBag, Laptop, Dumbbell,
+  Coffee,
+  Car,
+  Scissors,
+  ShoppingBag,
+  Laptop,
+  Dumbbell,
 } as const;
 
 const fade: Variants = {
   hidden: { opacity: 0, y: 18 },
-  show: (i = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.5, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] } }),
+  show: (i = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] },
+  }),
 };
 
 const Index = () => {
   const [nav, setNav] = useState<LandingNavLink[]>([]);
   const [steps, setSteps] = useState<Step[]>([]);
   const [vendors, setVendors] = useState<VendorCard[]>([]);
-  const [faqs, setFaqs] = useState<Faq[]>([]);  const navigate = useNavigate();
+  const [faqs, setFaqs] = useState<Faq[]>([]);
+  const navigate = useNavigate();
   const [visibleVendorCount, setVisibleVendorCount] = useState(LANDING_INITIAL_VISIBLE_COUNT);
   const [loading, setLoading] = useState(false);
 
   const queryClient = useQueryClient();
   const { setVersion } = useUIVersion();
 
-  const guestLogin = (role: 'admin' | 'vendor' | 'customer' | 'super-admin') => {
+  const guestLogin = (role: "admin" | "vendor" | "customer" | "super-admin") => {
     handleGuestLogin({
       role,
       setLoading,
@@ -59,16 +69,19 @@ const Index = () => {
       queryClient,
       useModern: true,
       setVersion,
-    })
-  }
+    });
+  };
 
   useEffect(() => {
     api.getV3Nav().then(setNav);
     api.getV3Steps().then(setSteps);
     api.getV3Faqs().then(setFaqs);
-    homeApi.getCategories().then(({ data }) => {
-      setVendors(toModernVendorCards(data));
-    }).catch(() => setVendors([]));
+    homeApi
+      .getCategories()
+      .then(({ data }) => {
+        setVendors(toModernVendorCards(data));
+      })
+      .catch(() => setVendors([]));
   }, []);
 
   const visibleVendors = vendors.slice(0, visibleVendorCount);
@@ -77,7 +90,6 @@ const Index = () => {
   return (
     <>
       <div className="font-modern modern-bg text-ink min-h-screen">
-
         <header className="sticky top-0 z-30 backdrop-blur-md bg-paper/70 border-b border-ink/5">
           <div className="max-w-6xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between">
             <Link to="" className="flex items-center gap-2.5">
@@ -91,10 +103,16 @@ const Index = () => {
               ))}
             </nav>
             <div className="flex items-center gap-2">
-              <Link to="/login" className="hidden sm:inline-block text-sm font-medium text-ink/80 hover:text-ink px-3 py-2">
+              <Link
+                to="/login"
+                className="hidden sm:inline-block text-sm font-medium text-ink/80 hover:text-ink px-3 py-2"
+              >
                 Log in
               </Link>
-              <Link to="/register" className="modern-btn-primary text-sm inline-flex items-center gap-1.5">
+              <Link
+                to="/register"
+                className="modern-btn-primary text-sm inline-flex items-center gap-1.5"
+              >
                 Get started <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -102,7 +120,6 @@ const Index = () => {
         </header>
 
         <main>
-
           <section className="relative overflow-hidden">
             <div className="max-w-6xl mx-auto px-5 md:px-8 pt-16 md:pt-28 pb-20 md:pb-28">
               <motion.h1
@@ -123,7 +140,8 @@ const Index = () => {
                 custom={2}
                 className="mt-6 text-center text-lg md:text-xl text-ink/70 max-w-2xl mx-auto leading-relaxed"
               >
-                Subforme bundles your daily spend with vendors you trust — coffee, lunch, washes — into single-use codes you redeem in under 10 seconds.
+                Subforme bundles your daily spend with vendors you trust — coffee, lunch, washes —
+                into single-use codes you redeem in under 10 seconds.
               </motion.p>
 
               <motion.div
@@ -148,9 +166,13 @@ const Index = () => {
                 custom={4}
                 className="mt-6 flex items-center justify-center gap-5 text-xs text-ink/55"
               >
-                <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5" /> Single-use codes</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="h-3.5 w-3.5" /> Single-use codes
+                </span>
                 <span className="h-1 w-1 rounded-full bg-ink/30" />
-                <span className="inline-flex items-center gap-1.5"><Zap className="h-3.5 w-3.5" /> 2-min delivery</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Zap className="h-3.5 w-3.5" /> 2-min delivery
+                </span>
                 <span className="hidden sm:inline-flex items-center gap-1.5">
                   <span className="h-1 w-1 rounded-full bg-ink/30" />
                   <Wallet className="h-3.5 w-3.5" /> No double-spend
@@ -200,7 +222,9 @@ const Index = () => {
                     >
                       <span className="font-mono">{it.c}</span>
                       {it.used ? (
-                        <span className="text-[10px] uppercase tracking-wider text-ink/40">Used</span>
+                        <span className="text-[10px] uppercase tracking-wider text-ink/40">
+                          Used
+                        </span>
                       ) : (
                         <Check className="h-3.5 w-3.5 text-print-green" />
                       )}
@@ -219,7 +243,8 @@ const Index = () => {
                   Three steps. Under two minutes.
                 </h2>
                 <p className="mt-4 text-ink/65 leading-relaxed">
-                  Buy in the app, get codes by email, redeem at the counter. No transfers. No network anxiety.
+                  Buy in the app, get codes by email, redeem at the counter. No transfers. No
+                  network anxiety.
                 </p>
               </div>
 
@@ -236,7 +261,10 @@ const Index = () => {
                   >
                     <div className="flex items-center justify-between">
                       <div className="h-11 w-11 rounded-xl flex items-center justify-center bg-gradient-to-br from-print-red/15 to-print-orange/15 text-print-red">
-                        {(() => { const Icon = STEP_ICONS[s.iconName]; return <Icon className="h-5 w-5" />; })()}
+                        {(() => {
+                          const Icon = STEP_ICONS[s.iconName];
+                          return <Icon className="h-5 w-5" />;
+                        })()}
                       </div>
                       <span className="text-xs text-ink/40">0{i + 1}</span>
                     </div>
@@ -274,22 +302,30 @@ const Index = () => {
                     custom={i}
                     className="modern-card p-6 group block"
                   >
-                    <div className={`h-32 rounded-xl bg-gradient-to-br ${v.hue} flex items-center justify-center`}>
-                      {(() => { const Icon = VENDOR_ICONS[v.iconName]; return <Icon className="h-9 w-9 text-ink/70" />; })()}
+                    <div
+                      className={`h-32 rounded-xl bg-gradient-to-br ${v.hue} flex items-center justify-center`}
+                    >
+                      {(() => {
+                        const Icon = VENDOR_ICONS[v.iconName];
+                        return <Icon className="h-9 w-9 text-ink/70" />;
+                      })()}
                     </div>
                     <div className="mt-5 flex items-center justify-between">
                       <h3 className="font-modern-display text-xl">{v.name}</h3>
                       <span className="text-xs text-ink/50">{v.count} vendors</span>
                     </div>
                     <div className="mt-4 inline-flex items-center gap-1.5 text-sm text-ink/70 group-hover:text-print-red transition-colors">
-                      Browse <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                      Browse{" "}
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                     </div>
                   </motion.a>
                 ))}
                 {hasMoreVendors && (
                   <button
                     type="button"
-                    onClick={() => setVisibleVendorCount((count) => count + LANDING_LOAD_MORE_COUNT)}
+                    onClick={() =>
+                      setVisibleVendorCount((count) => count + LANDING_LOAD_MORE_COUNT)
+                    }
                     className="modern-card group flex min-h-full flex-col items-center justify-center p-6 text-center transition-colors hover:bg-paper"
                     aria-label="Load more vendor categories"
                   >
@@ -315,7 +351,10 @@ const Index = () => {
                   { k: "< 10 sec", v: "Average counter redemption" },
                   { k: "0", v: "Double-spends since launch" },
                 ].map((stat) => (
-                  <div key={stat.k} className="text-center md:border-r md:last:border-r-0 md:border-ink/15">
+                  <div
+                    key={stat.k}
+                    className="text-center md:border-r md:last:border-r-0 md:border-ink/15"
+                  >
                     <p className="font-modern-display text-5xl modern-grad-text">{stat.k}</p>
                     <p className="mt-2 text-sm text-ink/60">{stat.v}</p>
                   </div>
@@ -335,10 +374,12 @@ const Index = () => {
               </div>
               <div className="mt-12 space-y-3">
                 {faqs.map((f) => (
-                  <details key={f.q} className="modern-card p-5 group" >
+                  <details key={f.q} className="modern-card p-5 group">
                     <summary className="cursor-pointer flex items-center justify-between font-medium text-ink list-none">
                       {f.q}
-                      <span className="ml-4 h-6 w-6 rounded-full border border-ink/15 flex items-center justify-center text-ink/60 group-open:rotate-45 transition-transform">+</span>
+                      <span className="ml-4 h-6 w-6 rounded-full border border-ink/15 flex items-center justify-center text-ink/60 group-open:rotate-45 transition-transform">
+                        +
+                      </span>
                     </summary>
                     <p className="mt-3 text-ink/65 leading-relaxed text-[15px]">{f.a}</p>
                   </details>
@@ -353,21 +394,28 @@ const Index = () => {
           {/* ── CTA ──────────────────────────────────────────── */}
           <section className="pb-24">
             <div className="max-w-5xl mx-auto px-5 md:px-8">
-              <div className="relative overflow-hidden rounded-[28px] p-10 md:p-16 text-center"
+              <div
+                className="relative overflow-hidden rounded-[28px] p-10 md:p-16 text-center"
+                style={{
+                  background:
+                    "linear-gradient(135deg, hsl(var(--print-red)), hsl(var(--print-orange)))",
+                }}
+              >
+                <div
+                  className="absolute inset-0 opacity-20"
                   style={{
-                    background: "linear-gradient(135deg, hsl(var(--print-red)), hsl(var(--print-orange)))",
-                  }}>
-                <div className="absolute inset-0 opacity-20"
-                    style={{
-                      backgroundImage: "radial-gradient(circle at 20% 20%, white 1px, transparent 1px), radial-gradient(circle at 80% 60%, white 1px, transparent 1px)",
-                      backgroundSize: "40px 40px, 32px 32px",
-                    }} />
+                    backgroundImage:
+                      "radial-gradient(circle at 20% 20%, white 1px, transparent 1px), radial-gradient(circle at 80% 60%, white 1px, transparent 1px)",
+                    backgroundSize: "40px 40px, 32px 32px",
+                  }}
+                />
                 <div className="relative">
                   <h2 className="font-modern-display text-4xl md:text-5xl text-paper tracking-tight">
                     Stop transferring. Start redeeming.
                   </h2>
                   <p className="mt-4 text-paper/85 max-w-xl mx-auto">
-                    Open a Subforme account in under a minute. Your first bundle is just an email away.
+                    Open a Subforme account in under a minute. Your first bundle is just an email
+                    away.
                   </p>
                   <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                     <Link
@@ -393,22 +441,30 @@ const Index = () => {
         <footer className="border-t border-ink/12 py-10">
           <div className="max-w-6xl mx-auto px-5 md:px-8 flex flex-wrap items-center justify-between gap-4 text-sm text-ink/55">
             <div className="flex items-center gap-2">
-              <span>&copy;  <AppLogo inline className="text-sm" /> &trade; {new Date().getFullYear()}</span>
+              <span>
+                &copy; <AppLogo inline className="text-sm" /> &trade; {new Date().getFullYear()}
+              </span>
             </div>
             <div className="flex items-center gap-5">
-              <a href="#" className="hover:text-ink">Privacy</a>
-              <a href="#" className="hover:text-ink">Terms</a>
-              <Link to="/vendor-login" className="hover:text-ink">For vendors</Link>
+              <a href="#" className="hover:text-ink">
+                Privacy
+              </a>
+              <a href="#" className="hover:text-ink">
+                Terms
+              </a>
+              <Link to="/vendor-login" className="hover:text-ink">
+                For vendors
+              </Link>
             </div>
           </div>
         </footer>
       </div>
       <GuestLoginFab
         disabled={loading}
-        onAdmin={() => guestLogin('admin')}
-        onVendor={() => guestLogin('vendor')}
-        onCustomer={() => guestLogin('customer')}
-        onSuperAdmin={() => guestLogin('super-admin')}
+        onAdmin={() => guestLogin("admin")}
+        onVendor={() => guestLogin("vendor")}
+        onCustomer={() => guestLogin("customer")}
+        onSuperAdmin={() => guestLogin("super-admin")}
       />
     </>
   );

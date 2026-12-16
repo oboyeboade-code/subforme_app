@@ -1,4 +1,3 @@
-
 import type { PropsWithChildren } from "react";
 type ResizableProps = PropsWithChildren<Record<string, unknown>>;
 

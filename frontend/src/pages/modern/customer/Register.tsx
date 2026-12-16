@@ -36,11 +36,7 @@ const Register = () => {
       return;
     }
 
-    const passwordChecks = [
-      password.length >= 8,
-      /\d/.test(password),
-      password === confirm,
-    ];
+    const passwordChecks = [password.length >= 8, /\d/.test(password), password === confirm];
 
     if (!passwordChecks.every(Boolean)) {
       toast({
@@ -55,7 +51,7 @@ const Register = () => {
       payload: {
         email,
         password,
-        name: email.split("@")[0], 
+        name: email.split("@")[0],
         role: "customer",
       },
       setLoading,
@@ -110,7 +106,11 @@ const Register = () => {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-3 top-[36px] text-ink/50">
+          <button
+            type="button"
+            onClick={() => setShow((s) => !s)}
+            className="absolute right-3 top-[36px] text-ink/50"
+          >
             {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
@@ -129,7 +129,10 @@ const Register = () => {
               key={c.label}
               className={`flex items-center gap-2 text-xs ${c.ok ? "text-print-green" : "text-ink/40"}`}
             >
-              <Check className={`h-3.5 w-3.5 ${c.ok ? "opacity-100" : "opacity-30"}`} strokeWidth={3} />
+              <Check
+                className={`h-3.5 w-3.5 ${c.ok ? "opacity-100" : "opacity-30"}`}
+                strokeWidth={3}
+              />
               {c.label}
             </li>
           ))}

@@ -24,7 +24,11 @@ const VendorResetPassword = () => {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (pw.length < 10) {
-      toast({ title: "Stronger, please", description: "Vendor passwords must be at least 10 characters.", variant: "destructive" });
+      toast({
+        title: "Stronger, please",
+        description: "Vendor passwords must be at least 10 characters.",
+        variant: "destructive",
+      });
       return;
     }
     if (pw !== pw2) {
@@ -37,7 +41,11 @@ const VendorResetPassword = () => {
       toast({ title: "Counter unlocked", description: "Sign in with your new password." });
       navigate(pathFor("/vendor-login"));
     } catch (err: unknown) {
-      toast({ title: "Couldn't reset password", description: errorMessage(err, "Link may be expired"), variant: "destructive" });
+      toast({
+        title: "Couldn't reset password",
+        description: errorMessage(err, "Link may be expired"),
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -83,7 +91,11 @@ const VendorResetPassword = () => {
               onChange={(e) => setPw(e.target.value)}
               className="h-12 rounded-none border-2 border-ink bg-paper pr-12 font-mono-display text-base focus-visible:ring-print-green"
             />
-            <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink/60 hover:text-ink">
+            <button
+              type="button"
+              onClick={() => setShow((s) => !s)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink/60 hover:text-ink"
+            >
               {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
@@ -104,12 +116,19 @@ const VendorResetPassword = () => {
           />
         </div>
 
-        <Button type="submit" disabled={loading} className="h-12 w-full rounded-none bg-print-green font-mono-display text-sm uppercase tracking-[0.2em] text-paper hover:bg-print-green/90">
+        <Button
+          type="submit"
+          disabled={loading}
+          className="h-12 w-full rounded-none bg-print-green font-mono-display text-sm uppercase tracking-[0.2em] text-paper hover:bg-print-green/90"
+        >
           <KeyRound className="mr-2 h-4 w-4" /> Update password →
         </Button>
 
         <p className="pt-2 text-center text-sm text-ink/60">
-          <Link to="/editorial/vendor-login" className="font-medium text-ink underline-offset-4 hover:underline">
+          <Link
+            to="/editorial/vendor-login"
+            className="font-medium text-ink underline-offset-4 hover:underline"
+          >
             ← Back to vendor sign in
           </Link>
         </p>

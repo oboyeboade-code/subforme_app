@@ -56,11 +56,12 @@ const ContactSection = () => {
               id="modern-contact-heading"
               className="font-modern-display mt-3 text-4xl md:text-5xl tracking-tight"
             >
-              Questions or feedback? <span className="modern-grad-text">We'd love to hear from you.</span>
+              Questions or feedback?{" "}
+              <span className="modern-grad-text">We'd love to hear from you.</span>
             </h2>
             <p className="mt-4 text-ink/65 leading-relaxed max-w-md">
-              Support, partnerships, or press inquiries — drop a note and the right
-              desk replies within one business day.
+              Support, partnerships, or press inquiries — drop a note and the right desk replies
+              within one business day.
             </p>
 
             <div className="mt-8 space-y-3">
@@ -138,7 +139,7 @@ const ContactSection = () => {
       </div>
     </section>
   );
-}
+};
 
 function Field({
   label,

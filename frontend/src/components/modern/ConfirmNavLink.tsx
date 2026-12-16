@@ -40,11 +40,7 @@ const ConfirmNavLink = ({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className={cn("text-left", className)}
-      >
+      <button type="button" onClick={() => setOpen(true)} className={cn("text-left", className)}>
         {children}
       </button>
 
@@ -89,7 +85,7 @@ const ConfirmNavLink = ({
                 >
                   {cancelText}
                 </button>
-                 <Button onClick={handleConfirm} className="min-w-32">
+                <Button onClick={handleConfirm} className="min-w-32">
                   {confirmText}
                   <ArrowRight className="h-4 w-4" />
                 </Button>

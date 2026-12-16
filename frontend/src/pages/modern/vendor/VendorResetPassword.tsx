@@ -20,7 +20,11 @@ const VendorResetPassword = () => {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (pw.length < 10) {
-      toast({ title: "Stronger, please", description: "At least 10 characters for vendor accounts.", variant: "destructive" });
+      toast({
+        title: "Stronger, please",
+        description: "At least 10 characters for vendor accounts.",
+        variant: "destructive",
+      });
       return;
     }
     if (pw !== pw2) {
@@ -33,7 +37,11 @@ const VendorResetPassword = () => {
       toast({ title: "Counter unlocked", description: "Sign in with your new password." });
       navigate("/vendor-login");
     } catch (err: unknown) {
-      toast({ title: "Couldn't reset password", description: errorMessage(err, "Link may be expired"), variant: "destructive" });
+      toast({
+        title: "Couldn't reset password",
+        description: errorMessage(err, "Link may be expired"),
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -68,7 +76,11 @@ const VendorResetPassword = () => {
             value={pw}
             onChange={(e) => setPw(e.target.value)}
           />
-          <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-3 top-[36px] text-ink/50 hover:text-ink">
+          <button
+            type="button"
+            onClick={() => setShow((s) => !s)}
+            className="absolute right-3 top-[36px] text-ink/50 hover:text-ink"
+          >
             {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
@@ -83,7 +95,13 @@ const VendorResetPassword = () => {
         />
 
         <Button type="submit" size="lg" fullWidth disabled={loading}>
-          {loading ? "Updating…" : <>Update password <ArrowRight className="h-4 w-4" /></>}
+          {loading ? (
+            "Updating…"
+          ) : (
+            <>
+              Update password <ArrowRight className="h-4 w-4" />
+            </>
+          )}
         </Button>
 
         <p className="pt-1 text-center text-sm text-ink/65">

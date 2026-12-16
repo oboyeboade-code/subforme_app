@@ -8,7 +8,12 @@ import {
   UnderlineTabs,
   StatusBadge,
 } from "@/components/admin/AdminMaison";
-import { MissionMasthead, StatStrip, BentoCell, PulseDot } from "@/components/admin/AdminMaisonPlus";
+import {
+  MissionMasthead,
+  StatStrip,
+  BentoCell,
+  PulseDot,
+} from "@/components/admin/AdminMaisonPlus";
 import { AdminEmptyState } from "@/components/admin/AdminStates";
 import {
   adminApi,
@@ -18,15 +23,7 @@ import {
   type AdminListParams,
 } from "@/lib/api/";
 import { useAdminList } from "@/hooks/useAdminPagination";
-import {
-  Search,
-  Mail,
-  Loader2,
-  Archive,
-  CheckCheck,
-  Inbox,
-  ChevronRight,
-} from "lucide-react";
+import { Search, Mail, Loader2, Archive, CheckCheck, Inbox, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -126,7 +123,12 @@ const AdminContactMessages = () => {
     return [
       { label: "Messages", value: totalCount.toLocaleString(), hint: "In current filter" },
       { label: "Loaded", value: messages.length.toLocaleString(), hint: "In memory" },
-      { label: "Status", value: activeTab.toUpperCase(), hint: "Active filter", tone: activeTab === "unread" ? ("amber" as const) : undefined },
+      {
+        label: "Status",
+        value: activeTab.toUpperCase(),
+        hint: "Active filter",
+        tone: activeTab === "unread" ? ("amber" as const) : undefined,
+      },
     ];
   }, [totalCount, messages.length, activeTab]);
 
@@ -288,11 +290,7 @@ const AdminContactMessages = () => {
                 </p>
               </motion.div>
             ) : (
-              <MessagePreview
-                key={selected._id}
-                message={selected}
-                onChanged={() => refresh()}
-              />
+              <MessagePreview key={selected._id} message={selected} onChanged={() => refresh()} />
             )}
           </AnimatePresence>
         </BentoCell>
@@ -336,7 +334,9 @@ const MessagePreview = ({
       className="h-full flex flex-col"
     >
       <div className="px-7 pt-7 pb-5 border-b border-ink/10">
-        <MaisonEyebrow>{fmtDate(message.createdAt)} · {fmtTime(message.createdAt)}</MaisonEyebrow>
+        <MaisonEyebrow>
+          {fmtDate(message.createdAt)} · {fmtTime(message.createdAt)}
+        </MaisonEyebrow>
         <h2 className="font-modern-display text-2xl md:text-3xl tracking-[-0.01em] text-ink mt-3">
           {message.subject || "(No subject)"}
         </h2>
@@ -375,7 +375,11 @@ const MessagePreview = ({
           onClick={() => update("read")}
           disabled={acting !== null || message.status === "read"}
         >
-          {acting === "read" ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCheck className="h-4 w-4" />}
+          {acting === "read" ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <CheckCheck className="h-4 w-4" />
+          )}
           Mark read
         </MaisonButton>
         <MaisonButton
@@ -384,11 +388,17 @@ const MessagePreview = ({
           onClick={() => update("archive")}
           disabled={acting !== null}
         >
-          {acting === "archive" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Archive className="h-4 w-4" />}
+          {acting === "archive" ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Archive className="h-4 w-4" />
+          )}
           Archive
         </MaisonButton>
         <MaisonButton variant="ghost" size="sm" asChild>
-          <a href={`mailto:${message.email}?subject=Re: ${encodeURIComponent(message.subject || "")}`}>
+          <a
+            href={`mailto:${message.email}?subject=Re: ${encodeURIComponent(message.subject || "")}`}
+          >
             <Mail className="h-4 w-4" />
             Reply
           </a>

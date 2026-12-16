@@ -24,7 +24,7 @@ export async function handleRegister({
     await authApi.register(payload);
 
     toast.success({
-      title: successMessage
+      title: successMessage,
     });
 
     navigate(redirectTo);

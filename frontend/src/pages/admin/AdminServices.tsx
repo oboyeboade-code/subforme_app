@@ -9,7 +9,13 @@ import {
   SectionHead,
   MaisonInput,
 } from "@/components/admin/AdminMaison";
-import { MissionMasthead, StatStrip, TableSurface, BentoCell, FilterBar } from "@/components/admin/AdminMaisonPlus";
+import {
+  MissionMasthead,
+  StatStrip,
+  TableSurface,
+  BentoCell,
+  FilterBar,
+} from "@/components/admin/AdminMaisonPlus";
 import { RowsSkeleton, AdminEmptyState } from "@/components/admin/AdminStates";
 import {
   Dialog,
@@ -39,7 +45,8 @@ import { X, Tag, Search, Loader2 } from "lucide-react";
  * ───────────────────────────────────────────────────────────── */
 
 const CODES_KEY = "/admin/codes";
-const codesFetcher = () => serviceApi.getServiceCodes({ limit: 100 }).then((r) => extractItems<ServiceCode>(r.data));
+const codesFetcher = () =>
+  serviceApi.getServiceCodes({ limit: 100 }).then((r) => extractItems<ServiceCode>(r.data));
 
 const fetchServices = async (params: AdminListParams) => {
   const r = await serviceApi.getAllServicesAdmin(params);
@@ -83,7 +90,11 @@ const ServiceDetailModal = ({
                 Customer distribution and code ledger.
               </DialogDescription>
             </div>
-            <button onClick={onClose} className="p-1 hover:bg-ink/5 rounded-lg shrink-0" aria-label="Close">
+            <button
+              onClick={onClose}
+              className="p-1 hover:bg-ink/5 rounded-lg shrink-0"
+              aria-label="Close"
+            >
               <X className="h-5 w-5" />
             </button>
           </div>
@@ -92,7 +103,10 @@ const ServiceDetailModal = ({
         <div className="space-y-6 py-4">
           <StatStrip
             items={[
-              { label: "Price", value: service?.priceNaira ? `₦${service.priceNaira.toLocaleString()}` : "—" },
+              {
+                label: "Price",
+                value: service?.priceNaira ? `₦${service.priceNaira.toLocaleString()}` : "—",
+              },
               { label: "Category", value: service?.category ?? "—" },
               { label: "Codes issued", value: codesForService.length.toLocaleString() },
             ]}
@@ -158,7 +172,12 @@ const AdminServices = () => {
     vendorIds.length > 0 ? `/vendors-batch-${vendorIds.join(",")}` : null,
     async () => {
       const vendors = await Promise.all(
-        vendorIds.map((id) => vendorBusinessApi.getVendorById(id).then((r) => r.data).catch(() => null)),
+        vendorIds.map((id) =>
+          vendorBusinessApi
+            .getVendorById(id)
+            .then((r) => r.data)
+            .catch(() => null),
+        ),
       );
       const map: Record<string, string> = {};
       vendors.forEach((v, i) => {
@@ -182,7 +201,11 @@ const AdminServices = () => {
     const total = overview?.servicesCount ?? totalCount;
     return [
       { label: "Total catalog", value: total.toLocaleString(), hint: "Published listings" },
-      { label: "Current view", value: totalCount.toLocaleString(), hint: activeCat === "All" && !search ? "All services" : "Filtered result" },
+      {
+        label: "Current view",
+        value: totalCount.toLocaleString(),
+        hint: activeCat === "All" && !search ? "All services" : "Filtered result",
+      },
       { label: "Loaded", value: services.length.toLocaleString(), hint: "In memory" },
       { label: "Categories", value: categories.length.toLocaleString(), hint: "Discoverable" },
     ];
@@ -202,7 +225,11 @@ const AdminServices = () => {
       width: "36%",
       render: (row: Service) => {
         const vId = row.vendorBusinessId?._id;
-        const vName = vId ? vendorMap[vId] || (row.vendorBusinessId as { businessName?: string })?.businessName || "Loading…" : "Unknown vendor";
+        const vName = vId
+          ? vendorMap[vId] ||
+            (row.vendorBusinessId as { businessName?: string })?.businessName ||
+            "Loading…"
+          : "Unknown vendor";
         return (
           <div className="min-w-0">
             <p className="font-medium text-ink truncate">{row.name}</p>
@@ -222,7 +249,9 @@ const AdminServices = () => {
       label: "Status",
       width: "14%",
       render: (row: Service) => (
-        <span className={`text-xs font-mono uppercase tracking-wider ${row.isActive ? "text-green-700" : "text-ink/40"}`}>
+        <span
+          className={`text-xs font-mono uppercase tracking-wider ${row.isActive ? "text-green-700" : "text-ink/40"}`}
+        >
           {row.isActive ? "Active" : "Inactive"}
         </span>
       ),
@@ -233,8 +262,7 @@ const AdminServices = () => {
       width: "20%",
       render: (row: Service) => (
         <span className="inline-flex items-center gap-1.5 text-sm text-ink font-medium">
-          <Tag className="h-3.5 w-3.5 text-ink/40" />
-          ₦{row.priceNaira.toLocaleString()}
+          <Tag className="h-3.5 w-3.5 text-ink/40" />₦{row.priceNaira.toLocaleString()}
         </span>
       ),
     },
@@ -286,14 +314,26 @@ const AdminServices = () => {
           </BentoCell>
         )}
         {!servicesLoading && servicesError && (
-          <AdminEmptyState index="00" title="Unable to load services" hint="Try refreshing or contact support." />
+          <AdminEmptyState
+            index="00"
+            title="Unable to load services"
+            hint="Try refreshing or contact support."
+          />
         )}
         {!servicesLoading && !servicesError && services.length === 0 && (
-          <AdminEmptyState index="—" title="No services found" hint="Try a different search or category." />
+          <AdminEmptyState
+            index="—"
+            title="No services found"
+            hint="Try a different search or category."
+          />
         )}
         {!servicesLoading && !servicesError && services.length > 0 && (
           <TableSurface>
-            <DataTable columns={columns} data={services} onRowClick={(row) => setSelectedService(row)} />
+            <DataTable
+              columns={columns}
+              data={services}
+              onRowClick={(row) => setSelectedService(row)}
+            />
           </TableSurface>
         )}
 

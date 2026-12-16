@@ -69,8 +69,11 @@ const Toast = React.forwardRef<
   const v: ToastVariant = variant ?? "default";
   const Icon = VARIANT_ICON[v];
   return (
-    <ToastPrimitives.Root ref={ref} className={cn(toastVariants({ variant: v }), className)} {...props}>
-
+    <ToastPrimitives.Root
+      ref={ref}
+      className={cn(toastVariants({ variant: v }), className)}
+      {...props}
+    >
       <span
         aria-hidden
         className="absolute inset-y-0 left-0 w-1"
@@ -147,7 +150,10 @@ const ToastDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ToastPrimitives.Description
     ref={ref}
-    className={cn("mt-1 font-mono-display text-[11px] uppercase tracking-[0.15em] opacity-80", className)}
+    className={cn(
+      "mt-1 font-mono-display text-[11px] uppercase tracking-[0.15em] opacity-80",
+      className,
+    )}
     {...props}
   />
 ));

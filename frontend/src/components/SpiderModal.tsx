@@ -44,13 +44,10 @@ interface Props {
 
 type Difficulty = "easy" | "medium" | "hard";
 
-const PRESETS: Record<
-  Difficulty,
-  { size: number; reward: number; label: string; sub: string }
-> = {
-  easy:   { size: 3, reward: 2,  label: "Novice", sub: "1 in 9" },
-  medium: { size: 4, reward: 5,  label: "Expert", sub: "1 in 16" },
-  hard:   { size: 5, reward: 10, label: "Master", sub: "1 in 25" },
+const PRESETS: Record<Difficulty, { size: number; reward: number; label: string; sub: string }> = {
+  easy: { size: 3, reward: 2, label: "Novice", sub: "1 in 9" },
+  medium: { size: 4, reward: 5, label: "Expert", sub: "1 in 16" },
+  hard: { size: 5, reward: 10, label: "Master", sub: "1 in 25" },
 };
 
 const SpiderSVG = ({ size = 44 }: { size?: number }) => (
@@ -68,15 +65,22 @@ const SpiderSVG = ({ size = 44 }: { size?: number }) => (
     <circle cx="18.5" cy="13" r="0.8" fill="white" />
     <circle cx="21.5" cy="13" r="0.8" fill="white" />
     {[
-      "M 16 18 Q 8 12 4 14", "M 16 20 Q 6 18 2 22",
-      "M 16 22 Q 6 26 2 30", "M 16 24 Q 8 30 4 34",
-      "M 24 18 Q 32 12 36 14", "M 24 20 Q 34 18 38 22",
-      "M 24 22 Q 34 26 38 30", "M 24 24 Q 32 30 36 34",
+      "M 16 18 Q 8 12 4 14",
+      "M 16 20 Q 6 18 2 22",
+      "M 16 22 Q 6 26 2 30",
+      "M 16 24 Q 8 30 4 34",
+      "M 24 18 Q 32 12 36 14",
+      "M 24 20 Q 34 18 38 22",
+      "M 24 22 Q 34 26 38 30",
+      "M 24 24 Q 32 30 36 34",
     ].map((d, i) => (
       <motion.path
-        key={i} d={d}
-        stroke="var(--arcade-neon)" strokeWidth="2"
-        strokeLinecap="round" fill="none"
+        key={i}
+        d={d}
+        stroke="var(--arcade-neon)"
+        strokeWidth="2"
+        strokeLinecap="round"
+        fill="none"
         initial={{ pathLength: 0 }}
         animate={{ pathLength: 1 }}
         transition={{ delay: 0.1 + i * 0.04 }}
@@ -236,7 +240,10 @@ const SpiderModal = ({ open, onOpenChange }: Props) => {
         >
           SPIDER HUNT
         </h1>
-        <p className="text-[11px] uppercase tracking-[0.2em]" style={{ color: "var(--arcade-muted)" }}>
+        <p
+          className="text-[11px] uppercase tracking-[0.2em]"
+          style={{ color: "var(--arcade-muted)" }}
+        >
           Find it. Earn coins.
         </p>
       </div>
@@ -249,7 +256,10 @@ const SpiderModal = ({ open, onOpenChange }: Props) => {
         className="rounded-xl px-3 py-2.5 border"
         style={{ background: "var(--arcade-surface)", borderColor: "var(--arcade-border)" }}
       >
-        <p className="text-[10px] uppercase tracking-wider" style={{ color: "var(--arcade-muted)" }}>
+        <p
+          className="text-[10px] uppercase tracking-wider"
+          style={{ color: "var(--arcade-muted)" }}
+        >
           Coins
         </p>
         <div className="flex items-center gap-1 mt-0.5">
@@ -263,7 +273,10 @@ const SpiderModal = ({ open, onOpenChange }: Props) => {
         className="rounded-xl px-3 py-2.5 border"
         style={{ background: "var(--arcade-surface)", borderColor: "var(--arcade-border)" }}
       >
-        <p className="text-[10px] uppercase tracking-wider" style={{ color: "var(--arcade-muted)" }}>
+        <p
+          className="text-[10px] uppercase tracking-wider"
+          style={{ color: "var(--arcade-muted)" }}
+        >
           Streak
         </p>
         <div className="flex items-center gap-1 mt-0.5">
@@ -283,7 +296,10 @@ const SpiderModal = ({ open, onOpenChange }: Props) => {
         className="rounded-xl px-3 py-2.5 border"
         style={{ background: "var(--arcade-surface)", borderColor: "var(--arcade-border)" }}
       >
-        <p className="text-[10px] uppercase tracking-wider" style={{ color: "var(--arcade-muted)" }}>
+        <p
+          className="text-[10px] uppercase tracking-wider"
+          style={{ color: "var(--arcade-muted)" }}
+        >
           Rounds
         </p>
         <p className="text-xl font-black mt-0.5" style={{ color: "var(--arcade-text)" }}>
@@ -310,7 +326,7 @@ const SpiderModal = ({ open, onOpenChange }: Props) => {
             disabled={revealed !== null || isLoading}
             className={cn(
               "py-2 px-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50",
-              active ? "text-white" : "hover:bg-white/5"
+              active ? "text-white" : "hover:bg-white/5",
             )}
             style={{
               background: active ? "var(--gradient-neon)" : "transparent",
@@ -407,9 +423,7 @@ const SpiderModal = ({ open, onOpenChange }: Props) => {
         border: "1px solid var(--arcade-border)",
       }}
     >
-      {status === "won" && spiderIndex !== null && (
-        <CoinBurst amount={lastWinAmount} />
-      )}
+      {status === "won" && spiderIndex !== null && <CoinBurst amount={lastWinAmount} />}
       <div
         className="grid gap-2 mx-auto"
         style={{ gridTemplateColumns: `repeat(${size}, ${cellSize}px)` }}
@@ -431,7 +445,7 @@ const SpiderModal = ({ open, onOpenChange }: Props) => {
               disabled={isRevealed || isLoading || !sessionId}
               className={cn(
                 "relative rounded-xl flex items-center justify-center overflow-hidden transition-colors",
-                !isRevealed && "cursor-pointer"
+                !isRevealed && "cursor-pointer",
               )}
               style={{
                 width: cellSize,
@@ -521,7 +535,8 @@ const SpiderModal = ({ open, onOpenChange }: Props) => {
           transition={{ type: "spring", stiffness: 260, damping: 24 }}
           className="relative w-full max-w-md flex flex-col gap-4 p-5 rounded-3xl border"
           style={{
-            background: "linear-gradient(180deg, oklch(0.20 0.07 295 / 0.95), oklch(0.14 0.05 285 / 0.95))",
+            background:
+              "linear-gradient(180deg, oklch(0.20 0.07 295 / 0.95), oklch(0.14 0.05 285 / 0.95))",
             borderColor: "var(--arcade-border)",
             boxShadow: "0 30px 80px oklch(0 0 0 / 0.6), 0 0 0 1px oklch(1 0 0 / 0.04)",
             backdropFilter: "blur(12px)",

@@ -51,12 +51,17 @@ const adaptVendorToProvider = (v: VendorBusiness): Provider => {
     state: stateLoose,
     country: countryLoose,
     services: v.serviceIds?.length ?? 0,
-    status:
-      v.status === "active" ? "active" : v.status === "suspended" ? "paused" : "pending",
+    status: v.status === "active" ? "active" : v.status === "suspended" ? "paused" : "pending",
   } as Provider;
 };
 
-export const ProviderCard = ({ p, action }: { p: Omit<Provider, "_id">; action?: React.ReactNode }) => (
+export const ProviderCard = ({
+  p,
+  action,
+}: {
+  p: Omit<Provider, "_id">;
+  action?: React.ReactNode;
+}) => (
   <Card className="p-6 space-y-4">
     <div className="flex items-center justify-between">
       <MaisonEyebrow>{p.category}</MaisonEyebrow>
@@ -66,7 +71,9 @@ export const ProviderCard = ({ p, action }: { p: Omit<Provider, "_id">; action?:
       <div className="text-lg font-medium text-ink truncate">{p.name}</div>
       <div className="text-xs text-ink/55 flex items-center gap-1 mt-1">
         <MapPin className="w-3 h-3 shrink-0" />
-        <span className="truncate">{p.state}, {p.country}</span>
+        <span className="truncate">
+          {p.state}, {p.country}
+        </span>
       </div>
     </div>
     <Rule />
@@ -121,11 +128,21 @@ const AdminProviders = () => {
 
   const stats = useMemo(() => {
     const total = overview?.providersCount ?? totalCount;
-    const active = overview?.activeProvidersCount ?? providers.filter((p) => p.status === "active").length;
+    const active =
+      overview?.activeProvidersCount ?? providers.filter((p) => p.status === "active").length;
     return [
       { label: "Total", value: total.toLocaleString(), hint: "All providers" },
-      { label: "Active", value: active.toLocaleString(), hint: "Live storefronts", tone: "green" as const },
-      { label: "Current view", value: totalCount.toLocaleString(), hint: activeCat === "All" && !query ? "Total catalog" : "Matching query" },
+      {
+        label: "Active",
+        value: active.toLocaleString(),
+        hint: "Live storefronts",
+        tone: "green" as const,
+      },
+      {
+        label: "Current view",
+        value: totalCount.toLocaleString(),
+        hint: activeCat === "All" && !query ? "Total catalog" : "Matching query",
+      },
       { label: "Loaded", value: providers.length.toLocaleString(), hint: "In memory" },
     ];
   }, [overview, totalCount, activeCat, query, providers]);
@@ -178,9 +195,13 @@ const AdminProviders = () => {
       width: "20%",
       render: (row: Provider) => (
         <StatusBadge
-          status={row.status === "active" ? "active" : row.status === "paused" ? "rejected" : "pending"}
+          status={
+            row.status === "active" ? "active" : row.status === "paused" ? "rejected" : "pending"
+          }
           label={row.status}
-          icon={row.status === "active" ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
+          icon={
+            row.status === "active" ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />
+          }
         />
       ),
     },
@@ -203,8 +224,22 @@ const AdminProviders = () => {
             value={view}
             onChange={setView}
             options={[
-              { key: "table", label: <span className="flex items-center gap-1.5"><Rows3 className="h-3 w-3" /> Table</span> },
-              { key: "cards", label: <span className="flex items-center gap-1.5"><LayoutGrid className="h-3 w-3" /> Gallery</span> },
+              {
+                key: "table",
+                label: (
+                  <span className="flex items-center gap-1.5">
+                    <Rows3 className="h-3 w-3" /> Table
+                  </span>
+                ),
+              },
+              {
+                key: "cards",
+                label: (
+                  <span className="flex items-center gap-1.5">
+                    <LayoutGrid className="h-3 w-3" /> Gallery
+                  </span>
+                ),
+              },
             ]}
           />
         }
@@ -234,15 +269,25 @@ const AdminProviders = () => {
               <span className="text-ink/45 font-normal ml-2">({providers.length} loaded)</span>
             )}
           </MaisonEyebrow>
-          <MaisonEyebrow tone="muted">{view === "table" ? "Table view" : "Gallery view"}</MaisonEyebrow>
+          <MaisonEyebrow tone="muted">
+            {view === "table" ? "Table view" : "Gallery view"}
+          </MaisonEyebrow>
         </div>
 
         {isLoading && <CardsSkeleton count={6} />}
         {!isLoading && error && (
-          <AdminEmptyState index="00" title="Unable to load providers" hint="Try refreshing or contact support." />
+          <AdminEmptyState
+            index="00"
+            title="Unable to load providers"
+            hint="Try refreshing or contact support."
+          />
         )}
         {!isLoading && !error && providers.length === 0 && (
-          <AdminEmptyState index="—" title="No providers found" hint="Adjust filters or search terms." />
+          <AdminEmptyState
+            index="—"
+            title="No providers found"
+            hint="Adjust filters or search terms."
+          />
         )}
 
         {!isLoading && !error && providers.length > 0 && view === "table" && (

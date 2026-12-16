@@ -1,13 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
-import {
-  Calendar,
-  Building2,
-  ChevronDown,
-  ArrowRight,
-  Loader2,
-} from "lucide-react";
+import { Calendar, Building2, ChevronDown, ArrowRight, Loader2 } from "lucide-react";
 import { bookingApi, type Booking, type IBookingVendor, type IBookingService } from "@/lib/api/";
+import { errorMessage } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { useEditorial } from "@/hooks/use-editorial";
 
@@ -111,10 +106,10 @@ const BookingHistory = () => {
 
       setNextCursor(pagination.nextCursor);
       setHasMore(pagination.hasMore);
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         title: "Could not load bookings ledger",
-        description: err.message || "Please refresh or check connection.",
+        description: errorMessage(err, "Please refresh or check connection."),
         variant: "destructive",
       });
     } finally {
@@ -131,19 +126,17 @@ const BookingHistory = () => {
     try {
       setCancellingId(id);
       await bookingApi.cancelBooking(id);
-      setBookings((prev) =>
-        prev.map((b) => (b._id === id ? { ...b, status: "cancelled" } : b))
-      );
+      setBookings((prev) => prev.map((b) => (b._id === id ? { ...b, status: "cancelled" } : b)));
       toast({
         title: "Booking cancelled",
         description: "Your reservation has been cancelled.",
         variant: "default",
       });
       setConfirmCancelId(null);
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         title: "Action failed",
-        description: err.message || "Could not cancel booking.",
+        description: errorMessage(err, "Could not cancel booking."),
         variant: "destructive",
       });
     } finally {
@@ -185,9 +178,7 @@ const BookingHistory = () => {
               type="button"
               onClick={() => setSelectedStatus(tab.key)}
               className={`border-2 border-ink px-3 py-1 font-mono-display text-xs uppercase tracking-wider transition-colors ${
-                isActive
-                  ? "bg-ink text-paper"
-                  : "bg-paper text-ink hover:bg-ink hover:text-paper"
+                isActive ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-ink hover:text-paper"
               }`}
             >
               {tab.label}
@@ -200,10 +191,7 @@ const BookingHistory = () => {
       {isLoading ? (
         <div className="space-y-4">
           {[1, 2, 3].map((n) => (
-            <div
-              key={n}
-              className="border-2 border-ink/20 p-6 bg-card animate-pulse space-y-3"
-            >
+            <div key={n} className="border-2 border-ink/20 p-6 bg-card animate-pulse space-y-3">
               <div className="h-4 bg-ink/10 w-1/4" />
               <div className="h-6 bg-ink/10 w-2/3" />
               <div className="h-4 bg-ink/10 w-1/3" />
@@ -247,8 +235,7 @@ const BookingHistory = () => {
             const serviceName = service?.name || "Service reservation";
             const vendorName = vendor?.businessName || "Provider";
             const price = booking.totalPriceNaira ?? service?.priceNaira ?? 0;
-            const canCancel =
-              booking.status === "pending" || booking.status === "confirmed";
+            const canCancel = booking.status === "pending" || booking.status === "confirmed";
             const isConfirmingCancel = confirmCancelId === booking._id;
             const isCancellingThis = cancellingId === booking._id;
 
@@ -281,9 +268,7 @@ const BookingHistory = () => {
                         {formatDate(booking.bookedAt)}
                       </span>
                     </div>
-                    {vendor?.address && (
-                      <p className="text-xs text-ink/60">{vendor.address}</p>
-                    )}
+                    {vendor?.address && <p className="text-xs text-ink/60">{vendor.address}</p>}
                   </div>
 
                   {/* Right side: Amount & Cancel */}

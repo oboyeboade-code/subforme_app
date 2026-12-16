@@ -12,13 +12,10 @@ const EdProviderDetail = () => {
   const [addingCartId, setAddingCartId] = useState<string | null>(null);
   const [pinningId, setPinningId] = useState<string | null>(null);
 
-  const { data, error, isLoading } = useSWR(
-    id ? `editorial/provider/${id}` : null,
-    async () => {
-      const res = await vendorBusinessApi.getPublicVendor(id!);
-      return res.data;
-    }
-  );
+  const { data, error, isLoading } = useSWR(id ? `editorial/provider/${id}` : null, async () => {
+    const res = await vendorBusinessApi.getPublicVendor(id!);
+    return res.data;
+  });
 
   const handleAddToCart = async (serviceId: string) => {
     try {
@@ -166,9 +163,7 @@ const EdProviderDetail = () => {
               REGISTERED SERVICES
             </h2>
           </div>
-          <span className="font-mono text-xs text-ink/60">
-            [{services.length} AVAILABLE]
-          </span>
+          <span className="font-mono text-xs text-ink/60">[{services.length} AVAILABLE]</span>
         </div>
 
         {services.length === 0 ? (

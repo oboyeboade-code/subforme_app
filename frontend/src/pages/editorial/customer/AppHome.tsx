@@ -107,10 +107,7 @@ const TopProvidersSkeleton = () => (
 const CategoriesSkeleton = () => (
   <>
     {[...Array(6)].map((_, i) => (
-      <div
-        key={i}
-        className="aspect-[4/3] border-2 border-ink/20 flex items-center justify-center"
-      >
+      <div key={i} className="aspect-[4/3] border-2 border-ink/20 flex items-center justify-center">
         <Skeleton className="h-4 w-2/3" />
       </div>
     ))}
@@ -175,11 +172,7 @@ interface ProviderWrapperProps {
   children: ReactNode;
 }
 
-const ProviderWrapper = ({
-  item,
-  enableNavigation = true,
-  children,
-}: ProviderWrapperProps) => {
+const ProviderWrapper = ({ item, enableNavigation = true, children }: ProviderWrapperProps) => {
   const { pathFor } = useEditorial();
   const className =
     "group flex items-center gap-3 border-2 border-ink bg-card px-4 py-3 hover:bg-ink hover:text-paper transition-colors";
@@ -255,7 +248,11 @@ const CategoriesGrid = ({ categories }: { categories: AppCategory[] }) => {
               key={`${cat.name}-${i}`}
               to={pathFor(`/app/services?category=${encodeURIComponent(cat.name)}`)}
               className={`aspect-[4/3] border-2 border-ink flex flex-col items-center justify-center gap-2 p-2 font-mono-display text-xs uppercase tracking-[0.15em] transition-colors ${
-                i % 3 === 0 ? "bg-print-red text-paper hover:bg-ink" : i % 3 === 1 ? "bg-print-orange text-ink hover:bg-ink hover:text-paper" : "bg-card text-ink hover:bg-ink hover:text-paper"
+                i % 3 === 0
+                  ? "bg-print-red text-paper hover:bg-ink"
+                  : i % 3 === 1
+                    ? "bg-print-orange text-ink hover:bg-ink hover:text-paper"
+                    : "bg-card text-ink hover:bg-ink hover:text-paper"
               }`}
             >
               <Icon className="h-5 w-5 shrink-0" />
@@ -529,9 +526,7 @@ const AppHome = () => {
                 onCtaClick={() => window.location.reload()}
               />
             ) : topProviders.length > 0 ? (
-              topProviders.map((item, i) => (
-                <TopProviderItem key={item.id} item={item} index={i} />
-              ))
+              topProviders.map((item, i) => <TopProviderItem key={item.id} item={item} index={i} />)
             ) : (
               <EmptyState
                 icon={Sparkles}

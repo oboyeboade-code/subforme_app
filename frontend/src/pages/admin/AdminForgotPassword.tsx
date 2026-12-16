@@ -2,12 +2,7 @@ import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowLeft, CheckCircle2 } from "lucide-react";
 import AdminAuthShell from "@/components/admin/AdminAuthShell";
-import {
-  MaisonInput,
-  MaisonButton,
-  MaisonEyebrow,
-  Rule,
-} from "@/components/admin/AdminMaison";
+import { MaisonInput, MaisonButton, MaisonEyebrow, Rule } from "@/components/admin/AdminMaison";
 import { toast } from "sonner";
 import { authApi } from "@/lib/api/";
 import { errorMessage } from "@/lib/utils";
@@ -57,25 +52,18 @@ const AdminForgotPassword = () => {
       }
     >
       <MaisonEyebrow>Account recovery</MaisonEyebrow>
-      <h2 className="font-modern-display text-[34px] tracking-[-0.01em] mt-3">
-        Forgot password
-      </h2>
-      <p className="mt-2 text-sm text-ink/55">
-        Enter the email tied to your admin account.
-      </p>
+      <h2 className="font-modern-display text-[34px] tracking-[-0.01em] mt-3">Forgot password</h2>
+      <p className="mt-2 text-sm text-ink/55">Enter the email tied to your admin account.</p>
       <Rule className="my-6" />
 
       {sent ? (
         <div className="border border-print-green/30 p-6 bg-print-green/[0.04]">
           <CheckCircle2 className="h-5 w-5 text-print-green mb-3" />
           <MaisonEyebrow className="text-print-green">Link sent</MaisonEyebrow>
-          <p className="font-modern-display text-2xl tracking-[-0.01em] mt-2">
-            Check your inbox.
-          </p>
+          <p className="font-modern-display text-2xl tracking-[-0.01em] mt-2">Check your inbox.</p>
           <p className="mt-3 text-sm text-ink/65 leading-relaxed">
-            If <span className="font-medium text-ink">{email}</span> is
-            registered, you will receive a recovery link shortly. It expires in
-            thirty minutes.
+            If <span className="font-medium text-ink">{email}</span> is registered, you will receive
+            a recovery link shortly. It expires in thirty minutes.
           </p>
           <Rule className="my-6" />
           <MaisonButton
@@ -98,13 +86,10 @@ const AdminForgotPassword = () => {
             onChange={(e) => setEmail(e.target.value)}
           />
 
-          <MaisonButton
-            type="submit"
-            size="lg"
-            fullWidth
-            disabled={isLoading}
-          >
-            {isLoading ? "Sending…" : (
+          <MaisonButton type="submit" size="lg" fullWidth disabled={isLoading}>
+            {isLoading ? (
+              "Sending…"
+            ) : (
               <>
                 Send reset link <ArrowRight className="h-3.5 w-3.5" />
               </>

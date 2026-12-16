@@ -20,7 +20,11 @@ const ResetPassword = () => {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (pw.length < 8) {
-      toast({ title: "Password too short", description: "At least 8 characters.", variant: "destructive" });
+      toast({
+        title: "Password too short",
+        description: "At least 8 characters.",
+        variant: "destructive",
+      });
       return;
     }
     if (pw !== pw2) {
@@ -33,7 +37,11 @@ const ResetPassword = () => {
       toast({ title: "Password updated", description: "Sign in with your new password." });
       navigate("/login");
     } catch (err: unknown) {
-      toast({ title: "Couldn't reset password", description: errorMessage(err, "Link may be expired"), variant: "destructive" });
+      toast({
+        title: "Couldn't reset password",
+        description: errorMessage(err, "Link may be expired"),
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -66,7 +74,11 @@ const ResetPassword = () => {
             value={pw}
             onChange={(e) => setPw(e.target.value)}
           />
-          <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-3 top-[36px] text-ink/50 hover:text-ink">
+          <button
+            type="button"
+            onClick={() => setShow((s) => !s)}
+            className="absolute right-3 top-[36px] text-ink/50 hover:text-ink"
+          >
             {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
@@ -81,7 +93,13 @@ const ResetPassword = () => {
         />
 
         <Button type="submit" size="lg" fullWidth disabled={loading}>
-          {loading ? "Updating…" : <>Update password <ArrowRight className="h-4 w-4" /></>}
+          {loading ? (
+            "Updating…"
+          ) : (
+            <>
+              Update password <ArrowRight className="h-4 w-4" />
+            </>
+          )}
         </Button>
 
         <p className="pt-1 text-center text-sm text-ink/65">

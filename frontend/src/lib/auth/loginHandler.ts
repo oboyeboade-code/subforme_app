@@ -108,7 +108,8 @@ export async function handleGuestLogin({
   if (!creds) {
     toast({
       title: "Guest login is not configured",
-      description: "Set the VITE_DEMO_* credentials in local development or use the normal login form.",
+      description:
+        "Set the VITE_DEMO_* credentials in local development or use the normal login form.",
       variant: "destructive",
     });
     setLoading(false);

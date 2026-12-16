@@ -15,9 +15,8 @@ const toneMap: Record<string, string> = {
 type Status = "idle" | "verifying" | "success" | "insufficient" | "error";
 
 const Voucher = () => {
-  const { data: coinsData } = useSWR<CoinBalanceData>(
-    "/coins/balance",
-    () => coinApi.getBalance().then(res => res.data)
+  const { data: coinsData } = useSWR<CoinBalanceData>("/coins/balance", () =>
+    coinApi.getBalance().then((res) => res.data),
   );
   const [status, setStatus] = useState<Status>("idle");
   const [activeVoucher, setActiveVoucher] = useState<Voucher | null>(null);
@@ -25,12 +24,12 @@ const Voucher = () => {
   const [copied, setCopied] = useState(false);
   const [view, setView] = useState<"market" | "my-vouchers">("market");
 
-  const { data: marketData, isLoading: loadingMarket } = useSWR("market-vouchers", () => 
-    voucherApi.getMarketVouchers().then(res => res.data.vouchers)
+  const { data: marketData, isLoading: loadingMarket } = useSWR("market-vouchers", () =>
+    voucherApi.getMarketVouchers().then((res) => res.data.vouchers),
   );
 
-  const { data: myVouchersData, isLoading: loadingMyVouchers } = useSWR("my-vouchers", () => 
-    voucherApi.listMyVouchers().then(res => res.data.vouchers)
+  const { data: myVouchersData, isLoading: loadingMyVouchers } = useSWR("my-vouchers", () =>
+    voucherApi.listMyVouchers().then((res) => res.data.vouchers),
   );
 
   const startPurchase = async (v: Voucher) => {
@@ -91,13 +90,13 @@ const Voucher = () => {
           </h1>
         </div>
         <div className="flex gap-8 items-center font-mono-display text-[10px] uppercase tracking-[0.2em]">
-          <button 
+          <button
             onClick={() => setView("market")}
             className={`pb-1 border-b-2 transition-colors ${view === "market" ? "border-ink text-ink" : "border-transparent text-muted-foreground hover:text-ink"}`}
           >
             Market
           </button>
-          <button 
+          <button
             onClick={() => setView("my-vouchers")}
             className={`pb-1 border-b-2 transition-colors ${view === "my-vouchers" ? "border-ink text-ink" : "border-transparent text-muted-foreground hover:text-ink"}`}
           >
@@ -106,11 +105,7 @@ const Voucher = () => {
         </div>
       </header>
 
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-16"
-      >
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-16">
         <div className="border-2 border-ink bg-ink text-paper p-8 flex items-center justify-between">
           <div className="flex items-center gap-6">
             <span className="h-16 w-16 border-2 border-paper flex items-center justify-center bg-print-red">
@@ -131,7 +126,7 @@ const Voucher = () => {
 
       <AnimatePresence mode="wait">
         {view === "market" ? (
-          <motion.div 
+          <motion.div
             key="market"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -150,8 +145,10 @@ const Voucher = () => {
               marketData?.map((v, i) => {
                 const price = v.priceInCoins || 0;
                 const canAfford = coinsData?.balance ?? 0 >= price;
-                const tone = ((v as { tone?: string }).tone) || (i % 3 === 0 ? "red" : i % 3 === 1 ? "orange" : "green");
-                
+                const tone =
+                  (v as { tone?: string }).tone ||
+                  (i % 3 === 0 ? "red" : i % 3 === 1 ? "orange" : "green");
+
                 return (
                   <motion.div
                     key={v._id || i}
@@ -161,28 +158,36 @@ const Voucher = () => {
                     whileHover={{ y: -8 }}
                   >
                     <article className="border-2 border-ink bg-card flex flex-col h-full transition-transform">
-                      <div className={`${toneMap[tone]} px-6 py-4 border-b-2 border-ink flex items-center justify-between`}>
+                      <div
+                        className={`${toneMap[tone]} px-6 py-4 border-b-2 border-ink flex items-center justify-between`}
+                      >
                         <span className="font-mono-display text-[10px] uppercase tracking-[0.2em] flex items-center gap-2">
                           <ShoppingBag className="h-3 w-3" />
                           Market Item
                         </span>
-                        <span className="italic text-lg tracking-tight lowercase">₦{v.valueNaira.toLocaleString()} value</span>
+                        <span className="italic text-lg tracking-tight lowercase">
+                          ₦{v.valueNaira.toLocaleString()} value
+                        </span>
                       </div>
                       <div className="p-8 flex-1 flex flex-col">
-                        <h3 className="text-3xl text-ink mb-6 lowercase leading-tight">{((v as { title?: string }).title) || `${v.valueNaira} naira voucher`}</h3>
+                        <h3 className="text-3xl text-ink mb-6 lowercase leading-tight">
+                          {(v as { title?: string }).title || `${v.valueNaira} naira voucher`}
+                        </h3>
                         <div className="mt-auto">
                           <p className="font-mono-display text-[9px] uppercase tracking-[0.3em] text-muted-foreground mb-1">
                             Exchange Rate
                           </p>
                           <p className="text-5xl text-ink mb-8 tracking-tighter">
                             {price.toLocaleString()}{" "}
-                            <span className="text-lg text-muted-foreground italic lowercase">coins</span>
+                            <span className="text-lg text-muted-foreground italic lowercase">
+                              coins
+                            </span>
                           </p>
                           <button
                             onClick={() => startPurchase(v)}
                             className={`w-full border-2 border-ink py-4 font-mono-display text-[10px] uppercase tracking-[0.3em] transition-all ${
                               canAfford
-                               ? `${toneMap[tone]} hover:invert`
+                                ? `${toneMap[tone]} hover:invert`
                                 : "bg-paper-deep text-ink/30 cursor-not-allowed"
                             }`}
                           >
@@ -197,7 +202,7 @@ const Voucher = () => {
             )}
           </motion.div>
         ) : (
-          <motion.div 
+          <motion.div
             key="my-vouchers"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -214,7 +219,7 @@ const Voucher = () => {
                 <p className="font-mono-display text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
                   Your collection is currently void.
                 </p>
-                <button 
+                <button
                   onClick={() => setView("market")}
                   className="font-mono-display text-[10px] uppercase tracking-[0.3em] px-6 py-3 border-2 border-ink hover:bg-ink hover:text-paper transition-colors"
                 >
@@ -229,8 +234,10 @@ const Voucher = () => {
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.4, delay: i * 0.08 }}
                 >
-                  <article className={`border-2 border-ink bg-card flex flex-col h-full relative overflow-hidden ${v.status === 'used' ? 'opacity-40 grayscale' : ''}`}>
-                    {v.status === 'used' && (
+                  <article
+                    className={`border-2 border-ink bg-card flex flex-col h-full relative overflow-hidden ${v.status === "used" ? "opacity-40 grayscale" : ""}`}
+                  >
+                    {v.status === "used" && (
                       <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
                         <span className="border-4 border-print-red text-print-red font-mono-display text-5xl uppercase tracking-[0.4em] px-6 py-3 -rotate-12 opacity-90">
                           REDEEMED
@@ -239,7 +246,7 @@ const Voucher = () => {
                     )}
                     <div className="bg-paper-deep px-6 py-4 border-b-2 border-ink flex items-center justify-between">
                       <span className="font-mono-display text-[9px] uppercase tracking-[0.3em] text-muted-foreground">
-                        {v.status === 'active' ? 'Status: Active' : 'Status: Redeemed'}
+                        {v.status === "active" ? "Status: Active" : "Status: Redeemed"}
                       </span>
                       <Ticket className="h-4 w-4 text-ink" />
                     </div>
@@ -247,13 +254,17 @@ const Voucher = () => {
                       <p className="font-mono-display text-[9px] uppercase tracking-[0.3em] text-muted-foreground mb-1">
                         Voucher Denomination
                       </p>
-                      <h3 className="text-5xl text-ink mb-8 tracking-tighter lowercase">₦{v.valueNaira.toLocaleString()}</h3>
-                      
+                      <h3 className="text-5xl text-ink mb-8 tracking-tighter lowercase">
+                        ₦{v.valueNaira.toLocaleString()}
+                      </h3>
+
                       <div className="mt-auto space-y-4">
                         <div className="bg-paper-deep border-2 border-ink p-4 flex items-center justify-between">
-                          <code className="font-mono text-sm tracking-[0.2em] uppercase">{v.code}</code>
-                          {v.status === 'active' && (
-                            <button 
+                          <code className="font-mono text-sm tracking-[0.2em] uppercase">
+                            {v.code}
+                          </code>
+                          {v.status === "active" && (
+                            <button
                               onClick={() => {
                                 navigator.clipboard.writeText(v.code);
                                 toast.success("Copied");
@@ -266,7 +277,8 @@ const Voucher = () => {
                         </div>
                         <p className="font-mono-display text-[8px] uppercase tracking-[0.3em] text-muted-foreground leading-relaxed">
                           Issued: {new Date(v.issuedAt).toLocaleDateString()}
-                          {v.expiresAt && ` · Expiry: ${new Date(v.expiresAt).toLocaleDateString()}`}
+                          {v.expiresAt &&
+                            ` · Expiry: ${new Date(v.expiresAt).toLocaleDateString()}`}
                         </p>
                       </div>
                     </div>
@@ -278,7 +290,12 @@ const Voucher = () => {
         )}
       </AnimatePresence>
 
-      <Dialog open={open} onOpenChange={(v) => { if (!v) close(); }}>
+      <Dialog
+        open={open}
+        onOpenChange={(v) => {
+          if (!v) close();
+        }}
+      >
         <DialogContent className="bg-card border-2 border-ink rounded-none w-[calc(100%-1.5rem)] sm:w-full max-w-md p-0 overflow-hidden font-editorial max-h-[calc(100dvh-2rem)] flex flex-col">
           <div className="bg-ink text-paper p-6 border-b-2 border-ink">
             <DialogTitle className="text-2xl lowercase tracking-tight">
@@ -326,7 +343,9 @@ const Voucher = () => {
                       <Check className="h-6 w-6 text-black" />
                     </div>
                     <div>
-                      <p className="text-2xl text-ink lowercase tracking-tight">₦{activeVoucher.valueNaira.toLocaleString()} voucher issued</p>
+                      <p className="text-2xl text-ink lowercase tracking-tight">
+                        ₦{activeVoucher.valueNaira.toLocaleString()} voucher issued
+                      </p>
                       <p className="font-mono-display text-[9px] uppercase tracking-[0.2em] text-muted-foreground mt-1">
                         Exchange confirmed · {activeVoucher.priceInCoins?.toLocaleString()} coins
                       </p>
@@ -375,21 +394,31 @@ const Voucher = () => {
                       <AlertTriangle className="h-6 w-6 text-white" />
                     </div>
                     <div>
-                      <p className="text-2xl text-ink lowercase tracking-tight">Insufficient coin balance</p>
+                      <p className="text-2xl text-ink lowercase tracking-tight">
+                        Insufficient coin balance
+                      </p>
                       <p className="font-mono-display text-[9px] uppercase tracking-[0.2em] text-muted-foreground mt-1">
-                        Deficit: {( (activeVoucher.priceInCoins || 0) - Number(coinsData?.balance)).toLocaleString()} coins
+                        Deficit:{" "}
+                        {(
+                          (activeVoucher.priceInCoins || 0) - Number(coinsData?.balance)
+                        ).toLocaleString()}{" "}
+                        coins
                       </p>
                     </div>
                   </div>
-                  
+
                   <div className="space-y-3 border-2 border-ink p-6 bg-paper-deep">
                     <div className="flex justify-between font-mono-display text-[9px] uppercase tracking-[0.3em]">
                       <span className="text-muted-foreground">Current Assets</span>
-                      <span className="text-ink font-bold">{coinsData?.balance.toLocaleString()} coins</span>
+                      <span className="text-ink font-bold">
+                        {coinsData?.balance.toLocaleString()} coins
+                      </span>
                     </div>
                     <div className="flex justify-between font-mono-display text-[9px] uppercase tracking-[0.3em]">
                       <span className="text-muted-foreground">Voucher Cost</span>
-                      <span className="text-ink font-bold">{activeVoucher.priceInCoins?.toLocaleString()} coins</span>
+                      <span className="text-ink font-bold">
+                        {activeVoucher.priceInCoins?.toLocaleString()} coins
+                      </span>
                     </div>
                   </div>
 

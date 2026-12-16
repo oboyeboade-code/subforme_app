@@ -44,9 +44,7 @@ export const gameApi = {
     return api.post<PlayResponse>("/api/games/spider-hunt/play", payload);
   },
 
-  cashoutSpiderHunt(payload: {
-    sessionId: string;
-  }): Promise<ApiResponse<CashoutResponse>> {
+  cashoutSpiderHunt(payload: { sessionId: string }): Promise<ApiResponse<CashoutResponse>> {
     return api.post<CashoutResponse>("/api/games/spider-hunt/cashout", payload);
   },
 };

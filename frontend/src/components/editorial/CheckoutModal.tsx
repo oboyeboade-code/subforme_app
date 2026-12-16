@@ -23,13 +23,7 @@ const BRANCHES = ["Ikeja Branch", "Yaba Branch", "Lekki Branch"];
 const inputCls =
   "w-full border-2 border-ink bg-paper px-3 py-2.5 font-mono-display text-sm text-ink outline-none focus:bg-paper-deep";
 
-const Field = ({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) => (
+const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <label className="block">
     <span className="font-mono-display text-xs uppercase tracking-[0.2em] text-muted-foreground block mb-1.5">
       {label}
@@ -113,7 +107,7 @@ const CheckoutModal = ({
   if (!open) return null;
 
   const getQty = (id: string, fallback: number) =>
-    standalone ? localQty[id] ?? fallback : fallback;
+    standalone ? (localQty[id] ?? fallback) : fallback;
 
   const updateQty = async (id: string, qty: number) => {
     const next = Math.max(1, Math.min(99, qty));
@@ -124,19 +118,16 @@ const CheckoutModal = ({
       setLocalQty((prev) => ({ ...prev, [id]: next }));
       try {
         await cartApi.updateCartItem(id, next);
-        mutate('customer/cart'); // Refresh SWR cart data
+        mutate("customer/cart"); // Refresh SWR cart data
       } catch (err: unknown) {
         toast.error("Failed to update cart");
         // Revert local qty on error
-        setLocalQty((prev) => ({ ...prev, [id]: items.find(i => i._id === id)?.qty || next }));
+        setLocalQty((prev) => ({ ...prev, [id]: items.find((i) => i._id === id)?.qty || next }));
       }
     }
   };
 
-  const subtotal = items.reduce(
-    (sum, i) => sum + i.priceNaira * getQty(i._id, i.qty),
-    0
-  );
+  const subtotal = items.reduce((sum, i) => sum + i.priceNaira * getQty(i._id, i.qty), 0);
   const total = appliedVoucher ? subtotal - appliedVoucher.discount : subtotal;
   const totalUnits = items.reduce((sum, i) => sum + getQty(i._id, i.qty), 0);
 
@@ -152,9 +143,7 @@ const CheckoutModal = ({
         code: res.data.code,
         discount: res.data.discountApplied,
       });
-      toast.success(
-        `Voucher applied · ₦${res.data.discountApplied.toLocaleString()} off`
-      );
+      toast.success(`Voucher applied · ₦${res.data.discountApplied.toLocaleString()} off`);
       setVoucherCode("");
     } catch (e: unknown) {
       toast.error((e instanceof Error && e.message) || "Could not apply voucher");
@@ -296,8 +285,7 @@ const CheckoutModal = ({
                 {items.map((item, idx) => {
                   const q = getQty(item._id, item.qty);
                   const vendorName =
-                    getVendorBusinessName(item.vendorBusinessId, "") ||
-                    "Unknown Vendor";
+                    getVendorBusinessName(item.vendorBusinessId, "") || "Unknown Vendor";
 
                   return (
                     <li key={item._id} className="border-2 border-ink bg-card">
@@ -313,9 +301,7 @@ const CheckoutModal = ({
                           </p>
                           <h3 className="font-editorial text-lg text-ink truncate">
                             {item.name}
-                            <span className="text-ink/60 text-sm">
-                              {" "}· {vendorName}
-                            </span>
+                            <span className="text-ink/60 text-sm"> · {vendorName}</span>
                           </h3>
                         </div>
                         <span className="font-mono-display text-xs uppercase tracking-wider text-ink/70 shrink-0">
@@ -325,12 +311,12 @@ const CheckoutModal = ({
                           <button
                             type="button"
                             onClick={async () => {
-                                try {
-                                    await cartApi.removeFromCart(item._id);
-                                    mutate('customer/cart');
-                                } catch (e) {
-                                    toast.error("Could not remove item");
-                                }
+                              try {
+                                await cartApi.removeFromCart(item._id);
+                                mutate("customer/cart");
+                              } catch (e) {
+                                toast.error("Could not remove item");
+                              }
                             }}
                             className="border-2 border-ink p-2 hover:bg-print-red hover:text-paper transition-colors shrink-0"
                             aria-label="Remove item"
@@ -368,9 +354,7 @@ const CheckoutModal = ({
                           <select
                             required
                             value={perItem[item._id]?.location ?? ""}
-                            onChange={(e) =>
-                              updateItem(item._id, { location: e.target.value })
-                            }
+                            onChange={(e) => updateItem(item._id, { location: e.target.value })}
                             className={inputCls}
                           >
                             <option value="" disabled>
@@ -387,9 +371,7 @@ const CheckoutModal = ({
                             required
                             min={minDate}
                             value={perItem[item._id]?.date ?? ""}
-                            onChange={(e) =>
-                              updateItem(item._id, { date: e.target.value })
-                            }
+                            onChange={(e) => updateItem(item._id, { date: e.target.value })}
                             className={inputCls}
                           />
                         </Field>
@@ -421,11 +403,7 @@ const CheckoutModal = ({
                 disabled={voucherLoading || !!appliedVoucher || !voucherCode}
                 className="border-2 border-ink bg-ink text-paper px-4 font-mono-display text-xs uppercase tracking-[0.2em] hover:bg-ink/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
               >
-                {voucherLoading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  "Apply"
-                )}
+                {voucherLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Apply"}
               </button>
             </div>
 
@@ -464,9 +442,7 @@ const CheckoutModal = ({
                 <p className="font-mono-display text-xs uppercase tracking-[0.2em] text-muted-foreground">
                   Total due
                 </p>
-                <p className="font-editorial text-2xl text-ink">
-                  ₦ {total.toLocaleString()}
-                </p>
+                <p className="font-editorial text-2xl text-ink">₦ {total.toLocaleString()}</p>
               </div>
               <button
                 type="submit"
@@ -483,4 +459,4 @@ const CheckoutModal = ({
   );
 };
 
-export default CheckoutModal
+export default CheckoutModal;

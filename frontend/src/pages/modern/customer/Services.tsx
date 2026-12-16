@@ -4,10 +4,28 @@ import { toast } from "@/hooks/use-toast";
 import { Link, useSearchParams } from "react-router-dom";
 import useSWR from "swr";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingBag, ArrowRight, Search, X, Minus, Plus, AlertCircle, Pin, PinOff, CreditCard } from "lucide-react";
+import {
+  ShoppingBag,
+  ArrowRight,
+  Search,
+  X,
+  Minus,
+  Plus,
+  AlertCircle,
+  Pin,
+  PinOff,
+  CreditCard,
+} from "lucide-react";
 import { Card, Pill, SectionHeader } from "@/components/modern/UI";
 import { cn, errorMessage } from "@/lib/utils";
-import { serviceApi, cartApi, wishlistApi, type Service, ICartItem, IWishlistItem } from "@/lib/api/";
+import {
+  serviceApi,
+  cartApi,
+  wishlistApi,
+  type Service,
+  ICartItem,
+  IWishlistItem,
+} from "@/lib/api/";
 import CheckoutModal from "@/components/modern/CheckoutModal";
 
 const BATCH_SIZE = 4;
@@ -86,23 +104,24 @@ const Services = () => {
     revalidateOnFocus: false,
   });
 
-  const { data: cart = [], mutate: setCart } = useSWR<ICartItem[]>(
-    KEYS.CART,
-    fetchers[KEYS.CART],
-    { revalidateOnFocus: false }
-  );
+  const { data: cart = [], mutate: setCart } = useSWR<ICartItem[]>(KEYS.CART, fetchers[KEYS.CART], {
+    revalidateOnFocus: false,
+  });
 
   const { data: wishlist = [], mutate: refreshWishlist } = useSWR<IWishlistItem[]>(
     KEYS.WISHLIST,
     fetchers[KEYS.WISHLIST],
-    { revalidateOnFocus: false }
+    { revalidateOnFocus: false },
   );
 
   const cartMap = useMemo(() => {
-    return cart.reduce((acc, item) => {
-      acc[item.id] = item.qty;
-      return acc;
-    }, {} as Record<string, number>);
+    return cart.reduce(
+      (acc, item) => {
+        acc[item.id] = item.qty;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
   }, [cart]);
 
   const wishlistSet = useMemo(() => new Set(wishlist.map((i) => i.id)), [wishlist]);
@@ -132,7 +151,7 @@ const Services = () => {
 
   useEffect(() => {
     const synced: Record<string, number> = {};
-    SERVICES.forEach(s => {
+    SERVICES.forEach((s) => {
       synced[s._id] = cartMap[s._id] ?? 0;
     });
     setLocalQty(synced);
@@ -148,7 +167,7 @@ const Services = () => {
   const visible = useMemo(() => {
     let result =
       active === "More"
-    ? SERVICES.filter((s) => visibleCats.includes(s.category))
+        ? SERVICES.filter((s) => visibleCats.includes(s.category))
         : SERVICES.filter((s) => s.category === active);
 
     if (searchQuery.trim()) {
@@ -178,13 +197,13 @@ const Services = () => {
     const prev = cart;
     const existing = cart.find((c) => c.id === service._id);
 
-    setLocalQty(p => ({...p, [service._id]: clamped }));
+    setLocalQty((p) => ({ ...p, [service._id]: clamped }));
 
     let next: ICartItem[];
     if (clamped === 0) {
-      next = cart.filter(c => c.id!== service._id);
+      next = cart.filter((c) => c.id !== service._id);
     } else if (existing) {
-      next = cart.map((c) => (c.id === service._id? {...c, qty: clamped } : c));
+      next = cart.map((c) => (c.id === service._id ? { ...c, qty: clamped } : c));
     } else {
       next = [...cart, { id: service._id, qty: clamped } as ICartItem];
     }
@@ -204,7 +223,7 @@ const Services = () => {
       setCart();
     } catch (err: unknown) {
       setCart(prev, false);
-      setLocalQty(p => ({...p, [service._id]: cartMap[service._id]?? 0 }));
+      setLocalQty((p) => ({ ...p, [service._id]: cartMap[service._id] ?? 0 }));
       toast({
         title: "Failed to update cart",
         description: errorMessage(err),
@@ -217,17 +236,17 @@ const Services = () => {
     const inWishlist = isInWishlist(serviceId);
     const prev = wishlist;
     const next = inWishlist
-  ? wishlist.filter((w) => w.id!== serviceId)
+      ? wishlist.filter((w) => w.id !== serviceId)
       : [...wishlist, { id: serviceId } as IWishlistItem];
 
     refreshWishlist(next, false);
     try {
       const res = inWishlist
-    ? await wishlistApi.removeFromWishlist(serviceId)
+        ? await wishlistApi.removeFromWishlist(serviceId)
         : await wishlistApi.addToWishlist(serviceId);
       refreshWishlist(res.data.wishlist, false);
       toast({
-        title: inWishlist? "Removed from wishlist" : "Added to wishlist",
+        title: inWishlist ? "Removed from wishlist" : "Added to wishlist",
       });
     } catch {
       refreshWishlist(prev, false);
@@ -239,19 +258,23 @@ const Services = () => {
     }
   };
 
-  const activeFilters = (searchQuery.trim()? 1 : 0) + (sortBy!== "newest"? 1 : 0);
+  const activeFilters = (searchQuery.trim() ? 1 : 0) + (sortBy !== "newest" ? 1 : 0);
 
-  const currentPayService = payOpen? SERVICES.find(s => s._id === payOpen) : null;
-  const payNowItems = currentPayService? [{
-   ...currentPayService,
-    qty: localQty[payOpen!]?? 1,
-    _id: currentPayService._id,
-    name: currentPayService.name,
-    priceNaira: currentPayService.priceNaira,
-    image: currentPayService.image,
-  }] : [];
+  const currentPayService = payOpen ? SERVICES.find((s) => s._id === payOpen) : null;
+  const payNowItems = currentPayService
+    ? [
+        {
+          ...currentPayService,
+          qty: localQty[payOpen!] ?? 1,
+          _id: currentPayService._id,
+          name: currentPayService.name,
+          priceNaira: currentPayService.priceNaira,
+          image: currentPayService.image,
+        },
+      ]
+    : [];
 
-  if (error &&!isLoading) {
+  if (error && !isLoading) {
     return (
       <div className="max-w-7xl mx-auto px-5 md:px-8 py-10 md:py-14">
         <EmptyState
@@ -267,10 +290,7 @@ const Services = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-5 md:px-8 py-10 md:py-14">
-      <SectionHeader
-        title="Services"
-        meta={isLoading? "..." : `${visible.length} live`}
-      />
+      <SectionHeader title="Services" meta={isLoading ? "..." : `${visible.length} live`} />
 
       <div className="mb-8 space-y-4">
         <div className="relative">
@@ -320,7 +340,7 @@ const Services = () => {
         </div>
       </div>
 
-      {isLoading? (
+      {isLoading ? (
         <CategoryBarSkeleton />
       ) : (
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-2 mb-10">
@@ -331,7 +351,7 @@ const Services = () => {
               className={cn(
                 "shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all",
                 active === c
-              ? "bg-ink text-paper shadow-[0_8px_18px_-10px_hsl(var(--ink)/0.5)]"
+                  ? "bg-ink text-paper shadow-[0_8px_18px_-10px_hsl(var(--ink)/0.5)]"
                   : "bg-ink/[0.04] text-ink/70 hover:bg-ink/[0.08]",
               )}
             >
@@ -345,24 +365,24 @@ const Services = () => {
             className={cn(
               "shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all",
               hasMore
-            ? "bg-print-orange text-paper hover:opacity-90"
+                ? "bg-print-orange text-paper hover:opacity-90"
                 : "bg-ink/[0.06] text-ink/40 cursor-not-allowed",
             )}
           >
-            {hasMore? "More" : "End"}
+            {hasMore ? "More" : "End"}
           </button>
         </div>
       )}
 
-      {isLoading? (
+      {isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           <ServiceCardSkeleton count={6} />
         </div>
-      ) : visible.length > 0? (
+      ) : visible.length > 0 ? (
         <AnimatePresence mode="popLayout">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {visibleServices.map((s, i) => {
-              const qty = localQty[s._id]?? 0;
+              const qty = localQty[s._id] ?? 0;
 
               return (
                 <motion.div
@@ -385,13 +405,14 @@ const Services = () => {
                         className={cn(
                           "absolute top-3 right-3 h-10 w-10 rounded-full backdrop-blur flex items-center justify-center transition-all",
                           isInWishlist(s._id)
-                        ? "bg-red-500 text-white"
+                            ? "bg-red-500 text-white"
                             : "bg-paper/85 hover:bg-paper text-ink",
                         )}
-                        aria-label={isInWishlist(s._id)? "Remove from wishlist" : "Add to wishlist"}
+                        aria-label={
+                          isInWishlist(s._id) ? "Remove from wishlist" : "Add to wishlist"
+                        }
                       >
-
-                        {isInWishlist(s._id)? (
+                        {isInWishlist(s._id) ? (
                           <Pin className="h-4 w-4 fill-current" />
                         ) : (
                           <PinOff className="h-4 w-4" />
@@ -432,7 +453,7 @@ const Services = () => {
                             <Minus className="h-3.5 w-3.5" />
                           </button>
                           <span className="w-10 text-center font-modern-display text-lg flex items-center justify-center">
-                            {qty === 0? <ShoppingBag className="h-4 w-4 text-ink/50" /> : qty}
+                            {qty === 0 ? <ShoppingBag className="h-4 w-4 text-ink/50" /> : qty}
                           </span>
                           <button
                             onClick={() => handleCartUpdate(s, qty + 1)}
@@ -479,7 +500,7 @@ const Services = () => {
 
       <CheckoutModal
         open={!!payOpen}
-        onOpenChange={(v) =>!v && setPayOpen(null)}
+        onOpenChange={(v) => !v && setPayOpen(null)}
         items={payNowItems}
         standalone
       />
@@ -495,13 +516,7 @@ interface EmptyStateProps {
   ctaLink: string;
 }
 
-const EmptyState = ({
-  icon: Icon,
-  title,
-  description,
-  ctaText,
-  ctaLink,
-}: EmptyStateProps) => (
+const EmptyState = ({ icon: Icon, title, description, ctaText, ctaLink }: EmptyStateProps) => (
   <div className="w-full lg:col-span-full text-center py-12 2xl:py-8 rounded- border border-ink/12 bg-ink/[0.02]">
     <Icon className="h-12 w-12 text-ink/20 mx-auto mb-4" />
     <h3 className="font-modern-display text-lg text-ink mb-2">{title}</h3>

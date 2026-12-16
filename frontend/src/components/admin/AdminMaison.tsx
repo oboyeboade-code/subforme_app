@@ -125,11 +125,7 @@ export const Masthead = ({
         {rightSlot && <div className="shrink-0">{rightSlot}</div>}
       </div>
 
-      {meta && (
-        <p className="mt-4 text-sm text-ink/55 max-w-2xl leading-relaxed">
-          {meta}
-        </p>
-      )}
+      {meta && <p className="mt-4 text-sm text-ink/55 max-w-2xl leading-relaxed">{meta}</p>}
 
       <Rule className="mt-8" />
     </header>
@@ -150,12 +146,8 @@ export const PageHeader = ({
   <div className={cn("mb-8", className)}>
     <div className="flex items-start justify-between gap-4 mb-4">
       <div className="flex-1">
-        <h1 className="text-3xl md:text-4xl font-semibold text-ink mb-2">
-          {title}
-        </h1>
-        {description && (
-          <p className="text-sm text-ink/60">{description}</p>
-        )}
+        <h1 className="text-3xl md:text-4xl font-semibold text-ink mb-2">{title}</h1>
+        {description && <p className="text-sm text-ink/60">{description}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>
@@ -217,11 +209,7 @@ export const MetricBlock = ({
     >
       {value}
     </div>
-    {hint && (
-      <div className="text-xs text-ink/55 font-mono tracking-[0.04em]">
-        {hint}
-      </div>
-    )}
+    {hint && <div className="text-xs text-ink/55 font-mono tracking-[0.04em]">{hint}</div>}
   </div>
 );
 
@@ -238,19 +226,23 @@ export const StatsCard = ({
   trendDirection?: "up" | "down" | "neutral";
   className?: string;
 }) => (
-  <div className={cn(
-    "bg-white border border-ink/10 rounded-lg p-6 hover:border-ink/20 transition-colors",
-    className
-  )}>
+  <div
+    className={cn(
+      "bg-white border border-ink/10 rounded-lg p-6 hover:border-ink/20 transition-colors",
+      className,
+    )}
+  >
     <div className="flex items-start justify-between mb-4">
       <p className="text-sm font-medium text-ink/60">{label}</p>
       {trend && (
-        <span className={cn(
-          "text-xs font-medium px-2 py-1 rounded",
-          trendDirection === "up" && "text-green-700 bg-green-50",
-          trendDirection === "down" && "text-red-700 bg-red-50",
-          trendDirection === "neutral" && "text-ink/60 bg-ink/5",
-        )}>
+        <span
+          className={cn(
+            "text-xs font-medium px-2 py-1 rounded",
+            trendDirection === "up" && "text-green-700 bg-green-50",
+            trendDirection === "down" && "text-red-700 bg-red-50",
+            trendDirection === "neutral" && "text-ink/60 bg-ink/5",
+          )}
+        >
           {trend}
         </span>
       )}
@@ -273,8 +265,7 @@ export const EditorialCard = ({
   <div
     className={cn(
       "bg-card border border-ink/10 rounded-[4px] transition-colors",
-      interactive &&
-        "cursor-pointer hover:border-ink/30 hover:bg-card/80",
+      interactive && "cursor-pointer hover:border-ink/30 hover:bg-card/80",
       className,
     )}
     {...rest}
@@ -338,7 +329,7 @@ export const DataTable = <T extends object>({
               key={String(col.key)}
               className={cn(
                 "text-left py-3 px-4 font-semibold text-ink/70 text-xs uppercase tracking-wider",
-                col.width
+                col.width,
               )}
             >
               {col.label}
@@ -353,14 +344,12 @@ export const DataTable = <T extends object>({
             onClick={() => onRowClick?.(row)}
             className={cn(
               "border-b border-ink/5 hover:bg-ink/[0.02] transition-colors",
-              onRowClick && "cursor-pointer"
+              onRowClick && "cursor-pointer",
             )}
           >
             {columns.map((col) => (
               <td key={String(col.key)} className="py-4 px-4">
-                {col.render
-                  ? col.render(row, idx)
-                  : String(row[col.key as keyof T] ?? "—")}
+                {col.render ? col.render(row, idx) : String(row[col.key as keyof T] ?? "—")}
               </td>
             ))}
           </tr>
@@ -378,7 +367,8 @@ export const DataTable = <T extends object>({
 // ─── BADGES & STATUS ───
 
 export type StatusTone = "green" | "red" | "ink" | "muted" | "blue" | "amber";
-export type StatusValue = "active" | "expired" | "used" | "unknown" | "pending" | "approved" | "rejected";
+export type StatusValue =
+  "active" | "expired" | "used" | "unknown" | "pending" | "approved" | "rejected";
 
 const statusMap: Record<StatusValue, StatusTone> = {
   active: "green",
@@ -399,8 +389,7 @@ export const StatusDot = ({
   tone?: StatusTone;
   className?: string;
 }) => {
-  const resolvedTone: StatusTone =
-    tone ?? status ? statusMap[status as StatusValue] : "muted";
+  const resolvedTone: StatusTone = (tone ?? status) ? statusMap[status as StatusValue] : "muted";
 
   const map: Record<StatusTone, string> = {
     green: "bg-green-500",
@@ -411,15 +400,7 @@ export const StatusDot = ({
     amber: "bg-amber-500",
   };
 
-  return (
-    <span
-      className={cn(
-        "inline-block h-2 w-2 rounded-full",
-        map[resolvedTone],
-        className,
-      )}
-    />
-  );
+  return <span className={cn("inline-block h-2 w-2 rounded-full", map[resolvedTone], className)} />;
 };
 
 export const StatusBadge = ({
@@ -435,8 +416,7 @@ export const StatusBadge = ({
   icon?: ReactNode;
   className?: string;
 }) => {
-  const resolvedTone: StatusTone =
-    tone ?? status ? statusMap[status as StatusValue] : "muted";
+  const resolvedTone: StatusTone = (tone ?? status) ? statusMap[status as StatusValue] : "muted";
 
   const tones: Record<StatusTone, string> = {
     green: "text-green-700 bg-green-50 border-green-200",
@@ -491,17 +471,13 @@ export const UnderlineTabs = <T extends string>({
           onClick={() => onChange(t.key)}
           className={cn(
             "relative pb-3 pt-1 text-sm tracking-[0.01em] whitespace-nowrap transition-colors",
-            isActive
-              ? "text-ink font-medium"
-              : "text-ink/45 hover:text-ink/75 font-normal",
+            isActive ? "text-ink font-medium" : "text-ink/45 hover:text-ink/75 font-normal",
           )}
         >
           <span className="inline-flex items-baseline gap-2">
             <span>{t.label}</span>
             {t.count !== undefined && (
-              <span className="font-mono text-[10px] text-ink/40 tracking-[0.1em]">
-                {t.count}
-              </span>
+              <span className="font-mono text-[10px] text-ink/40 tracking-[0.1em]">{t.count}</span>
             )}
           </span>
           {isActive && (
@@ -541,9 +517,7 @@ export const MaisonInput = forwardRef<HTMLInputElement, MaisonInputProps>(
         )}
         <div className="relative">
           {icon && (
-            <div className="absolute left-0 top-1/2 -translate-y-1/2 text-ink/40">
-              {icon}
-            </div>
+            <div className="absolute left-0 top-1/2 -translate-y-1/2 text-ink/40">{icon}</div>
           )}
           <input
             ref={ref}
@@ -558,12 +532,8 @@ export const MaisonInput = forwardRef<HTMLInputElement, MaisonInputProps>(
             {...rest}
           />
         </div>
-        {error && (
-          <p className="text-xs text-red-600 mt-1">{error}</p>
-        )}
-        {hint && !error && (
-          <p className="text-xs text-ink/50 mt-1">{hint}</p>
-        )}
+        {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
+        {hint && !error && <p className="text-xs text-ink/50 mt-1">{hint}</p>}
       </div>
     );
   },
@@ -575,8 +545,7 @@ MaisonInput.displayName = "MaisonInput";
 type BtnVariant = "primary" | "secondary" | "ghost" | "danger" | "link";
 type BtnSize = "sm" | "md" | "lg";
 
-interface MaisonButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+interface MaisonButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: BtnVariant;
   size?: BtnSize;
   fullWidth?: boolean;
@@ -605,16 +574,14 @@ export const MaisonButton = ({
   };
 
   const variants: Record<BtnVariant, string> = {
-    primary:
-      "bg-ink text-paper hover:bg-ink/85 border border-ink disabled:bg-ink/50",
+    primary: "bg-ink text-paper hover:bg-ink/85 border border-ink disabled:bg-ink/50",
     secondary:
       "bg-blue-600 text-paper hover:bg-blue-700 border border-blue-600 disabled:bg-blue-600/50",
     ghost:
       "bg-transparent text-ink border border-ink/20 hover:border-ink hover:bg-ink/[0.04] disabled:opacity-50",
     danger:
       "bg-transparent text-red-600 border border-red-600/40 hover:bg-red-600 hover:text-paper hover:border-red-600 disabled:opacity-50",
-    link:
-      "bg-transparent text-ink underline underline-offset-[6px] decoration-ink/30 hover:decoration-ink border-none px-0 py-0 disabled:opacity-50",
+    link: "bg-transparent text-ink underline underline-offset-[6px] decoration-ink/30 hover:decoration-ink border-none px-0 py-0 disabled:opacity-50",
   };
 
   return (
@@ -664,13 +631,7 @@ export const Alert = ({
   };
 
   return (
-    <div
-      className={cn(
-        "flex gap-4 p-4 border rounded-lg",
-        styles[type],
-        className
-      )}
-    >
+    <div className={cn("flex gap-4 p-4 border rounded-lg", styles[type], className)}>
       <div className="shrink-0">{icons[type]}</div>
       <div className="flex-1">
         {title && <p className="font-semibold text-sm mb-1">{title}</p>}
@@ -715,7 +676,7 @@ export const Dropdown = ({
               }}
               className={cn(
                 "w-full text-left px-4 py-2.5 text-sm hover:bg-ink/5 transition-colors first:rounded-t-lg last:rounded-b-lg",
-                item.danger && "text-red-600 hover:bg-red-50"
+                item.danger && "text-red-600 hover:bg-red-50",
               )}
             >
               {item.label}

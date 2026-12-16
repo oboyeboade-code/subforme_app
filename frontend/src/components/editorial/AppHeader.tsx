@@ -46,7 +46,6 @@ const AppHeader = ({
       {/* SECOND ROW */}
       <div className="border-t-2 border-ink bg-paper-deep">
         <div className="max-w-6xl mx-auto px-6 py-3 flex items-center gap-4">
-
           {/* LEFT - takes 1/3 */}
           <div className="flex-1 flex items-center gap-3">
             <button
@@ -77,8 +76,8 @@ const AppHeader = ({
                       cn(
                         "px-3 py-1.5 border-2 transition-colors",
                         isActive
-                         ? "bg-ink text-paper border-ink"
-                          : "border-transparent hover:border-ink"
+                          ? "bg-ink text-paper border-ink"
+                          : "border-transparent hover:border-ink",
                       )
                     }
                   >
@@ -91,7 +90,6 @@ const AppHeader = ({
 
           {/* RIGHT - takes 1/3, content right-aligned */}
           <div className="flex-1 flex items-center justify-end gap-3">
-
             {/* wishlist*/}
             <Link
               to="/editorial/app/pinned"
@@ -134,7 +132,7 @@ const AppHeader = ({
               disabled={isLoggingOut}
               className="min-w-[110px] border-2 border-print-red px-3 py-1.5 text-print-red text-xs uppercase text-center"
             >
-              {isLoggingOut? "..." : "logout"}
+              {isLoggingOut ? "..." : "logout"}
             </button>
           </div>
         </div>

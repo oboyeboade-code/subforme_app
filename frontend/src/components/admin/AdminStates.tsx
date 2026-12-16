@@ -8,10 +8,7 @@ import { MaisonEyebrow, Rule } from "@/components/admin/AdminMaison";
  * read as paper artifacts rather than generic gray blocks.
  */
 export const AdminSkeleton = ({ className = "" }: { className?: string }) => (
-  <div
-    className={`animate-pulse bg-ink/10 rounded-[2px] ${className}`}
-    aria-hidden
-  />
+  <div className={`animate-pulse bg-ink/10 rounded-[2px] ${className}`} aria-hidden />
 );
 
 /** Four-up metric grid skeleton — matches AdminHome / AdminDashboard "Pulse" section. */
@@ -20,9 +17,7 @@ export const MetricsSkeleton = ({ count = 4 }: { count?: number }) => (
     {Array.from({ length: count }).map((_, i) => (
       <div
         key={i}
-        className={
-          i < count - 1 ? "lg:border-r lg:border-ink/10 lg:pr-10 space-y-3" : "space-y-3"
-        }
+        className={i < count - 1 ? "lg:border-r lg:border-ink/10 lg:pr-10 space-y-3" : "space-y-3"}
       >
         <AdminSkeleton className="h-3 w-20" />
         <AdminSkeleton className="h-10 w-28" />
@@ -45,10 +40,7 @@ export const RowsSkeleton = ({
 }) => (
   <div>
     {Array.from({ length: count }).map((_, i) => (
-      <div
-        key={i}
-        className={`grid ${columns} gap-4 items-center py-5 border-b border-ink/8`}
-      >
+      <div key={i} className={`grid ${columns} gap-4 items-center py-5 border-b border-ink/8`}>
         <AdminSkeleton className="h-3 w-6" />
         <AdminSkeleton className="h-2.5 w-2.5 rounded-full" />
         <div className="space-y-2">
@@ -96,10 +88,7 @@ export const CardsSkeleton = ({
 export const ListRowsSkeleton = ({ count = 6 }: { count?: number }) => (
   <div>
     {Array.from({ length: count }).map((_, i) => (
-      <div
-        key={i}
-        className="flex items-center gap-4 py-5 border-b border-ink/8 last:border-b-0"
-      >
+      <div key={i} className="flex items-center gap-4 py-5 border-b border-ink/8 last:border-b-0">
         <AdminSkeleton className="h-2.5 w-2.5 rounded-full" />
         <div className="flex-1 min-w-0 space-y-2">
           <AdminSkeleton className="h-3.5 w-1/3" />
@@ -131,12 +120,7 @@ export interface AdminEmptyStateProps {
  * Editorial empty state — quiet, paper-feel, optional eyebrow + action.
  * Replaces the one-line "The page is quiet" divs that were scattered around.
  */
-export const AdminEmptyState = ({
-  index = "—",
-  title,
-  hint,
-  action,
-}: AdminEmptyStateProps) => (
+export const AdminEmptyState = ({ index = "—", title, hint, action }: AdminEmptyStateProps) => (
   <motion.div
     initial={{ opacity: 0, y: 8 }}
     animate={{ opacity: 1, y: 0 }}
@@ -144,14 +128,8 @@ export const AdminEmptyState = ({
     className="border-y border-ink/10 py-16 text-center"
   >
     <MaisonEyebrow>No. {index}</MaisonEyebrow>
-    <p className="font-modern-display italic text-2xl md:text-3xl text-ink mt-3">
-      {title}
-    </p>
-    {hint && (
-      <p className="text-xs text-ink/55 mt-3 max-w-md mx-auto leading-relaxed">
-        {hint}
-      </p>
-    )}
+    <p className="font-modern-display italic text-2xl md:text-3xl text-ink mt-3">{title}</p>
+    {hint && <p className="text-xs text-ink/55 mt-3 max-w-md mx-auto leading-relaxed">{hint}</p>}
     {action && <div className="mt-6 inline-flex">{action}</div>}
   </motion.div>
 );

@@ -67,13 +67,7 @@ export type ModernTopProvider = {
 };
 export type V3TopProvider = ModernTopProvider;
 
-export type ProviderCategory =
-  | "Food"
-  | "Auto"
-  | "Cafe"
-  | "Cinema"
-  | "Groceries"
-  | "Other";
+export type ProviderCategory = "Food" | "Auto" | "Cafe" | "Cinema" | "Groceries" | "Other";
 
 export type Provider = {
   id: string;

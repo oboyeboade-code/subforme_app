@@ -22,11 +22,13 @@ export interface IVoucher {
 export type Voucher = IVoucher;
 
 export const voucherApi = {
-  buyWithCoins(valueNaira: number): Promise<ApiResponse<{
-    voucher: { code: string; valueNaira: number; expiresAt: string | null };
-    newBalance: number;
-    coinsSpent: number;
-  }>> {
+  buyWithCoins(valueNaira: number): Promise<
+    ApiResponse<{
+      voucher: { code: string; valueNaira: number; expiresAt: string | null };
+      newBalance: number;
+      coinsSpent: number;
+    }>
+  > {
     return api.post<{
       voucher: { code: string; valueNaira: number; expiresAt: string | null };
       newBalance: number;
@@ -34,13 +36,18 @@ export const voucherApi = {
     }>("/api/vouchers/buy", { valueNaira });
   },
 
-  validateVoucher(code: string, cartTotal: number): Promise<ApiResponse<{
-    valid: boolean;
-    code: string;
-    discountApplied: number;
-    newTotal: number;
-    expiresAt: string | null;
-  }>> {
+  validateVoucher(
+    code: string,
+    cartTotal: number,
+  ): Promise<
+    ApiResponse<{
+      valid: boolean;
+      code: string;
+      discountApplied: number;
+      newTotal: number;
+      expiresAt: string | null;
+    }>
+  > {
     return api.post<{
       valid: boolean;
       code: string;
@@ -50,9 +57,11 @@ export const voucherApi = {
     }>("/api/vouchers/validate", { code, cartTotal });
   },
 
-  listMyVouchers(): Promise<ApiResponse<{
-    vouchers: IVoucher[]
-  }>> {
+  listMyVouchers(): Promise<
+    ApiResponse<{
+      vouchers: IVoucher[];
+    }>
+  > {
     return api.get<{ vouchers: IVoucher[] }>("/api/vouchers");
   },
 

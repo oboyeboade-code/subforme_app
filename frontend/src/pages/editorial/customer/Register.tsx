@@ -60,7 +60,7 @@ const Register = () => {
       payload: {
         email,
         password,
-        name: email.split("@")[0], 
+        name: email.split("@")[0],
         role: "customer",
       },
       setLoading,
@@ -124,7 +124,10 @@ const Register = () => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="password" className="font-mono-display text-xs uppercase tracking-[0.2em]">
+          <Label
+            htmlFor="password"
+            className="font-mono-display text-xs uppercase tracking-[0.2em]"
+          >
             Password
           </Label>
           <div className="relative">

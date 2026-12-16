@@ -265,9 +265,7 @@ const SignalStat = ({
   tone?: "amber" | "red";
 }) => (
   <div>
-    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink/45 mb-3">
-      {label}
-    </p>
+    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink/45 mb-3">{label}</p>
     <p
       className={
         "font-modern-display text-4xl md:text-5xl tracking-[-0.02em] leading-none " +
@@ -285,15 +283,7 @@ const SignalStat = ({
   </div>
 );
 
-const ShortcutRow = ({
-  keys,
-  label,
-  hint,
-}: {
-  keys: string[];
-  label: string;
-  hint?: string;
-}) => (
+const ShortcutRow = ({ keys, label, hint }: { keys: string[]; label: string; hint?: string }) => (
   <div className="flex items-center gap-3">
     <span className="flex items-center gap-1">
       {keys.map((k) => (

@@ -123,10 +123,7 @@ const AdminLogin = () => {
 
         <p className="text-center font-mono text-[10px] uppercase tracking-[0.18em] text-ink/50">
           Not an admin?{" "}
-          <Link
-            to="/login"
-            className="text-ink border-b border-ink/30 hover:border-ink pb-0.5"
-          >
+          <Link to="/login" className="text-ink border-b border-ink/30 hover:border-ink pb-0.5">
             Customer sign-in →
           </Link>
         </p>

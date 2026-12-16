@@ -9,7 +9,12 @@ import {
   UnderlineTabs,
   StatusBadge,
 } from "@/components/admin/AdminMaison";
-import { MissionMasthead, StatStrip, BentoCell, PulseDot } from "@/components/admin/AdminMaisonPlus";
+import {
+  MissionMasthead,
+  StatStrip,
+  BentoCell,
+  PulseDot,
+} from "@/components/admin/AdminMaisonPlus";
 import { AdminEmptyState } from "@/components/admin/AdminStates";
 import {
   adminApi,
@@ -148,7 +153,12 @@ const AdminVendorRequests = () => {
     return [
       { label: "Petitions", value: totalCount.toLocaleString(), hint: "In current filter" },
       { label: "Loaded", value: requests.length.toLocaleString(), hint: "In memory" },
-      { label: "Status", value: activeTab.toUpperCase(), hint: "Active filter", tone: activeTab === "pending" ? ("amber" as const) : undefined },
+      {
+        label: "Status",
+        value: activeTab.toUpperCase(),
+        hint: "Active filter",
+        tone: activeTab === "pending" ? ("amber" as const) : undefined,
+      },
     ];
   }, [totalCount, requests.length, activeTab]);
 
@@ -234,15 +244,24 @@ const AdminVendorRequests = () => {
                         />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-baseline justify-between gap-3 mb-1">
-                            <p className="text-sm font-semibold text-ink truncate">{r.businessName}</p>
+                            <p className="text-sm font-semibold text-ink truncate">
+                              {r.businessName}
+                            </p>
                             <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/45 whitespace-nowrap shrink-0">
                               {fmtDate(r.createdAt)}
                             </span>
                           </div>
-                          <p className="text-sm text-ink/70 truncate">{r.contactName} · {r.category}</p>
+                          <p className="text-sm text-ink/70 truncate">
+                            {r.contactName} · {r.category}
+                          </p>
                           <p className="text-xs text-ink/50 truncate mt-1">{r.email}</p>
                         </div>
-                        <ChevronRight className={cn("h-4 w-4 shrink-0 mt-2", isActive ? "text-ink" : "text-ink/25")} />
+                        <ChevronRight
+                          className={cn(
+                            "h-4 w-4 shrink-0 mt-2",
+                            isActive ? "text-ink" : "text-ink/25",
+                          )}
+                        />
                       </button>
                     </li>
                   );
@@ -289,11 +308,7 @@ const AdminVendorRequests = () => {
                 </p>
               </motion.div>
             ) : (
-              <RequestPreview
-                key={selected._id}
-                request={selected}
-                onChanged={() => refresh()}
-              />
+              <RequestPreview key={selected._id} request={selected} onChanged={() => refresh()} />
             )}
           </AnimatePresence>
         </BentoCell>
@@ -378,14 +393,19 @@ const RequestPreview = ({
         <div className="border border-ink/10 rounded-[4px] p-4 space-y-2.5">
           <div className="flex items-center gap-3 text-sm">
             <Mail className="h-4 w-4 text-ink/45 shrink-0" />
-            <a href={`mailto:${request.email}`} className="text-ink underline underline-offset-4 decoration-ink/30 truncate">
+            <a
+              href={`mailto:${request.email}`}
+              className="text-ink underline underline-offset-4 decoration-ink/30 truncate"
+            >
               {request.email}
             </a>
           </div>
           {request.phone && (
             <div className="flex items-center gap-3 text-sm">
               <Phone className="h-4 w-4 text-ink/45 shrink-0" />
-              <a href={`tel:${request.phone}`} className="text-ink truncate">{request.phone}</a>
+              <a href={`tel:${request.phone}`} className="text-ink truncate">
+                {request.phone}
+              </a>
             </div>
           )}
           {request.website && (
@@ -408,7 +428,9 @@ const RequestPreview = ({
             <MaisonEyebrow>Proposed services</MaisonEyebrow>
             <div className="mt-3 flex flex-wrap gap-2">
               {request.servicesProposed.map((s, i) => (
-                <MonoTag key={i} tone="blue">{s}</MonoTag>
+                <MonoTag key={i} tone="blue">
+                  {s}
+                </MonoTag>
               ))}
             </div>
           </div>
@@ -418,7 +440,9 @@ const RequestPreview = ({
           <div>
             <MaisonEyebrow>Message</MaisonEyebrow>
             <div className="mt-3 p-4 border border-ink/10 rounded-[4px]">
-              <p className="text-sm leading-relaxed text-ink whitespace-pre-wrap">{request.message}</p>
+              <p className="text-sm leading-relaxed text-ink whitespace-pre-wrap">
+                {request.message}
+              </p>
             </div>
           </div>
         )}
@@ -454,7 +478,11 @@ const RequestPreview = ({
             onClick={() => decide("approve")}
             disabled={acting !== null}
           >
-            {acting === "approve" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+            {acting === "approve" ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Check className="h-4 w-4" />
+            )}
             Approve
           </MaisonButton>
           <MaisonButton
@@ -463,7 +491,11 @@ const RequestPreview = ({
             onClick={() => decide("reject")}
             disabled={acting !== null}
           >
-            {acting === "reject" ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
+            {acting === "reject" ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <X className="h-4 w-4" />
+            )}
             Reject
           </MaisonButton>
         </div>

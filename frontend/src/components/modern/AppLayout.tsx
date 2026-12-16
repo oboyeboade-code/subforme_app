@@ -4,13 +4,18 @@ import AppLogo from "./SubformeLogo";
 import { motion, AnimatePresence } from "framer-motion";
 import { Coins, LogOut, Sparkles, Menu, X, Pin, Loader2, ShoppingBag } from "lucide-react";
 import { SpiderModal, SettingsModal, FullPageLoader } from "@/components";
-import { coinApi, cartApi, wishlistApi, type CoinBalanceData, type ICartItem, type IWishlistItem } from "@/lib/api/";
+import {
+  coinApi,
+  cartApi,
+  wishlistApi,
+  type CoinBalanceData,
+  type ICartItem,
+  type IWishlistItem,
+} from "@/lib/api/";
 import { cn } from "@/lib/utils";
 import { handleLogout } from "@/lib/auth/logoutHandler";
 import { useRoleRedirect } from "@/hooks/use-role-redirect";
 import useSWR from "swr";
-
-
 
 const TABS = [
   { to: "/app", label: "Home", end: true },
@@ -29,19 +34,19 @@ const AppLayout = () => {
   const { data: cartData, isLoading: cartLoading } = useSWR<ICartItem[]>(
     "customer/cart",
     () => cartApi.getCart().then((res) => res.data.cart || []),
-    { revalidateOnFocus: false }
+    { revalidateOnFocus: false },
   );
 
   const { data: wishlistData, isLoading: wishlistLoading } = useSWR<IWishlistItem[]>(
     "customer/wishlist",
     () => wishlistApi.getWishlist().then((res) => res.data.wishlist || []),
-    { revalidateOnFocus: false }
+    { revalidateOnFocus: false },
   );
 
   const { data: coin, isLoading: coinLoading } = useSWR<CoinBalanceData>(
     "coins/balance",
     () => coinApi.getBalance().then((res) => res.data),
-    { revalidateOnFocus: false }
+    { revalidateOnFocus: false },
   );
 
   const cart = cartData ?? [];
@@ -52,10 +57,7 @@ const AppLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const { isLoading, isError, role } = useRoleRedirect(
-    "/app",
-    true
-  );
+  const { isLoading, isError, role } = useRoleRedirect("/app", true);
 
   const onLogoutClick = () => {
     if (isLoggingOut) return;
@@ -69,9 +71,9 @@ const AppLayout = () => {
   return (
     <>
       {showLoader && <FullPageLoader text="Authenticating..." />}
-      
+
       {showLogin && <Navigate to="/login" replace />}
-      
+
       {showApp && (
         <div className="min-h-screen modern-bg text-ink flex flex-col font-modern">
           <header className="sticky top-0 z-40 backdrop-blur-md bg-paper/75 border-b border-ink/5">
@@ -80,9 +82,7 @@ const AppLayout = () => {
                 <AppLogo />
               </Link>
 
-              <span className="text-xs font-medium text-ink/50 hidden sm:block">
-                Modern
-              </span>
+              <span className="text-xs font-medium text-ink/50 hidden sm:block">Modern</span>
 
               <nav className="hidden md:block">
                 <ul className="flex items-center gap-1 bg-ink/[0.04] rounded-full p-1">
@@ -292,7 +292,11 @@ const AppLayout = () => {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] } as Parameters<typeof motion.div>[0]["transition"]}
+                transition={
+                  { duration: 0.3, ease: [0.22, 1, 0.36, 1] } as Parameters<
+                    typeof motion.div
+                  >[0]["transition"]
+                }
               >
                 <Outlet />
               </motion.div>
@@ -301,7 +305,9 @@ const AppLayout = () => {
 
           <footer className="border-t border-ink/5 mt-12">
             <div className="max-w-7xl mx-auto px-5 md:px-8 py-6 flex items-center justify-between flex-wrap gap-3 text-sm text-ink/55">
-              <span>&copy; <AppLogo inline className="text-sm" /> &trade; {new Date().getFullYear()}</span>
+              <span>
+                &copy; <AppLogo inline className="text-sm" /> &trade; {new Date().getFullYear()}
+              </span>
               <div className="flex items-center gap-4">
                 <Link to="/app/voucher" className="hover:text-ink transition-colors">
                   Rewards

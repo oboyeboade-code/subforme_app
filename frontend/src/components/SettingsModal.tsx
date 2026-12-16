@@ -118,7 +118,9 @@ const Settings = ({ open, onOpenChange }: Props) => {
                 <SettingsIcon className="h-6 w-6" />
               </span>
               <div className="min-w-0">
-                <DialogTitle className="font-modern-display text-2xl text-ink">Settings</DialogTitle>
+                <DialogTitle className="font-modern-display text-2xl text-ink">
+                  Settings
+                </DialogTitle>
                 <p className="text-sm text-ink/40 mt-0.5">Manage your preferences</p>
               </div>
             </div>
@@ -128,15 +130,19 @@ const Settings = ({ open, onOpenChange }: Props) => {
         <div className="p-6 sm:p-8 space-y-8 overflow-y-auto flex-1 custom-scrollbar">
           {/* Subscription */}
           <Section icon={<Crown className="h-4 w-4" />} label="Subscription">
-            <div className={cn(
-              "p-5 rounded-2xl space-y-4 border transition-all duration-300",
-              isPremium
-                ? "bg-gradient-to-br from-print-red/[0.03] to-print-orange/[0.03] border-print-red/20 shadow-sm"
-                : "bg-ink/[0.02] border-ink/5"
-            )}>
+            <div
+              className={cn(
+                "p-5 rounded-2xl space-y-4 border transition-all duration-300",
+                isPremium
+                  ? "bg-gradient-to-br from-print-red/[0.03] to-print-orange/[0.03] border-print-red/20 shadow-sm"
+                  : "bg-ink/[0.02] border-ink/5",
+              )}
+            >
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-[10px] uppercase tracking-widest font-bold text-ink/30 mb-1">Status</div>
+                  <div className="text-[10px] uppercase tracking-widest font-bold text-ink/30 mb-1">
+                    Status
+                  </div>
                   <div className="font-modern-display text-xl text-ink capitalize flex items-center gap-2">
                     {MOCK.subscriptionPlan}
                     {isPremium && <Sparkles className="h-4 w-4 text-print-red animate-pulse" />}
@@ -148,7 +154,7 @@ const Settings = ({ open, onOpenChange }: Props) => {
                   </button>
                 )}
               </div>
-              
+
               {isPremium && (
                 <div className="space-y-2">
                   <div className="flex justify-between text-[10px] font-bold text-ink/40 uppercase tracking-tighter">
@@ -171,8 +177,16 @@ const Settings = ({ open, onOpenChange }: Props) => {
             <div className="space-y-4">
               <ThemeToggle variant="modern" />
               <div className="grid grid-cols-2 gap-3">
-                <SkinPreviewButton skin="modern" active={version === "modern"} onClick={() => handleVersionSwitch("modern")} />
-                <SkinPreviewButton skin="editorial" active={version === "editorial"} onClick={() => handleVersionSwitch("editorial")} />
+                <SkinPreviewButton
+                  skin="modern"
+                  active={version === "modern"}
+                  onClick={() => handleVersionSwitch("modern")}
+                />
+                <SkinPreviewButton
+                  skin="editorial"
+                  active={version === "editorial"}
+                  onClick={() => handleVersionSwitch("editorial")}
+                />
               </div>
             </div>
           </Section>
@@ -181,12 +195,18 @@ const Settings = ({ open, onOpenChange }: Props) => {
           <Section icon={<Bell className="h-4 w-4" />} label="Notifications">
             <div className="bg-ink/[0.02] rounded-2xl border border-ink/5 overflow-hidden">
               <Row label="Master switch" border>
-                <Toggle on={!!profile?.notificationsEnabled} disabled={!profile}
-                  onChange={(v) => updateProfile({ notificationsEnabled: v } as Partial<Profile>)} />
+                <Toggle
+                  on={!!profile?.notificationsEnabled}
+                  disabled={!profile}
+                  onChange={(v) => updateProfile({ notificationsEnabled: v } as Partial<Profile>)}
+                />
               </Row>
               <Row label="Email receipts">
-                <Toggle on={!!profile?.emailReceipts} disabled={!profile}
-                  onChange={(v) => updateProfile({ emailReceipts: v } as Partial<Profile>)} />
+                <Toggle
+                  on={!!profile?.emailReceipts}
+                  disabled={!profile}
+                  onChange={(v) => updateProfile({ emailReceipts: v } as Partial<Profile>)}
+                />
               </Row>
             </div>
           </Section>
@@ -194,23 +214,41 @@ const Settings = ({ open, onOpenChange }: Props) => {
           {/* Security & Danger */}
           <div className="space-y-4 pt-2">
             <button className="w-full flex items-center justify-between bg-ink/[0.02] hover:bg-ink/[0.04] px-5 py-4 rounded-2xl text-sm font-medium text-ink/70 border border-ink/5 transition-all group">
-              <span className="flex items-center gap-3"><KeyRound className="h-4 w-4 text-ink/40 group-hover:text-ink/60" /> Change password</span>
+              <span className="flex items-center gap-3">
+                <KeyRound className="h-4 w-4 text-ink/40 group-hover:text-ink/60" /> Change password
+              </span>
               <ChevronRight className="h-4 w-4 text-ink/20 group-hover:text-ink/40 transition-transform group-hover:translate-x-0.5" />
             </button>
-            
+
             <div className="pt-4">
               {confirmDelete ? (
                 <div className="bg-print-red/[0.03] border border-print-red/20 p-5 rounded-2xl space-y-4 animate-in fade-in slide-in-from-bottom-2">
                   <div className="flex items-center gap-2 text-print-red">
                     <AlertTriangle className="h-4 w-4" />
-                    <span className="text-xs font-bold uppercase tracking-wider">Dangerous Action</span>
+                    <span className="text-xs font-bold uppercase tracking-wider">
+                      Dangerous Action
+                    </span>
                   </div>
-                  <p className="text-xs text-ink/60 leading-relaxed">This permanently deletes your account, wallet balance, and game progress. This cannot be undone.</p>
+                  <p className="text-xs text-ink/60 leading-relaxed">
+                    This permanently deletes your account, wallet balance, and game progress. This
+                    cannot be undone.
+                  </p>
                   <div className="flex gap-3">
-                    <button onClick={() => { toast.error("Account deletion requested"); setConfirmDelete(false); }}
-                      className="flex-1 text-xs font-bold bg-print-red text-paper py-3 rounded-xl hover:opacity-90 transition-opacity">Delete forever</button>
-                    <button onClick={() => setConfirmDelete(false)}
-                      className="flex-1 text-xs font-bold bg-ink/5 text-ink/60 py-3 rounded-xl hover:bg-ink/10 transition-colors">Cancel</button>
+                    <button
+                      onClick={() => {
+                        toast.error("Account deletion requested");
+                        setConfirmDelete(false);
+                      }}
+                      className="flex-1 text-xs font-bold bg-print-red text-paper py-3 rounded-xl hover:opacity-90 transition-opacity"
+                    >
+                      Delete forever
+                    </button>
+                    <button
+                      onClick={() => setConfirmDelete(false)}
+                      className="flex-1 text-xs font-bold bg-ink/5 text-ink/60 py-3 rounded-xl hover:bg-ink/10 transition-colors"
+                    >
+                      Cancel
+                    </button>
                   </div>
                 </div>
               ) : (
@@ -222,8 +260,10 @@ const Settings = ({ open, onOpenChange }: Props) => {
                   >
                     <LogOut className="h-4 w-4" /> {isLoggingOut ? "Signing out..." : "Sign out"}
                   </button>
-                  <button onClick={() => setConfirmDelete(true)}
-                    className="w-full text-xs font-bold text-print-red/40 hover:text-print-red transition-colors py-2">
+                  <button
+                    onClick={() => setConfirmDelete(true)}
+                    className="w-full text-xs font-bold text-print-red/40 hover:text-print-red transition-colors py-2"
+                  >
                     Delete account
                   </button>
                 </div>
@@ -272,8 +312,12 @@ const EdSettings = ({ open, onOpenChange }: Props) => {
                 SETTINGS
               </DialogTitle>
               <div className="text-right hidden sm:block">
-                <span className="font-mono-display text-[10px] uppercase tracking-[0.4em] text-ink/40 block">Vol. 01</span>
-                <span className="font-mono-display text-[10px] uppercase tracking-[0.4em] text-ink/40 block">No. 24</span>
+                <span className="font-mono-display text-[10px] uppercase tracking-[0.4em] text-ink/40 block">
+                  Vol. 01
+                </span>
+                <span className="font-mono-display text-[10px] uppercase tracking-[0.4em] text-ink/40 block">
+                  No. 24
+                </span>
               </div>
             </div>
             <div className="flex items-center justify-between mt-6 pt-4 border-t-2 border-ink/10 font-mono-display text-[10px] uppercase tracking-[0.3em] text-ink/60">
@@ -289,14 +333,20 @@ const EdSettings = ({ open, onOpenChange }: Props) => {
             <div className="md:col-span-7 space-y-12">
               {/* Subscription */}
               <EdSection label="I. Subscription Status">
-                <div className={cn(
-                  "border-2 p-6 space-y-6 relative overflow-hidden",
-                  isPremium ? "border-ink bg-paper-deep/10" : "border-ink/20"
-                )}>
+                <div
+                  className={cn(
+                    "border-2 p-6 space-y-6 relative overflow-hidden",
+                    isPremium ? "border-ink bg-paper-deep/10" : "border-ink/20",
+                  )}
+                >
                   <div className="flex items-start justify-between relative z-10">
                     <div>
-                      <div className="font-mono-display text-[9px] uppercase tracking-[0.3em] text-ink/40 mb-2">Current Tier</div>
-                      <div className="font-editorial italic text-3xl text-ink leading-none">{MOCK.subscriptionPlan}</div>
+                      <div className="font-mono-display text-[9px] uppercase tracking-[0.3em] text-ink/40 mb-2">
+                        Current Tier
+                      </div>
+                      <div className="font-editorial italic text-3xl text-ink leading-none">
+                        {MOCK.subscriptionPlan}
+                      </div>
                     </div>
                     {!isPremium && (
                       <button className="border-2 border-ink bg-ink text-paper px-4 py-2 font-mono-display text-[10px] uppercase tracking-[0.2em] hover:bg-paper hover:text-ink transition-colors">
@@ -304,7 +354,7 @@ const EdSettings = ({ open, onOpenChange }: Props) => {
                       </button>
                     )}
                   </div>
-                  
+
                   {isPremium && (
                     <div className="space-y-3 pt-4 border-t border-ink/10 relative z-10">
                       <div className="flex justify-between font-mono-display text-[9px] uppercase tracking-[0.3em] text-ink/60">
@@ -332,8 +382,18 @@ const EdSettings = ({ open, onOpenChange }: Props) => {
               <EdSection label="II. Interface & Typography">
                 <div className="space-y-6">
                   <div className="grid grid-cols-2 gap-0 border-2 border-ink">
-                    <SkinPreviewButton skin="editorial" active={version === "editorial"} onClick={() => handleVersionSwitch("editorial")} framed />
-                    <SkinPreviewButton skin="modern" active={version === "modern"} onClick={() => handleVersionSwitch("modern")} framed />
+                    <SkinPreviewButton
+                      skin="editorial"
+                      active={version === "editorial"}
+                      onClick={() => handleVersionSwitch("editorial")}
+                      framed
+                    />
+                    <SkinPreviewButton
+                      skin="modern"
+                      active={version === "modern"}
+                      onClick={() => handleVersionSwitch("modern")}
+                      framed
+                    />
                   </div>
                   <div className="pt-4 border-t border-ink/10">
                     <ThemeToggle variant="editorial" />
@@ -347,12 +407,20 @@ const EdSettings = ({ open, onOpenChange }: Props) => {
               <EdSection label="III. Notifications">
                 <div className="space-y-2">
                   <EdRow label="MASTER SWITCH">
-                    <EdCheckbox on={!!profile?.notificationsEnabled} disabled={!profile}
-                      onChange={(v) => updateProfile({ notificationsEnabled: v } as Partial<Profile>)} />
+                    <EdCheckbox
+                      on={!!profile?.notificationsEnabled}
+                      disabled={!profile}
+                      onChange={(v) =>
+                        updateProfile({ notificationsEnabled: v } as Partial<Profile>)
+                      }
+                    />
                   </EdRow>
                   <EdRow label="EMAIL RECEIPTS">
-                    <EdCheckbox on={!!profile?.emailReceipts} disabled={!profile}
-                      onChange={(v) => updateProfile({ emailReceipts: v } as Partial<Profile>)} />
+                    <EdCheckbox
+                      on={!!profile?.emailReceipts}
+                      disabled={!profile}
+                      onChange={(v) => updateProfile({ emailReceipts: v } as Partial<Profile>)}
+                    />
                   </EdRow>
                 </div>
               </EdSection>
@@ -364,13 +432,17 @@ const EdSettings = ({ open, onOpenChange }: Props) => {
                     <span className="font-mono-display text-[10px] uppercase tracking-[0.25em] flex items-center gap-3">
                       <KeyRound className="h-4 w-4" /> Change password
                     </span>
-                    <span className="font-mono-display text-xs group-hover:translate-x-1 transition-transform">→</span>
+                    <span className="font-mono-display text-xs group-hover:translate-x-1 transition-transform">
+                      →
+                    </span>
                   </button>
                   <button className="w-full flex items-center justify-between border-2 border-ink px-4 py-4 hover:bg-ink hover:text-paper transition-all group">
                     <span className="font-mono-display text-[10px] uppercase tracking-[0.25em] flex items-center gap-3">
                       <LogOut className="h-4 w-4" /> Global Sign out
                     </span>
-                    <span className="font-mono-display text-xs group-hover:translate-x-1 transition-transform">→</span>
+                    <span className="font-mono-display text-xs group-hover:translate-x-1 transition-transform">
+                      →
+                    </span>
                   </button>
                 </div>
               </EdSection>
@@ -387,26 +459,35 @@ const EdSettings = ({ open, onOpenChange }: Props) => {
               >
                 <LogOut className="h-4 w-4" /> {isLoggingOut ? "SIGNING OUT…" : "TERMINATE SESSION"}
               </button>
-              
+
               {confirmDelete ? (
                 <div className="flex-[1.5] border-2 border-print-red p-6 space-y-4 bg-print-red/5 animate-in fade-in">
                   <p className="font-mono-display text-[10px] uppercase tracking-[0.2em] text-print-red leading-relaxed font-bold">
                     WARNING: Permanent data destruction protocol will be initiated.
                   </p>
                   <div className="flex gap-4">
-                    <button onClick={() => { toast.error("Account deletion requested"); setConfirmDelete(false); }}
-                      className="flex-1 border-2 border-print-red bg-print-red text-paper py-3 font-mono-display text-[10px] uppercase tracking-[0.2em] hover:opacity-90 transition-opacity">
+                    <button
+                      onClick={() => {
+                        toast.error("Account deletion requested");
+                        setConfirmDelete(false);
+                      }}
+                      className="flex-1 border-2 border-print-red bg-print-red text-paper py-3 font-mono-display text-[10px] uppercase tracking-[0.2em] hover:opacity-90 transition-opacity"
+                    >
                       CONFIRM DELETION
                     </button>
-                    <button onClick={() => setConfirmDelete(false)}
-                      className="flex-1 border-2 border-ink py-3 font-mono-display text-[10px] uppercase tracking-[0.2em] hover:bg-ink hover:text-paper transition-colors">
+                    <button
+                      onClick={() => setConfirmDelete(false)}
+                      className="flex-1 border-2 border-ink py-3 font-mono-display text-[10px] uppercase tracking-[0.2em] hover:bg-ink hover:text-paper transition-colors"
+                    >
                       ABORT
                     </button>
                   </div>
                 </div>
               ) : (
-                <button onClick={() => setConfirmDelete(true)}
-                  className="flex-1 border-2 border-print-red text-print-red py-4 font-mono-display text-[11px] uppercase tracking-[0.3em] hover:bg-print-red hover:text-paper transition-colors">
+                <button
+                  onClick={() => setConfirmDelete(true)}
+                  className="flex-1 border-2 border-print-red text-print-red py-4 font-mono-display text-[11px] uppercase tracking-[0.3em] hover:bg-print-red hover:text-paper transition-colors"
+                >
                   DELETE ACCOUNT
                 </button>
               )}
@@ -424,7 +505,10 @@ const EdSettings = ({ open, onOpenChange }: Props) => {
 /* --------------------------- Skin preview buttons ------------------------- */
 
 const SkinPreviewButton = ({
-  skin, active, onClick, framed = false,
+  skin,
+  active,
+  onClick,
+  framed = false,
 }: {
   skin: "modern" | "editorial";
   active: boolean;
@@ -442,13 +526,17 @@ const SkinPreviewButton = ({
           framed ? "" : "border border-ink/10",
           active
             ? "ring-2 ring-print-red shadow-[0_12px_24px_-12px_hsl(var(--print-red)/0.5)]"
-            : "hover:border-ink/25"
+            : "hover:border-ink/25",
         )}
       >
         <span className="h-8 w-8 rounded-xl bg-gradient-to-br from-print-orange to-print-red shadow-sm group-hover:scale-110 transition-transform" />
-        <span className="font-modern-display text-base font-bold text-ink leading-tight mt-1">Modern</span>
+        <span className="font-modern-display text-base font-bold text-ink leading-tight mt-1">
+          Modern
+        </span>
         <span className="text-[10px] text-ink/40 font-medium">Fluid & Vibrant</span>
-        {active && <span className="absolute top-3 right-3 h-2 w-2 rounded-full bg-print-red animate-pulse" />}
+        {active && (
+          <span className="absolute top-3 right-3 h-2 w-2 rounded-full bg-print-red animate-pulse" />
+        )}
       </button>
     );
   }
@@ -459,14 +547,24 @@ const SkinPreviewButton = ({
       className={cn(
         "relative flex flex-col items-start gap-2 p-4 text-left transition-all group",
         framed ? "border-l-2 border-ink first:border-l-0" : "border-2 border-ink rounded-none",
-        active ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-ink/[0.04]"
+        active ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-ink/[0.04]",
       )}
     >
-      <span className={cn("font-mono-display text-[9px] uppercase tracking-[0.4em]", active ? "text-paper/50" : "text-ink/40")}>
+      <span
+        className={cn(
+          "font-mono-display text-[9px] uppercase tracking-[0.4em]",
+          active ? "text-paper/50" : "text-ink/40",
+        )}
+      >
         Style E
       </span>
       <span className="font-editorial text-2xl leading-none tracking-tight mt-1">EDITORIAL</span>
-      <span className={cn("font-mono-display text-[9px] uppercase tracking-[0.3em] mt-1", active ? "text-paper/50" : "text-ink/40")}>
+      <span
+        className={cn(
+          "font-mono-display text-[9px] uppercase tracking-[0.3em] mt-1",
+          active ? "text-paper/50" : "text-ink/40",
+        )}
+      >
         Serif · Print
       </span>
     </button>
@@ -475,7 +573,15 @@ const SkinPreviewButton = ({
 
 /* --------------------------------- atoms --------------------------------- */
 
-const Section = ({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) => (
+const Section = ({
+  icon,
+  label,
+  children,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  children: React.ReactNode;
+}) => (
   <section className="space-y-4">
     <h3 className="text-[10px] uppercase tracking-[0.2em] text-ink/40 flex items-center gap-3 font-black">
       <span className="opacity-50">{icon}</span>
@@ -485,58 +591,90 @@ const Section = ({ icon, label, children }: { icon: React.ReactNode; label: stri
   </section>
 );
 
-const Row = ({ label, children, border }: { label: string; children: React.ReactNode; border?: boolean }) => (
-  <div className={cn(
-    "flex items-center justify-between px-5 py-4 transition-colors hover:bg-ink/[0.01]",
-    border && "border-b border-ink/5"
-  )}>
+const Row = ({
+  label,
+  children,
+  border,
+}: {
+  label: string;
+  children: React.ReactNode;
+  border?: boolean;
+}) => (
+  <div
+    className={cn(
+      "flex items-center justify-between px-5 py-4 transition-colors hover:bg-ink/[0.01]",
+      border && "border-b border-ink/5",
+    )}
+  >
     <span className="text-sm font-medium text-ink/70">{label}</span>
     {children}
   </div>
 );
 
 const Toggle = ({
-  on, onChange, disabled,
-}: { on: boolean; onChange: (v: boolean) => void; disabled?: boolean }) => (
+  on,
+  onChange,
+  disabled,
+}: {
+  on: boolean;
+  onChange: (v: boolean) => void;
+  disabled?: boolean;
+}) => (
   <button
     onClick={() => onChange(!on)}
     disabled={disabled}
     className={cn(
       "w-11 h-6 rounded-full relative transition-all duration-300 disabled:opacity-50 shrink-0",
-      on ? "bg-gradient-to-br from-print-red to-print-orange shadow-[0_4px_12px_-4px_hsl(var(--print-red)/0.4)]" : "bg-ink/10"
+      on
+        ? "bg-gradient-to-br from-print-red to-print-orange shadow-[0_4px_12px_-4px_hsl(var(--print-red)/0.4)]"
+        : "bg-ink/10",
     )}
     aria-pressed={on}
   >
-    <span className={cn(
-      "absolute top-1 h-4 w-4 rounded-full bg-paper shadow-sm transition-all duration-300 ease-out",
-      on ? "left-6" : "left-1"
-    )} />
+    <span
+      className={cn(
+        "absolute top-1 h-4 w-4 rounded-full bg-paper shadow-sm transition-all duration-300 ease-out",
+        on ? "left-6" : "left-1",
+      )}
+    />
   </button>
 );
 
 const EdSection = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <section className="space-y-4">
-    <h3 className="font-mono-display text-[10px] uppercase tracking-[0.4em] text-ink font-bold border-b border-ink/10 pb-2">{label}</h3>
+    <h3 className="font-mono-display text-[10px] uppercase tracking-[0.4em] text-ink font-bold border-b border-ink/10 pb-2">
+      {label}
+    </h3>
     <div className="space-y-4">{children}</div>
   </section>
 );
 
 const EdRow = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div className="flex items-center justify-between border-b border-ink/10 py-3 group hover:bg-ink/[0.02] transition-colors px-1">
-    <span className="font-mono-display text-[10px] uppercase tracking-[0.3em] text-ink/70 group-hover:text-ink transition-colors">{label}</span>
+    <span className="font-mono-display text-[10px] uppercase tracking-[0.3em] text-ink/70 group-hover:text-ink transition-colors">
+      {label}
+    </span>
     {children}
   </div>
 );
 
 const EdCheckbox = ({
-  on, onChange, disabled,
-}: { on: boolean; onChange: (v: boolean) => void; disabled?: boolean }) => (
+  on,
+  onChange,
+  disabled,
+}: {
+  on: boolean;
+  onChange: (v: boolean) => void;
+  disabled?: boolean;
+}) => (
   <button
     onClick={() => onChange(!on)}
     disabled={disabled}
     className={cn(
       "font-mono-display text-xs border-2 px-2 py-1 transition-all disabled:opacity-50",
-      on ? "bg-ink text-paper border-ink" : "border-ink/20 hover:border-ink text-ink/40 hover:text-ink"
+      on
+        ? "bg-ink text-paper border-ink"
+        : "border-ink/20 hover:border-ink text-ink/40 hover:text-ink",
     )}
     aria-pressed={on}
   >

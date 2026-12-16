@@ -31,14 +31,22 @@ const VendorEarnings = () => {
   const isLoading = meLoading || profileLoading || earningsLoading;
 
   const rows = useMemo(() => earnings?.perService ?? [], [earnings]);
-  const totals = earnings?.totals ?? { grossNaira: 0, codesIssued: 0, codesUsed: 0, codesActive: 0 };
+  const totals = earnings?.totals ?? {
+    grossNaira: 0,
+    codesIssued: 0,
+    codesUsed: 0,
+    codesActive: 0,
+  };
 
   const displayName = profileData?.name || me?.vendor?.businessName || "Vendor";
 
   const exportCsv = () => {
     const header = "service,price,codesIssued,codesUsed,codesActive,gross\n";
     const body = rows
-      .map((r) => `"${r.name}",${r.priceNaira},${r.codesIssued},${r.codesUsed},${r.codesActive},${r.grossNaira}`)
+      .map(
+        (r) =>
+          `"${r.name}",${r.priceNaira},${r.codesIssued},${r.codesUsed},${r.codesActive},${r.grossNaira}`,
+      )
       .join("\n");
     const blob = new Blob([header + body], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
@@ -74,7 +82,9 @@ const VendorEarnings = () => {
     <div className="mx-auto max-w-7xl px-5 py-10 md:px-10 md:py-14">
       <div className="flex flex-col gap-2 border-b-2 border-ink pb-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="font-mono-display text-[11px] uppercase tracking-[0.25em] text-print-red">▍ {displayName}</p>
+          <p className="font-mono-display text-[11px] uppercase tracking-[0.25em] text-print-red">
+            ▍ {displayName}
+          </p>
           <h1 className="font-editorial mt-1 text-5xl font-semibold leading-none tracking-tight md:text-7xl">
             Payout ledger
           </h1>
@@ -86,8 +96,12 @@ const VendorEarnings = () => {
 
       <section className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
         <article className="border-2 border-ink bg-card p-5 shadow-[4px_4px_0_0_hsl(var(--ink))]">
-          <p className="font-mono-display text-[10px] uppercase tracking-[0.3em] text-ink/60">Gross redeemed</p>
-          <p className="font-editorial mt-3 text-4xl text-print-green">{formatNaira(totals.grossNaira)}</p>
+          <p className="font-mono-display text-[10px] uppercase tracking-[0.3em] text-ink/60">
+            Gross redeemed
+          </p>
+          <p className="font-editorial mt-3 text-4xl text-print-green">
+            {formatNaira(totals.grossNaira)}
+          </p>
           <button
             onClick={requestCashout}
             className="mt-4 inline-flex items-center gap-1.5 bg-print-green px-3 py-1.5 font-mono-display text-[11px] font-semibold uppercase tracking-wider text-paper transition-transform hover:-translate-y-0.5"
@@ -96,14 +110,18 @@ const VendorEarnings = () => {
           </button>
         </article>
         <article className="border-2 border-ink bg-card p-5 shadow-[4px_4px_0_0_hsl(var(--ink))]">
-          <p className="font-mono-display text-[10px] uppercase tracking-[0.3em] text-ink/60">Codes issued</p>
+          <p className="font-mono-display text-[10px] uppercase tracking-[0.3em] text-ink/60">
+            Codes issued
+          </p>
           <p className="font-editorial mt-3 text-4xl">{totals.codesIssued}</p>
           <p className="mt-4 font-mono-display text-[11px] uppercase tracking-wider text-ink/60">
             {totals.codesActive} active
           </p>
         </article>
         <article className="border-2 border-ink bg-card p-5 shadow-[4px_4px_0_0_hsl(var(--ink))]">
-          <p className="font-mono-display text-[10px] uppercase tracking-[0.3em] text-ink/60">Codes used</p>
+          <p className="font-mono-display text-[10px] uppercase tracking-[0.3em] text-ink/60">
+            Codes used
+          </p>
           <p className="font-editorial mt-3 text-4xl text-print-orange">{totals.codesUsed}</p>
           <p className="mt-4 font-mono-display text-[11px] uppercase tracking-wider text-ink/60">
             Lifetime redemptions
@@ -114,7 +132,9 @@ const VendorEarnings = () => {
       <section className="mt-12">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b-2 border-ink pb-2">
           <div>
-            <p className="font-mono-display text-[11px] uppercase tracking-[0.25em] text-print-red">▍ Per service</p>
+            <p className="font-mono-display text-[11px] uppercase tracking-[0.25em] text-print-red">
+              ▍ Per service
+            </p>
             <h2 className="font-editorial mt-1 text-3xl font-semibold tracking-tight md:text-4xl">
               Earnings breakdown
             </h2>
@@ -135,7 +155,10 @@ const VendorEarnings = () => {
         ) : (
           <ul className="divide-y-2 divide-ink border-2 border-ink bg-card">
             {rows.map((r) => (
-              <li key={r.serviceId} className="grid grid-cols-12 items-center gap-3 px-4 py-3 md:px-6">
+              <li
+                key={r.serviceId}
+                className="grid grid-cols-12 items-center gap-3 px-4 py-3 md:px-6"
+              >
                 <div className="col-span-12 md:col-span-5">
                   <p className="font-editorial text-base leading-tight">{r.name}</p>
                   <p className="font-mono-display text-[10px] uppercase tracking-wider text-ink/55">

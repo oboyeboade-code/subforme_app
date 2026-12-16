@@ -17,7 +17,7 @@ export type CodeStatus = "active" | "used" | "expired";
 
 export type Code = {
   id: string;
-  serviceId: string
+  serviceId: string;
   customerId: string;
 
   code: string;
@@ -28,11 +28,13 @@ export type Code = {
   status: CodeStatus;
 
   // optional populated relation (based on adaptCustomerFromCode)
-  userId?: string | {
-    _id: string;
-    email?: string;
-    phone?: string;
-  };
+  userId?:
+    | string
+    | {
+        _id: string;
+        email?: string;
+        phone?: string;
+      };
 };
 
 export type CodeRow = {

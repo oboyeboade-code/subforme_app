@@ -52,15 +52,7 @@ export const useRoleRedirect = (
       }
       return;
     }
-  }, [
-    role,
-    isLoading,
-    isError,
-    navigate,
-    options.redirectPath,
-    options.allowedRoles,
-    useModern,
-  ]);
+  }, [role, isLoading, isError, navigate, options.redirectPath, options.allowedRoles, useModern]);
 
   return {
     isLoading,

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap");
 
 @import "tailwindcss" source(none);
 @source "../src";
@@ -166,7 +166,7 @@
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
     font-feature-settings: "ss01", "cv11";
   }
 
@@ -182,12 +182,12 @@
   }
 
   .font-editorial {
-    font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+    font-family: "Newsreader", Georgia, "Times New Roman", serif;
     letter-spacing: -0.01em;
   }
 
   .font-mono-display {
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
   }
 
   .paper-grid {
@@ -196,48 +196,70 @@
   }
 
   .font-brutal {
-    font-family: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-family: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
     font-feature-settings: "ss01", "cv11";
     letter-spacing: -0.02em;
   }
   .font-brutal-mono {
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
   }
 
-  .shadow-brutal      { box-shadow: 6px 6px 0 0 hsl(var(--ink)); }
-  .shadow-brutal-sm   { box-shadow: 4px 4px 0 0 hsl(var(--ink)); }
-  .shadow-brutal-lg   { box-shadow: 10px 10px 0 0 hsl(var(--ink)); }
-  .shadow-brutal-red    { box-shadow: 6px 6px 0 0 hsl(var(--print-red)); }
-  .shadow-brutal-orange { box-shadow: 6px 6px 0 0 hsl(var(--print-orange)); }
-  .shadow-brutal-green  { box-shadow: 6px 6px 0 0 hsl(var(--print-green)); }
+  .shadow-brutal {
+    box-shadow: 6px 6px 0 0 hsl(var(--ink));
+  }
+  .shadow-brutal-sm {
+    box-shadow: 4px 4px 0 0 hsl(var(--ink));
+  }
+  .shadow-brutal-lg {
+    box-shadow: 10px 10px 0 0 hsl(var(--ink));
+  }
+  .shadow-brutal-red {
+    box-shadow: 6px 6px 0 0 hsl(var(--print-red));
+  }
+  .shadow-brutal-orange {
+    box-shadow: 6px 6px 0 0 hsl(var(--print-orange));
+  }
+  .shadow-brutal-green {
+    box-shadow: 6px 6px 0 0 hsl(var(--print-green));
+  }
 
-  .brutal-press { transition: all 150ms; }
-  .brutal-press:hover  { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 0 hsl(var(--ink)); }
-  .brutal-press:active { transform: translate(2px,  2px);  box-shadow: 2px 2px 0 0 hsl(var(--ink)); }
+  .brutal-press {
+    transition: all 150ms;
+  }
+  .brutal-press:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 0 hsl(var(--ink));
+  }
+  .brutal-press:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 0 hsl(var(--ink));
+  }
 
   .font-modern {
-    font-family: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-family: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
     letter-spacing: -0.018em;
   }
   .font-modern-display {
-    font-family: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-family: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
     letter-spacing: -0.04em;
     font-weight: 600;
   }
 
   .modern-bg {
     background:
-      radial-gradient(1200px 600px at 88% -8%,  hsl(var(--print-orange) / 0.20), transparent 60%),
-      radial-gradient(900px 520px at -8% 6%,    hsl(var(--print-red)    / 0.12), transparent 55%),
-      radial-gradient(700px 400px at 50% 110%,  hsl(var(--print-green)  / 0.08), transparent 60%),
+      radial-gradient(1200px 600px at 88% -8%, hsl(var(--print-orange) / 0.2), transparent 60%),
+      radial-gradient(900px 520px at -8% 6%, hsl(var(--print-red) / 0.12), transparent 55%),
+      radial-gradient(700px 400px at 50% 110%, hsl(var(--print-green) / 0.08), transparent 60%),
       hsl(var(--paper));
   }
 
   .modern-grad-text {
-    background: linear-gradient(110deg,
-      hsl(var(--print-red))    10%,
+    background: linear-gradient(
+      110deg,
+      hsl(var(--print-red)) 10%,
       hsl(var(--print-orange)) 55%,
-      hsl(var(--print-green)) 110%);
+      hsl(var(--print-green)) 110%
+    );
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -248,21 +270,26 @@
     border: 1px solid hsl(var(--ink) / 0.08);
     border-radius: 18px;
     box-shadow:
-      0 1px 0   hsl(var(--ink) / 0.04),
+      0 1px 0 hsl(var(--ink) / 0.04),
       0 8px 24px -12px hsl(var(--ink) / 0.18);
-    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease,
+      border-color 0.25s ease;
   }
   .modern-card:hover {
     transform: translateY(-2px);
     box-shadow:
-      0 1px 0   hsl(var(--ink) / 0.04),
+      0 1px 0 hsl(var(--ink) / 0.04),
       0 20px 44px -18px hsl(var(--ink) / 0.28);
     border-color: hsl(var(--ink) / 0.16);
   }
 
   .modern-pill {
-    display: inline-flex; align-items: center; gap: .5rem;
-    padding: .35rem .8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.8rem;
     border-radius: 999px;
     border: 1px solid hsl(var(--ink) / 0.12);
     background: hsl(var(--card) / 0.7);
@@ -277,26 +304,40 @@
     background: linear-gradient(135deg, hsl(var(--print-red)), hsl(var(--print-orange)));
     color: hsl(var(--paper));
     border-radius: 999px;
-    padding: .85rem 1.4rem;
+    padding: 0.85rem 1.4rem;
     font-weight: 600;
     box-shadow:
       0 1px 0 hsl(var(--paper) / 0.25) inset,
       0 10px 24px -10px hsl(var(--print-red) / 0.55);
-    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      filter 0.2s ease;
   }
-  .modern-btn-primary:hover  { transform: translateY(-1px); filter: brightness(1.06); }
-  .modern-btn-primary:active { transform: translateY(0);    filter: brightness(0.98); }
+  .modern-btn-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+  .modern-btn-primary:active {
+    transform: translateY(0);
+    filter: brightness(0.98);
+  }
 
   .modern-btn-ghost {
     border-radius: 999px;
-    padding: .85rem 1.4rem;
+    padding: 0.85rem 1.4rem;
     font-weight: 500;
     color: hsl(var(--ink));
     border: 1px solid hsl(var(--ink) / 0.14);
     background: hsl(var(--card) / 0.6);
-    transition: background .2s ease, border-color .2s ease;
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease;
   }
-  .modern-btn-ghost:hover { background: hsl(var(--card)); border-color: hsl(var(--ink) / 0.3); }
+  .modern-btn-ghost:hover {
+    background: hsl(var(--card));
+    border-color: hsl(var(--ink) / 0.3);
+  }
 
   .modern-divider {
     height: 1px;
@@ -305,7 +346,7 @@
 
   .brutal-grid {
     background-image:
-      linear-gradient(to right,  hsl(var(--ink) / 0.07) 1px, transparent 1px),
+      linear-gradient(to right, hsl(var(--ink) / 0.07) 1px, transparent 1px),
       linear-gradient(to bottom, hsl(var(--ink) / 0.07) 1px, transparent 1px);
     background-size: 48px 48px;
   }

@@ -20,7 +20,7 @@ export function GuestLoginFab({
   onAdmin,
   onVendor,
   onCustomer,
-  onSuperAdmin
+  onSuperAdmin,
 }: GuestLoginFabProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -42,7 +42,7 @@ export function GuestLoginFab({
 
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleEscapeKey);
-    
+
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleEscapeKey);
@@ -60,7 +60,7 @@ export function GuestLoginFab({
         ref={containerRef}
         className={cn(
           "fixed z-50 flex flex-col sm:flex-row items-end sm:items-center justify-end",
-          "bottom-28 right-4 sm:right-8" // Respect the original bottom-28 positioning
+          "bottom-28 right-4 sm:right-8", // Respect the original bottom-28 positioning
         )}
         role="region"
         aria-label="Demo login options"
@@ -73,15 +73,17 @@ export function GuestLoginFab({
             "bg-white/30 backdrop-blur-xl backdrop-saturate-150",
             "transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
             "rounded-[24px] sm:rounded-full mb-3 sm:mb-0",
-            isOpen 
-              ? "opacity-100 translate-y-0 sm:translate-x-0 scale-100 sm:w-auto w-56 p-2 sm:pr-20" 
-              : "opacity-0 translate-y-10 sm:translate-y-0 sm:translate-x-10 scale-95 w-0 h-0 sm:h-auto pointer-events-none"
+            isOpen
+              ? "opacity-100 translate-y-0 sm:translate-x-0 scale-100 sm:w-auto w-56 p-2 sm:pr-20"
+              : "opacity-0 translate-y-10 sm:translate-y-0 sm:translate-x-10 scale-95 w-0 h-0 sm:h-auto pointer-events-none",
           )}
         >
-          <div className={cn(
-            "grid grid-cols-1 sm:flex sm:flex-row w-full gap-2 transition-all duration-300",
-            isOpen ? "opacity-100 delay-200" : "opacity-0"
-          )}>
+          <div
+            className={cn(
+              "grid grid-cols-1 sm:flex sm:flex-row w-full gap-2 transition-all duration-300",
+              isOpen ? "opacity-100 delay-200" : "opacity-0",
+            )}
+          >
             <DemoLoginButton
               icon={<UserRound className="h-4 w-4" />}
               label="Customer"
@@ -124,7 +126,7 @@ export function GuestLoginFab({
                 "border border-white/50 bg-white/40 backdrop-blur-xl backdrop-saturate-150",
                 "shadow-xl transition-all duration-300",
                 "hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed",
-                "sm:absolute sm:right-0 z-10"
+                "sm:absolute sm:right-0 z-10",
               )}
             >
               {!isOpen && !disabled && (
@@ -135,7 +137,10 @@ export function GuestLoginFab({
               </div>
             </button>
           </TooltipTrigger>
-          <TooltipContent side="left" className="hidden sm:block bg-popover text-popover-foreground border-none shadow-md">
+          <TooltipContent
+            side="left"
+            className="hidden sm:block bg-popover text-popover-foreground border-none shadow-md"
+          >
             <p className="text-xs font-medium">Quick Demo Login</p>
           </TooltipContent>
         </Tooltip>
@@ -161,7 +166,7 @@ const DemoLoginButton = ({ icon, label, onClick, disabled }: DemoLoginButtonProp
       "rounded-[18px] sm:rounded-full border border-white/50 bg-white/50",
       "text-sm font-semibold text-foreground/90",
       "transition-all duration-200 hover:bg-white/80 active:scale-[0.97]",
-      "disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+      "disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap",
     )}
   >
     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/60 text-primary shadow-sm group-hover:scale-110 transition-transform duration-200">

@@ -14,13 +14,21 @@ export interface PopulatedVendorBusiness {
 
 export type VendorBusinessRef = PopulatedRef<PopulatedVendorBusiness>;
 
-export function getVendorBusinessName(vendor: VendorBusinessRef, fallback = "Unknown Vendor"): string {
+export function getVendorBusinessName(
+  vendor: VendorBusinessRef,
+  fallback = "Unknown Vendor",
+): string {
   if (vendor && typeof vendor === "object" && "businessName" in vendor && vendor.businessName) {
     return vendor.businessName;
   }
   return fallback;
 }
-import { ApiResponse, buildQueryString, type AdminListParams, type PaginatedResult } from "./client";
+import {
+  ApiResponse,
+  buildQueryString,
+  type AdminListParams,
+  type PaginatedResult,
+} from "./client";
 import { api } from "./client";
 import { type AdminService } from "./admin.api";
 
@@ -99,11 +107,15 @@ export const serviceApi = {
     return api.get<{ subscriptions: CustomerSubscription[] }>("/api/subscriptions");
   },
 
-  getAllServicesAdmin(params?: AdminListParams): Promise<ApiResponse<PaginatedResult<AdminService>>> {
+  getAllServicesAdmin(
+    params?: AdminListParams,
+  ): Promise<ApiResponse<PaginatedResult<AdminService>>> {
     return api.get<PaginatedResult<AdminService>>(`/api/admin/services${buildQueryString(params)}`);
   },
 
-  createService(payload: Partial<Omit<IService, "vendorBusinessId">> & { vendorBusinessId?: string }): Promise<ApiResponse<Service>> {
+  createService(
+    payload: Partial<Omit<IService, "vendorBusinessId">> & { vendorBusinessId?: string },
+  ): Promise<ApiResponse<Service>> {
     return api.post<Service>("/api/admin/services", payload);
   },
 

@@ -45,7 +45,7 @@ const calcLevel = (spend: number, subs: number, streak: number) => {
   const prevLevelXp = Math.pow(level, 2) * 10;
   const progress = Math.min(100, ((xp - prevLevelXp) / (nextLevelXp - prevLevelXp)) * 100);
   const titles = ["Newcomer", "Explorer", "Regular", "Enthusiast", "Veteran", "Champion", "Legend"];
-  const title = titles[Math.min(level - 1, titles.length - 1)]?? "Legend";
+  const title = titles[Math.min(level - 1, titles.length - 1)] ?? "Legend";
   return { xp, level, progress, title };
 };
 
@@ -104,10 +104,10 @@ function useProfileForm(open: boolean) {
         setLoading(true);
         const response = await userApi.getProfile();
         const p: Profile = response.data;
-        setName(p.name?? "");
-        setEmail(p.email?? "");
-        setPhone(p.phone?? MOCK.phone);
-        setTimezone(p.timezone?? MOCK.timezone);
+        setName(p.name ?? "");
+        setEmail(p.email ?? "");
+        setPhone(p.phone ?? MOCK.phone);
+        setTimezone(p.timezone ?? MOCK.timezone);
       } catch {
         toast.error("Failed to load profile");
       } finally {
@@ -118,7 +118,7 @@ function useProfileForm(open: boolean) {
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() ||!email.trim()) {
+    if (!name.trim() || !email.trim()) {
       toast.error("Name and email are required");
       return;
     }
@@ -144,14 +144,33 @@ function useProfileForm(open: boolean) {
     year: "numeric",
   });
 
-  return { name, setName, email, setEmail, phone, setPhone, timezone, setTimezone, loading, saving, save, level, memberSince };
+  return {
+    name,
+    setName,
+    email,
+    setEmail,
+    phone,
+    setPhone,
+    timezone,
+    setTimezone,
+    loading,
+    saving,
+    save,
+    level,
+    memberSince,
+  };
 }
 
 /* ============================== MODERN VARIANT ================================ */
 
 export const ModernProfile = ({ open, onOpenChange }: Props) => {
   const f = useProfileForm(open);
-  const initials = (f.name || "U").split(" ").map((s) => s[0]).slice(0, 2).join("").toUpperCase();
+  const initials = (f.name || "U")
+    .split(" ")
+    .map((s) => s[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -176,23 +195,38 @@ export const ModernProfile = ({ open, onOpenChange }: Props) => {
               </div>
             </div>
             <div className="mt-4 h-1.5 w-full bg-muted rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-print-orange to-print-red transition-all" style={{ width: `${f.level.progress}%` }} />
+              <div
+                className="h-full bg-gradient-to-r from-print-orange to-print-red transition-all"
+                style={{ width: `${f.level.progress}%` }}
+              />
             </div>
           </DialogHeader>
         </div>
 
         <div className="p-5 sm:p-6 space-y-6 overflow-y-auto flex-1 modern-bg">
-          {f.loading? (
-            <div className="py-8 text-center text-sm text-muted-foreground font-modern">Loading…</div>
+          {f.loading ? (
+            <div className="py-8 text-center text-sm text-muted-foreground font-modern">
+              Loading…
+            </div>
           ) : (
             <form onSubmit={f.save} className="space-y-6" id="modern-profile-form">
               <ModernSection icon={<UserIcon className="h-3.5 w-3.5" />} label="Identity">
                 <ModernField label="Full name">
-                  <input value={f.name} onChange={(e) => f.setName(e.target.value)} className={modernInput} placeholder="Full name" />
+                  <input
+                    value={f.name}
+                    onChange={(e) => f.setName(e.target.value)}
+                    className={modernInput}
+                    placeholder="Full name"
+                  />
                 </ModernField>
                 <ModernField label="Email" icon={<Mail className="h-3.5 w-3.5" />}>
                   <div className="flex items-center gap-2">
-                    <input type="email" value={f.email} onChange={(e) => f.setEmail(e.target.value)} className={modernInput} />
+                    <input
+                      type="email"
+                      value={f.email}
+                      onChange={(e) => f.setEmail(e.target.value)}
+                      className={modernInput}
+                    />
                     {MOCK.emailVerified && (
                       <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-print-green/10 text-print-green text- font-medium border border-print-green/20">
                         <BadgeCheck className="h-3 w-3" /> Verified
@@ -202,12 +236,22 @@ export const ModernProfile = ({ open, onOpenChange }: Props) => {
                 </ModernField>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <ModernField label="Phone" icon={<Phone className="h-3.5 w-3.5" />}>
-                    <input value={f.phone} onChange={(e) => f.setPhone(e.target.value)} className={modernInput} />
+                    <input
+                      value={f.phone}
+                      onChange={(e) => f.setPhone(e.target.value)}
+                      className={modernInput}
+                    />
                   </ModernField>
                   <ModernField label="Timezone" icon={<Globe2 className="h-3 w-3" />}>
-                    <select value={f.timezone} onChange={(e) => f.setTimezone(e.target.value)} className={modernInput}>
+                    <select
+                      value={f.timezone}
+                      onChange={(e) => f.setTimezone(e.target.value)}
+                      className={modernInput}
+                    >
                       {TIMEZONES.map((tz) => (
-                        <option key={tz} value={tz}>{tz}</option>
+                        <option key={tz} value={tz}>
+                          {tz}
+                        </option>
                       ))}
                     </select>
                   </ModernField>
@@ -217,12 +261,18 @@ export const ModernProfile = ({ open, onOpenChange }: Props) => {
               <ModernSection icon={<Calendar className="h-3.5 w-3.5" />} label="Account">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-xl border border-border bg-card p-3">
-                    <div className="text- uppercase tracking-wider text-muted-foreground font-medium">Member since</div>
+                    <div className="text- uppercase tracking-wider text-muted-foreground font-medium">
+                      Member since
+                    </div>
                     <div className="font-modern font-semibold mt-1">{f.memberSince}</div>
                   </div>
                   <div className="rounded-xl border border-border bg-card p-3">
-                    <div className="text- uppercase tracking-wider text-muted-foreground font-medium">Coins</div>
-                    <div className="font-modern font-semibold mt-1">{MOCK.coins.toLocaleString()}</div>
+                    <div className="text- uppercase tracking-wider text-muted-foreground font-medium">
+                      Coins
+                    </div>
+                    <div className="font-modern font-semibold mt-1">
+                      {MOCK.coins.toLocaleString()}
+                    </div>
                   </div>
                 </div>
               </ModernSection>
@@ -231,11 +281,21 @@ export const ModernProfile = ({ open, onOpenChange }: Props) => {
         </div>
 
         <div className="p-4 sm:p-5 border-t border-border bg-card/60 backdrop-blur-md shrink-0 flex gap-2">
-          <button type="button" onClick={() => onOpenChange(false)} disabled={f.saving} className="modern-btn-ghost flex-1 justify-center text-sm">
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            disabled={f.saving}
+            className="modern-btn-ghost flex-1 justify-center text-sm"
+          >
             Cancel
           </button>
-          <button type="submit" form="modern-profile-form" disabled={f.saving} className="modern-btn-primary flex-1 justify-center text-sm disabled:opacity-50">
-            {f.saving? "Saving…" : "Save changes"}
+          <button
+            type="submit"
+            form="modern-profile-form"
+            disabled={f.saving}
+            className="modern-btn-primary flex-1 justify-center text-sm disabled:opacity-50"
+          >
+            {f.saving ? "Saving…" : "Save changes"}
           </button>
         </div>
       </DialogContent>
@@ -246,7 +306,15 @@ export const ModernProfile = ({ open, onOpenChange }: Props) => {
 const modernInput =
   "w-full bg-background border border-border focus:border-ring focus:ring-2 focus:ring-ring/20 px-3.5 py-2.5 rounded-xl text-sm font-modern text-foreground outline-none transition-all placeholder:text-muted-foreground";
 
-const ModernSection = ({ icon, label, children }: { icon?: React.ReactNode; label: string; children: React.ReactNode }) => (
+const ModernSection = ({
+  icon,
+  label,
+  children,
+}: {
+  icon?: React.ReactNode;
+  label: string;
+  children: React.ReactNode;
+}) => (
   <section className="space-y-3">
     <h3 className="text- uppercase tracking-widest text-muted-foreground flex items-center gap-2 font-semibold font-modern">
       {icon} {label}
@@ -255,7 +323,15 @@ const ModernSection = ({ icon, label, children }: { icon?: React.ReactNode; labe
   </section>
 );
 
-const ModernField = ({ label, icon, children }: { label: string; icon?: React.ReactNode; children: React.ReactNode }) => (
+const ModernField = ({
+  label,
+  icon,
+  children,
+}: {
+  label: string;
+  icon?: React.ReactNode;
+  children: React.ReactNode;
+}) => (
   <label className="block space-y-1.5">
     <span className="text- font-medium text-muted-foreground flex items-center gap-1.5 font-modern">
       {icon} {label}
@@ -275,34 +351,63 @@ export const EditorialProfile = ({ open, onOpenChange }: Props) => {
         <div className="border-b-2 border-ink p-4 sm:p-5 bg-paper-deep/40 shrink-0">
           <DialogHeader className="space-y-0">
             <div className="flex items-baseline justify-between gap-3 min-w-0">
-              <DialogTitle className="font-editorial text-2xl sm:text-4xl tracking-[-0.02em] leading-none text-ink truncate">PROFILE</DialogTitle>
-              <span className="font-mono-display text- uppercase tracking-[0.3em] text-ink/60 shrink-0">Sec. P</span>
+              <DialogTitle className="font-editorial text-2xl sm:text-4xl tracking-[-0.02em] leading-none text-ink truncate">
+                PROFILE
+              </DialogTitle>
+              <span className="font-mono-display text- uppercase tracking-[0.3em] text-ink/60 shrink-0">
+                Sec. P
+              </span>
             </div>
           </DialogHeader>
         </div>
 
         <div className="p-4 sm:p-5 space-y-6 overflow-y-auto flex-1">
-          {f.loading? (
-            <div className="py-8 text-center font-mono-display text-sm text-muted-foreground">Loading profile…</div>
+          {f.loading ? (
+            <div className="py-8 text-center font-mono-display text-sm text-muted-foreground">
+              Loading profile…
+            </div>
           ) : (
             <form onSubmit={f.save} className="space-y-6" id="ed-profile-form">
               <EdSection label="§ Identity">
                 <EdField label="Full name">
-                  <input value={f.name} onChange={(e) => f.setName(e.target.value)} className={edInput} />
+                  <input
+                    value={f.name}
+                    onChange={(e) => f.setName(e.target.value)}
+                    className={edInput}
+                  />
                 </EdField>
                 <EdField label="Email">
                   <div className="flex items-center gap-2">
-                    <input type="email" value={f.email} onChange={(e) => f.setEmail(e.target.value)} className={edInput} />
-                    {MOCK.emailVerified && <span className="shrink-0 border-2 border-ink px-2 py-1 font-mono-display text- uppercase tracking-[0.25em] bg-ink text-paper">Verified</span>}
+                    <input
+                      type="email"
+                      value={f.email}
+                      onChange={(e) => f.setEmail(e.target.value)}
+                      className={edInput}
+                    />
+                    {MOCK.emailVerified && (
+                      <span className="shrink-0 border-2 border-ink px-2 py-1 font-mono-display text- uppercase tracking-[0.25em] bg-ink text-paper">
+                        Verified
+                      </span>
+                    )}
                   </div>
                 </EdField>
                 <EdField label="Phone">
-                  <input value={f.phone} onChange={(e) => f.setPhone(e.target.value)} className={edInput} />
+                  <input
+                    value={f.phone}
+                    onChange={(e) => f.setPhone(e.target.value)}
+                    className={edInput}
+                  />
                 </EdField>
                 <EdField label="Timezone">
-                  <select value={f.timezone} onChange={(e) => f.setTimezone(e.target.value)} className={edInput}>
+                  <select
+                    value={f.timezone}
+                    onChange={(e) => f.setTimezone(e.target.value)}
+                    className={edInput}
+                  >
                     {TIMEZONES.map((tz) => (
-                      <option key={tz} value={tz}>{tz}</option>
+                      <option key={tz} value={tz}>
+                        {tz}
+                      </option>
                     ))}
                   </select>
                 </EdField>
@@ -312,11 +417,21 @@ export const EditorialProfile = ({ open, onOpenChange }: Props) => {
         </div>
 
         <div className="border-t-2 border-ink p-4 shrink-0 flex gap-2 bg-paper-deep/30">
-          <button type="button" onClick={() => onOpenChange(false)} disabled={f.saving} className="flex-1 border-2 border-ink py-2 font-mono-display text-xs uppercase tracking-wider hover:bg-paper-deep disabled:opacity-50">
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            disabled={f.saving}
+            className="flex-1 border-2 border-ink py-2 font-mono-display text-xs uppercase tracking-wider hover:bg-paper-deep disabled:opacity-50"
+          >
             Cancel
           </button>
-          <button type="submit" form="ed-profile-form" disabled={f.saving} className="flex-1 border-2 border-ink bg-print-red text-primary-foreground py-2 font-mono-display text-xs uppercase tracking-wider hover:opacity-90 disabled:opacity-50">
-            {f.saving? "Saving…" : "Save"}
+          <button
+            type="submit"
+            form="ed-profile-form"
+            disabled={f.saving}
+            className="flex-1 border-2 border-ink bg-print-red text-primary-foreground py-2 font-mono-display text-xs uppercase tracking-wider hover:opacity-90 disabled:opacity-50"
+          >
+            {f.saving ? "Saving…" : "Save"}
           </button>
         </div>
       </DialogContent>
@@ -324,7 +439,8 @@ export const EditorialProfile = ({ open, onOpenChange }: Props) => {
   );
 };
 
-const edInput = "w-full border-2 border-ink bg-paper-deep px-3 py-2 font-mono-display text-sm outline-none focus:bg-paper";
+const edInput =
+  "w-full border-2 border-ink bg-paper-deep px-3 py-2 font-mono-display text-sm outline-none focus:bg-paper";
 const EdSection = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <section className="space-y-3">
     <h3 className="font-mono-display text- uppercase tracking-[0.3em] text-ink">{label}</h3>
@@ -333,7 +449,9 @@ const EdSection = ({ label, children }: { label: string; children: React.ReactNo
 );
 const EdField = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <label className="block">
-    <span className="font-mono-display text- uppercase tracking-[0.2em] text-muted-foreground mb-1 block">{label}</span>
+    <span className="font-mono-display text- uppercase tracking-[0.2em] text-muted-foreground mb-1 block">
+      {label}
+    </span>
     {children}
   </label>
 );

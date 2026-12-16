@@ -1,5 +1,16 @@
-import { Html, Head, Body, Container, Section, Text, Img, Button, Hr, Tailwind } from '@react-email/components';
-import * as React from 'react';
+import {
+  Html,
+  Head,
+  Body,
+  Container,
+  Section,
+  Text,
+  Img,
+  Button,
+  Hr,
+  Tailwind,
+} from "@react-email/components";
+import * as React from "react";
 
 interface VoucherRedemptionEmailProps {
   customerName?: string;
@@ -14,17 +25,17 @@ interface VoucherRedemptionEmailProps {
 
 const baseUrl = process.env.VERCEL_URL
   ? `https://${process.env.VERCEL_URL}`
-  : 'https://subforme.app'; // Replace with your actual app URL
+  : "https://subforme.app"; // Replace with your actual app URL
 
 export const VoucherRedemptionEmail = ({
-  customerName = 'Valued Customer',
-  voucherCode = 'VCH-XXXX-XXXX',
-  voucherValueNaira = '0.00',
-  coinsRedeemed = '0',
-  remainingCoins = '0',
-  validDays = '30',
-  redemptionId = 'N/A',
-  redemptionDate = 'N/A',
+  customerName = "Valued Customer",
+  voucherCode = "VCH-XXXX-XXXX",
+  voucherValueNaira = "0.00",
+  coinsRedeemed = "0",
+  remainingCoins = "0",
+  validDays = "30",
+  redemptionId = "N/A",
+  redemptionDate = "N/A",
 }: VoucherRedemptionEmailProps) => (
   <Html>
     <Head />
@@ -53,7 +64,8 @@ export const VoucherRedemptionEmail = ({
                 Your code is ready, {customerName}.
               </Text>
               <Text className="text-base leading-6 text-[#5b554a] mt-3 mb-0">
-                Success! You've successfully redeemed your coins for a voucher. Use the code below in the app to apply your discount or activate your service.
+                Success! You've successfully redeemed your coins for a voucher. Use the code below
+                in the app to apply your discount or activate your service.
               </Text>
             </Section>
 
@@ -114,11 +126,12 @@ export const VoucherRedemptionEmail = ({
             <Section className="px-10 pt-6 pb-2">
               <Section className="bg-[#f6f3ec] rounded-lg">
                 <Text className="p-5 text-sm leading-5 text-[#5b554a] m-0">
-                  <Text className="font-bold text-[#1a1a1a] inline">Need help?</Text> Reply to this email or visit our
+                  <Text className="font-bold text-[#1a1a1a] inline">Need help?</Text> Reply to this
+                  email or visit our
                   <a href={`${baseUrl}/help`} className="text-[#1a1a1a] underline">
                     help center
-                  </a>.
-                  Vouchers purchased with coins are non-refundable and tied to your account.
+                  </a>
+                  . Vouchers purchased with coins are non-refundable and tied to your account.
                 </Text>
               </Section>
             </Section>
@@ -129,8 +142,11 @@ export const VoucherRedemptionEmail = ({
                 SUBFORME
               </Text>
               <Text className="text-xs text-[#9a9485] mt-2 leading-normal m-0">
-                You're receiving this because you redeemed coins for a voucher on Subforme.<br />
-                © 2026 Subforme · <a href={`${baseUrl}/unsubscribe`} className="text-[#9a9485]">Unsubscribe</a>
+                You're receiving this because you redeemed coins for a voucher on Subforme.
+                <br />© 2026 Subforme ·{" "}
+                <a href={`${baseUrl}/unsubscribe`} className="text-[#9a9485]">
+                  Unsubscribe
+                </a>
               </Text>
             </Section>
           </Section>

@@ -43,7 +43,12 @@ const OVERVIEW_KEY = "/admin/overview";
 const overviewFetcher = () => adminApi.getOverview().then((r) => r.data);
 
 const ACTIVITY = [
-  { action: "System healthy", detail: "All services operational", time: "Just now", status: "active" as const },
+  {
+    action: "System healthy",
+    detail: "All services operational",
+    time: "Just now",
+    status: "active" as const,
+  },
 ];
 
 const fade = {
@@ -101,9 +106,24 @@ const AdminDashboard = () => {
   ];
 
   const actions = [
-    { label: "Add Provider", desc: "Register a new service provider", icon: Plus, to: "/admin/settings#create" },
-    { label: "Create Service", desc: "Add a new service offering", icon: Plus, to: "/admin/settings#create" },
-    { label: "Manage Catalog", desc: "Edit providers and services", icon: Pencil, to: "/admin/settings#modify" },
+    {
+      label: "Add Provider",
+      desc: "Register a new service provider",
+      icon: Plus,
+      to: "/admin/settings#create",
+    },
+    {
+      label: "Create Service",
+      desc: "Add a new service offering",
+      icon: Plus,
+      to: "/admin/settings#create",
+    },
+    {
+      label: "Manage Catalog",
+      desc: "Edit providers and services",
+      icon: Pencil,
+      to: "/admin/settings#modify",
+    },
   ];
 
   return (
@@ -146,14 +166,24 @@ const AdminDashboard = () => {
           </div>
         )}
         {!isLoading && error && (
-          <Alert type="error" title="Unable to load metrics" message="Refresh or check connection." />
+          <Alert
+            type="error"
+            title="Unable to load metrics"
+            message="Refresh or check connection."
+          />
         )}
         {!isLoading && !error && <StatStrip items={stats} />}
       </section>
 
       {/* Activity & quick actions */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <motion.div variants={fade} initial="hidden" animate="show" custom={0} className="lg:col-span-2">
+        <motion.div
+          variants={fade}
+          initial="hidden"
+          animate="show"
+          custom={0}
+          className="lg:col-span-2"
+        >
           <BentoCell>
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-3">
@@ -203,12 +233,18 @@ const AdminDashboard = () => {
                 className="w-full text-left p-4 border border-ink/10 rounded-[4px] hover:border-ink/30 hover:bg-ink/[0.02] transition-all group disabled:opacity-60"
               >
                 <div className="flex items-start gap-3">
-                  <RefreshCw className={"h-5 w-5 text-ink/60 mt-0.5 shrink-0 " + (refreshing ? "animate-spin" : "")} />
+                  <RefreshCw
+                    className={
+                      "h-5 w-5 text-ink/60 mt-0.5 shrink-0 " + (refreshing ? "animate-spin" : "")
+                    }
+                  />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-ink truncate">
                       {refreshing ? "Refreshing codes…" : "Refresh code status"}
                     </p>
-                    <p className="text-xs text-ink/55 mt-1">Update expirations and load new codes</p>
+                    <p className="text-xs text-ink/55 mt-1">
+                      Update expirations and load new codes
+                    </p>
                   </div>
                   <ArrowUpRight className="h-4 w-4 text-ink/25 group-hover:text-ink mt-1 transition shrink-0" />
                 </div>
@@ -241,7 +277,12 @@ const AdminDashboard = () => {
       {/* Cross-links to other workspaces */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {[
-          { to: "/admin/providers", label: "Providers", icon: Users, desc: "Vendor accounts & directory" },
+          {
+            to: "/admin/providers",
+            label: "Providers",
+            icon: Users,
+            desc: "Vendor accounts & directory",
+          },
           { to: "/admin/services", label: "Services", icon: Briefcase, desc: "Catalog & pricing" },
           { to: "/admin/codes", label: "Codes", icon: Ticket, desc: "Redemption ledger" },
         ].map((x, i) => (

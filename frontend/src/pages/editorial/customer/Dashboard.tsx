@@ -18,12 +18,7 @@ import {
 } from "lucide-react";
 import SettingsModal from "@/components/SettingsModal";
 import { EditorialProfile } from "@/components/ProfileModal";
-import {
-  userApi,
-  serviceApi,
-  type Profile,
-  type CustomerSubscription,
-} from "@/lib/api/";
+import { userApi, serviceApi, type Profile, type CustomerSubscription } from "@/lib/api/";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
@@ -40,8 +35,7 @@ const KEYS = {
 const fetchers = {
   [KEYS.PROFILE]: () => userApi.getProfile().then((res) => res.data),
   [KEYS.SERVICES]: () => serviceApi.listServices().then((res) => res.data.services),
-  [KEYS.MINE]: () =>
-    serviceApi.getSubscriptions().then((res) => res.data.subscriptions || []),
+  [KEYS.MINE]: () => serviceApi.getSubscriptions().then((res) => res.data.subscriptions || []),
 };
 
 const SWR_OPTS = { revalidateOnFocus: false } as const;
@@ -123,9 +117,7 @@ const Dashboard = () => {
     () => ({
       name: profileData?.name,
       email: profileData?.email,
-      joined: profileData?.createdAt
-        ? new Date(profileData.createdAt).toLocaleDateString()
-        : "",
+      joined: profileData?.createdAt ? new Date(profileData.createdAt).toLocaleDateString() : "",
     }),
     [profileData],
   );
@@ -133,8 +125,14 @@ const Dashboard = () => {
   const type = profileData?.subscriptionPlan;
   const subs = useMemo(() => subscriptionsData || [], [subscriptionsData]);
 
-  const active = useMemo(() => subs.filter((s: CustomerSubscription) => s?.status === "active"), [subs]);
-  const history = useMemo(() => subs.filter((s: CustomerSubscription) => s?.status !== "active"), [subs]);
+  const active = useMemo(
+    () => subs.filter((s: CustomerSubscription) => s?.status === "active"),
+    [subs],
+  );
+  const history = useMemo(
+    () => subs.filter((s: CustomerSubscription) => s?.status !== "active"),
+    [subs],
+  );
 
   const expiringSoon = useMemo(
     () =>
@@ -370,10 +368,7 @@ const QuickActionCard = ({
   description: string;
   to: string;
 }) => (
-  <Link
-    to={to}
-    className="block h-full group border-2 border-ink bg-card p-4 transition-colors"
-  >
+  <Link to={to} className="block h-full group border-2 border-ink bg-card p-4 transition-colors">
     <div className="flex items-start gap-3">
       <span className="h-10 w-10 border-2 border-ink bg-print-orange/20 flex items-center justify-center text-print-red shrink-0 group-hover:bg-print-red group-hover:text-white transition-colors">
         <Icon className="h-5 w-5" />
@@ -453,12 +448,7 @@ const SubCard = ({
       >
         {status}
       </span>
-      <div
-        className={cn(
-          "h-2 w-2",
-          tone === "green" ? "bg-green-600" : "bg-print-orange",
-        )}
-      />
+      <div className={cn("h-2 w-2", tone === "green" ? "bg-green-600" : "bg-print-orange")} />
     </div>
   </div>
 );

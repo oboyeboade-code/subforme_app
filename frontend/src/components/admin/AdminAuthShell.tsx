@@ -54,8 +54,7 @@ const AdminAuthShell = ({ eyebrow, title, lede, aside, children }: Props) => {
         aria-hidden
         className="absolute inset-0 pointer-events-none opacity-[0.035]"
         style={{
-          backgroundImage:
-            "radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)",
+          backgroundImage: "radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)",
           backgroundSize: "18px 18px",
         }}
       />
@@ -130,10 +129,22 @@ const AdminAuthShell = ({ eyebrow, title, lede, aside, children }: Props) => {
             >
               <div className="relative h-full">
                 {/* Corner ticks */}
-                <span aria-hidden className="absolute -top-1 -left-1 h-3 w-3 border-l border-t border-ink" />
-                <span aria-hidden className="absolute -top-1 -right-1 h-3 w-3 border-r border-t border-ink" />
-                <span aria-hidden className="absolute -bottom-1 -left-1 h-3 w-3 border-l border-b border-ink" />
-                <span aria-hidden className="absolute -bottom-1 -right-1 h-3 w-3 border-r border-b border-ink" />
+                <span
+                  aria-hidden
+                  className="absolute -top-1 -left-1 h-3 w-3 border-l border-t border-ink"
+                />
+                <span
+                  aria-hidden
+                  className="absolute -top-1 -right-1 h-3 w-3 border-r border-t border-ink"
+                />
+                <span
+                  aria-hidden
+                  className="absolute -bottom-1 -left-1 h-3 w-3 border-l border-b border-ink"
+                />
+                <span
+                  aria-hidden
+                  className="absolute -bottom-1 -right-1 h-3 w-3 border-r border-b border-ink"
+                />
 
                 <BentoCell className="h-full bg-paper border border-ink/20 shadow-[0_24px_60px_-32px_rgba(0,0,0,0.25)]">
                   <div className="flex items-center justify-between mb-6">

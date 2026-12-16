@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { Link, useNavigate, Outlet, useLocation } from "react-router-dom";
-import { ArrowUpRight, LogOut, RefreshCw, Settings as SettingsIcon, Loader2, Menu, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  LogOut,
+  RefreshCw,
+  Settings as SettingsIcon,
+  Loader2,
+  Menu,
+  X,
+} from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -108,7 +116,7 @@ const VendorLayout = () => {
                     to={link.href}
                     className={cn(
                       "px-3 py-1.5 font-mono-display text-xs uppercase tracking-[0.2em] transition-colors",
-                      active ? "bg-ink text-paper" : "hover:bg-paper-deep"
+                      active ? "bg-ink text-paper" : "hover:bg-paper-deep",
                     )}
                   >
                     {link.label}
@@ -202,7 +210,7 @@ const VendorLayout = () => {
                     onClick={() => setMobileMenuOpen(false)}
                     className={cn(
                       "px-3 py-2 font-mono-display text-xs uppercase tracking-[0.2em] transition-colors",
-                      active ? "bg-ink text-paper" : "hover:bg-paper"
+                      active ? "bg-ink text-paper" : "hover:bg-paper",
                     )}
                   >
                     {link.label}
@@ -265,7 +273,11 @@ const VendorLayout = () => {
       <footer className="border-t-2 border-ink bg-paper-deep">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4 font-mono-display text-xs uppercase tracking-wider text-ink/60 flex items-center justify-between flex-wrap gap-3">
           <span>&copy; {new Date().getFullYear()} · Vendor Desk · Editorial Ledger Vol. I</span>
-          <button type="button" onClick={handleSwitchToModern} className="uppercase tracking-wider hover:text-ink transition-colors">
+          <button
+            type="button"
+            onClick={handleSwitchToModern}
+            className="uppercase tracking-wider hover:text-ink transition-colors"
+          >
             Switch to modern
           </button>
         </div>

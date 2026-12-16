@@ -1,7 +1,17 @@
 import { getVendorBusinessName } from "@/lib/api/service.api";
 import { FormEvent, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, CreditCard, MapPin, Calendar, ShoppingBag, Minus, Plus, Ticket, Loader2 } from "lucide-react";
+import {
+  X,
+  CreditCard,
+  MapPin,
+  Calendar,
+  ShoppingBag,
+  Minus,
+  Plus,
+  Ticket,
+  Loader2,
+} from "lucide-react";
 import { cartApi, paymentApi, voucherApi, type Profile, type Service } from "@/lib/api/";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/modern/UI";
@@ -28,10 +38,10 @@ const CheckoutModal = ({
   onOpenChange,
   items,
   standalone = false,
-  onSuccess
+  onSuccess,
 }: CheckoutModalProps) => {
   const { mutate } = useSWRConfig();
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
   const profile = queryClient.getQueryData<Profile>(["profile"]);
   const [perItem, setPerItem] = useState<Record<string, PerItem>>({});
   const [localQty, setLocalQty] = useState<Record<string, number>>({});
@@ -55,14 +65,14 @@ const CheckoutModal = ({
     setPerItem((prev) => {
       const next: Record<string, PerItem> = {};
       items.forEach((i) => {
-        next[i._id] = prev[i._id]?? { location: "", date: defaultDateStr };
+        next[i._id] = prev[i._id] ?? { location: "", date: defaultDateStr };
       });
       return next;
     });
     setLocalQty((prev) => {
       const next: Record<string, number> = {};
       items.forEach((i) => {
-        next[i._id] = prev[i._id]?? i.qty;
+        next[i._id] = prev[i._id] ?? i.qty;
       });
       return next;
     });
@@ -80,32 +90,36 @@ const CheckoutModal = ({
   }, [open]);
 
   const getQty = (id: string, fallback: number) =>
-    standalone? localQty[id]?? fallback : fallback;
+    standalone ? (localQty[id] ?? fallback) : fallback;
 
   const updateQty = async (id: string, qty: number) => {
     const next = Math.max(1, Math.min(99, qty));
     if (standalone) {
-      setLocalQty((prev) => ({...prev, [id]: next }));
+      setLocalQty((prev) => ({ ...prev, [id]: next }));
     } else {
       // Optimistic update
       setLocalQty((prev) => ({ ...prev, [id]: next }));
       try {
         await cartApi.updateCartItem(id, next);
-        mutate('customer/cart'); // Refresh SWR cart data
+        mutate("customer/cart"); // Refresh SWR cart data
       } catch (err: unknown) {
-        toast({ title: "Failed to update", description: err instanceof Error ? err.message : undefined, variant: "destructive" });
+        toast({
+          title: "Failed to update",
+          description: err instanceof Error ? err.message : undefined,
+          variant: "destructive",
+        });
         // Revert local qty
-        setLocalQty((prev) => ({ ...prev, [id]: items.find(i => i._id === id)?.qty || next }));
+        setLocalQty((prev) => ({ ...prev, [id]: items.find((i) => i._id === id)?.qty || next }));
       }
     }
   };
 
   const subtotal = items.reduce((sum, i) => sum + i.priceNaira * getQty(i._id, i.qty), 0);
-  const total = appliedVoucher? subtotal - appliedVoucher.discount : subtotal;
+  const total = appliedVoucher ? subtotal - appliedVoucher.discount : subtotal;
   const totalUnits = items.reduce((sum, i) => sum + getQty(i._id, i.qty), 0);
 
   const updateItem = (id: string, patch: Partial<PerItem>) =>
-    setPerItem((prev) => ({...prev, [id]: {...prev[id],...patch } }));
+    setPerItem((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }));
 
   const handleApplyVoucher = async () => {
     if (!voucherCode.trim()) return;
@@ -173,8 +187,12 @@ const CheckoutModal = ({
       }
     }
 
-    if (!profile?._id ||!profile?.email) {
-      toast({ title: "Not logged in", description: "Please log in to continue", variant: "destructive" });
+    if (!profile?._id || !profile?.email) {
+      toast({
+        title: "Not logged in",
+        description: "Please log in to continue",
+        variant: "destructive",
+      });
       return;
     }
 
@@ -235,13 +253,13 @@ const CheckoutModal = ({
             <header className="px-6 py-5 flex items-start justify-between gap-3 bg-gradient-to-br from-print-red to-print-orange text-paper">
               <div>
                 <p className="inline-flex items-center gap-1.5 rounded-full bg-paper/15 border border-paper/25 px-2.5 py-0.5 text-xs uppercase tracking-wider font-medium">
-                  <ShoppingBag className="h-3 w-3" /> {standalone? "Direct payment" : "Checkout"}
+                  <ShoppingBag className="h-3 w-3" /> {standalone ? "Direct payment" : "Checkout"}
                 </p>
                 <h2 className="font-modern-display mt-2 text-2xl md:text-3xl tracking-tight">
-                  {standalone? "Pay for service" : "Confirm your cart"}
+                  {standalone ? "Pay for service" : "Confirm your cart"}
                 </h2>
                 <p className="text-sm text-paper/80 mt-1">
-                  {totalUnits} unit{totalUnits === 1? "" : "s"} · ₦{total.toLocaleString()}
+                  {totalUnits} unit{totalUnits === 1 ? "" : "s"} · ₦{total.toLocaleString()}
                 </p>
                 <p className="text-xs text-paper/70 mt-1">
                   Paying as {profile.name || profile.email}
@@ -263,7 +281,7 @@ const CheckoutModal = ({
                   Per-item booking
                 </p>
 
-                {items.length === 0? (
+                {items.length === 0 ? (
                   <div className="rounded-2xl border border-dashed border-ink/15 px-4 py-10 text-center">
                     <ShoppingBag className="h-8 w-8 text-ink/25 mx-auto mb-2" />
                     <p className="text-sm text-ink/55">Your cart is empty</p>
@@ -281,14 +299,22 @@ const CheckoutModal = ({
                           perItemData={perItem[item._id]}
                           onUpdateQty={updateQty}
                           onUpdateItem={updateItem}
-                          onRemove={!standalone? async (id) => {
-                              try {
-                                  await cartApi.removeFromCart(id);
-                                  mutate('customer/cart');
-                              } catch (e) {
-                                  toast({ title: "Failed", description: "Could not remove", variant: "destructive" });
-                              }
-                          } : undefined}
+                          onRemove={
+                            !standalone
+                              ? async (id) => {
+                                  try {
+                                    await cartApi.removeFromCart(id);
+                                    mutate("customer/cart");
+                                  } catch (e) {
+                                    toast({
+                                      title: "Failed",
+                                      description: "Could not remove",
+                                      variant: "destructive",
+                                    });
+                                  }
+                                }
+                              : undefined
+                          }
                           inputCls={inputCls}
                         />
                       );
@@ -316,10 +342,10 @@ const CheckoutModal = ({
                   <button
                     type="button"
                     onClick={handleApplyVoucher}
-                    disabled={voucherLoading ||!!appliedVoucher ||!voucherCode}
+                    disabled={voucherLoading || !!appliedVoucher || !voucherCode}
                     className="px-4 h-[46px] rounded-xl bg-ink text-paper text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:bg-ink/90 transition-colors"
                   >
-                    {voucherLoading? <Loader2 className="h-4 w-4 animate-spin" /> : "Apply"}
+                    {voucherLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Apply"}
                   </button>
                 </div>
 
@@ -410,7 +436,7 @@ const CheckoutItemCard = ({
     <li className="rounded-2xl border border-ink/12 bg-ink/[0.02] overflow-hidden">
       <div className="px-4 py-3 flex items-center gap-3 bg-paper border-b border-ink/6">
         <img
-          src={imageError? "/placeholder.svg" : item.image}
+          src={imageError ? "/placeholder.svg" : item.image}
           alt=""
           className="h-14 w-14 object-cover rounded-xl border border-ink/12 shrink-0"
           onError={() => setImageError(true)}
@@ -421,9 +447,7 @@ const CheckoutItemCard = ({
           </p>
           <h3 className="font-modern-display text-lg text-ink truncate">
             {item.name}
-            <span className="text-ink/55 text-sm font-normal">
-              {" "}· {vendorName}
-            </span>
+            <span className="text-ink/55 text-sm font-normal"> · {vendorName}</span>
           </h3>
         </div>
         <span className="shrink-0 text-xs font-medium text-print-red rounded-full bg-print-red/10 border border-print-red/20 px-2.5 py-1">
@@ -451,9 +475,7 @@ const CheckoutItemCard = ({
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
-            <span className="flex-1 text-center text-sm text-ink">
-              {qty}
-            </span>
+            <span className="flex-1 text-center text-sm text-ink">{qty}</span>
             <button
               type="button"
               onClick={() => onUpdateQty(item._id, qty + 1)}
@@ -467,10 +489,8 @@ const CheckoutItemCard = ({
         <Field label="Branch" icon={<MapPin className="h-3.5 w-3.5" />}>
           <select
             required
-            value={perItemData?.location?? ""}
-            onChange={(e) =>
-              onUpdateItem(item._id, { location: e.target.value })
-            }
+            value={perItemData?.location ?? ""}
+            onChange={(e) => onUpdateItem(item._id, { location: e.target.value })}
             className={inputCls}
           >
             <option value="" disabled>
@@ -481,18 +501,13 @@ const CheckoutItemCard = ({
             ))}
           </select>
         </Field>
-        <Field
-          label="Preferred date"
-          icon={<Calendar className="h-3.5 w-3.5" />}
-        >
+        <Field label="Preferred date" icon={<Calendar className="h-3.5 w-3.5" />}>
           <input
             type="date"
             required
             min={minDate}
-            value={perItemData?.date?? ""}
-            onChange={(e) =>
-              onUpdateItem(item._id, { date: e.target.value })
-            }
+            value={perItemData?.date ?? ""}
+            onChange={(e) => onUpdateItem(item._id, { date: e.target.value })}
             className={inputCls}
           />
           <p className="text-xs text-ink/40 mt-1">Must be a future date</p>

@@ -17,19 +17,16 @@ const HUES = [
 ];
 
 const Voucher = () => {
-  const { data: coinsData } = useSWR<CoinBalanceData>(
-    "/coins/balance",
-    () => coinApi.getBalance().then((res) => res.data),
+  const { data: coinsData } = useSWR<CoinBalanceData>("/coins/balance", () =>
+    coinApi.getBalance().then((res) => res.data),
   );
 
-  const { data: marketData, isLoading: loadingMarket } = useSWR(
-    "market-vouchers",
-    () => voucherApi.getMarketVouchers().then((res) => res.data.vouchers),
+  const { data: marketData, isLoading: loadingMarket } = useSWR("market-vouchers", () =>
+    voucherApi.getMarketVouchers().then((res) => res.data.vouchers),
   );
 
-  const { data: myVouchersData, isLoading: loadingMyVouchers } = useSWR(
-    "my-vouchers",
-    () => voucherApi.listMyVouchers().then((res) => res.data.vouchers),
+  const { data: myVouchersData, isLoading: loadingMyVouchers } = useSWR("my-vouchers", () =>
+    voucherApi.listMyVouchers().then((res) => res.data.vouchers),
   );
 
   const [status, setStatus] = useState<Status>("idle");
@@ -152,7 +149,8 @@ const Voucher = () => {
                 const price = v.priceInCoins || 0;
                 const canAfford = balance >= price;
                 const hue = HUES[i % HUES.length];
-                const title = (v as { title?: string }).title || `₦${v.valueNaira.toLocaleString()} voucher`;
+                const title =
+                  (v as { title?: string }).title || `₦${v.valueNaira.toLocaleString()} voucher`;
                 return (
                   <motion.div
                     key={v._id || i}
@@ -162,7 +160,9 @@ const Voucher = () => {
                     whileHover={{ y: -5 }}
                   >
                     <Card className="p-0 overflow-hidden h-full flex flex-col">
-                      <div className={`p-5 text-paper bg-gradient-to-br ${hue} flex items-center justify-between`}>
+                      <div
+                        className={`p-5 text-paper bg-gradient-to-br ${hue} flex items-center justify-between`}
+                      >
                         <span className="font-modern-display text-2xl">
                           ₦{v.valueNaira.toLocaleString()}
                         </span>
@@ -222,7 +222,9 @@ const Voucher = () => {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.4, delay: i * 0.07 }}
                   >
-                    <Card className={`p-0 overflow-hidden h-full flex flex-col relative ${used ? "opacity-50" : ""}`}>
+                    <Card
+                      className={`p-0 overflow-hidden h-full flex flex-col relative ${used ? "opacity-50" : ""}`}
+                    >
                       {used && (
                         <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
                           <span className="rounded-full border-2 border-print-red text-print-red font-modern-display text-2xl uppercase tracking-widest px-5 py-1.5 -rotate-12 bg-paper/80">
@@ -237,7 +239,9 @@ const Voucher = () => {
                         <Ticket className="h-4 w-4 text-ink/55" />
                       </div>
                       <div className="p-6 flex-1 flex flex-col">
-                        <p className="text-[11px] uppercase tracking-wider text-ink/55">Denomination</p>
+                        <p className="text-[11px] uppercase tracking-wider text-ink/55">
+                          Denomination
+                        </p>
                         <p className="font-modern-display text-4xl mt-1 mb-5">
                           ₦{v.valueNaira.toLocaleString()}
                         </p>
@@ -259,7 +263,8 @@ const Voucher = () => {
                           </div>
                           <p className="text-[11px] text-ink/55">
                             Issued {new Date(v.issuedAt).toLocaleDateString()}
-                            {v.expiresAt && ` · Expires ${new Date(v.expiresAt).toLocaleDateString()}`}
+                            {v.expiresAt &&
+                              ` · Expires ${new Date(v.expiresAt).toLocaleDateString()}`}
                           </p>
                         </div>
                       </div>
@@ -272,7 +277,12 @@ const Voucher = () => {
         )}
       </AnimatePresence>
 
-      <Dialog open={status !== "idle"} onOpenChange={(v) => { if (!v) close(); }}>
+      <Dialog
+        open={status !== "idle"}
+        onOpenChange={(v) => {
+          if (!v) close();
+        }}
+      >
         <DialogContent className="bg-paper border border-ink/15 rounded-2xl w-[calc(100%-1.5rem)] sm:w-full max-w-md p-5 sm:p-6 max-h-[calc(100dvh-2rem)] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="font-modern-display text-2xl">
@@ -285,7 +295,13 @@ const Voucher = () => {
 
           <AnimatePresence mode="wait">
             {status === "verifying" && (
-              <motion.div key="v" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="py-8 flex flex-col items-center gap-4">
+              <motion.div
+                key="v"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="py-8 flex flex-col items-center gap-4"
+              >
                 <div className="h-12 w-12 border-2 border-ink/15 border-t-print-red rounded-full animate-spin" />
                 <p className="text-xs text-ink/60">
                   Authorising · {activeVoucher?.priceInCoins?.toLocaleString()} coins
@@ -294,7 +310,12 @@ const Voucher = () => {
             )}
 
             {status === "success" && activeVoucher && (
-              <motion.div key="s" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4 mt-2">
+              <motion.div
+                key="s"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="space-y-4 mt-2"
+              >
                 <div className="rounded-xl border border-print-green/25 bg-print-green/10 p-3 flex items-center gap-3">
                   <Check className="h-5 w-5 text-print-green" strokeWidth={3} />
                   <div>
@@ -308,7 +329,9 @@ const Voucher = () => {
                 </div>
 
                 <div>
-                  <p className="text-[11px] uppercase tracking-wider text-ink/60 mb-2">Your voucher code</p>
+                  <p className="text-[11px] uppercase tracking-wider text-ink/60 mb-2">
+                    Your voucher code
+                  </p>
                   <div className="flex items-stretch rounded-xl border border-ink/15 overflow-hidden">
                     <code className="flex-1 px-3 py-3 font-mono text-sm tracking-[0.15em] bg-ink/[0.03] break-all">
                       {purchasedCode}
@@ -324,24 +347,40 @@ const Voucher = () => {
                 </div>
 
                 <div className="flex justify-between items-center pt-3 border-t border-ink/12">
-                  <span className="text-[11px] uppercase tracking-wider text-ink/60">New balance</span>
-                  <span className="font-modern-display text-lg">{balance.toLocaleString()} coins</span>
+                  <span className="text-[11px] uppercase tracking-wider text-ink/60">
+                    New balance
+                  </span>
+                  <span className="font-modern-display text-lg">
+                    {balance.toLocaleString()} coins
+                  </span>
                 </div>
 
-                <Button fullWidth onClick={() => { close(); setView("my-vouchers"); }}>
+                <Button
+                  fullWidth
+                  onClick={() => {
+                    close();
+                    setView("my-vouchers");
+                  }}
+                >
                   View My Vouchers
                 </Button>
               </motion.div>
             )}
 
             {status === "insufficient" && activeVoucher && (
-              <motion.div key="i" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4 mt-2">
+              <motion.div
+                key="i"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="space-y-4 mt-2"
+              >
                 <div className="rounded-xl border border-print-red/25 bg-print-red/10 p-3 flex items-center gap-3">
                   <AlertTriangle className="h-5 w-5 text-print-red" />
                   <div>
                     <p className="font-modern-display text-base">Not enough coins</p>
                     <p className="text-[11px] text-ink/60">
-                      Need {((activeVoucher.priceInCoins || 0) - balance).toLocaleString()} more coins.
+                      Need {((activeVoucher.priceInCoins || 0) - balance).toLocaleString()} more
+                      coins.
                     </p>
                   </div>
                 </div>
@@ -352,22 +391,33 @@ const Voucher = () => {
                   </div>
                   <div className="flex justify-between text-[11px] uppercase tracking-wider">
                     <span className="text-ink/60">Voucher cost</span>
-                    <span className="text-ink font-medium">{activeVoucher.priceInCoins?.toLocaleString()} coins</span>
+                    <span className="text-ink font-medium">
+                      {activeVoucher.priceInCoins?.toLocaleString()} coins
+                    </span>
                   </div>
                 </div>
-                <Button variant="soft" fullWidth onClick={close}>Close</Button>
+                <Button variant="soft" fullWidth onClick={close}>
+                  Close
+                </Button>
               </motion.div>
             )}
 
             {status === "error" && (
-              <motion.div key="e" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4 mt-2 text-center py-2">
+              <motion.div
+                key="e"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="space-y-4 mt-2 text-center py-2"
+              >
                 <div className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-print-red/10 text-print-red">
                   <AlertTriangle className="h-7 w-7" />
                 </div>
                 <p className="text-sm text-ink/70">
                   We couldn't complete the purchase. No coins were deducted.
                 </p>
-                <Button variant="soft" fullWidth onClick={close}>Dismiss</Button>
+                <Button variant="soft" fullWidth onClick={close}>
+                  Dismiss
+                </Button>
               </motion.div>
             )}
           </AnimatePresence>

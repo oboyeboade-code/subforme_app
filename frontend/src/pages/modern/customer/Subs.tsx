@@ -31,9 +31,9 @@ const SubCard = ({ sub }: { sub: CustomerSubscription }) => {
   };
 
   return (
-    <motion.div 
+    <motion.div
       className="relative group"
-      whileHover={{ y: -4 }} 
+      whileHover={{ y: -4 }}
       transition={{ type: "spring", stiffness: 400, damping: 25 }}
     >
       <Card className="p-0 overflow-hidden relative min-h-[220px]">
@@ -56,18 +56,18 @@ const SubCard = ({ sub }: { sub: CustomerSubscription }) => {
                 </p>
               </div>
               <div className="flex gap-2 w-full pt-2">
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="flex-1" 
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
                   onClick={() => setShowConfirm(false)}
                 >
                   <X className="h-4 w-4 mr-1" /> Cancel
                 </Button>
-                <Button 
-                  variant="primary" 
-                  size="sm" 
-                  className="flex-1 bg-print-red hover:bg-print-red/90 border-none text-white" 
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className="flex-1 bg-print-red hover:bg-print-red/90 border-none text-white"
                   onClick={handleConfirm}
                 >
                   <Check className="h-4 w-4 mr-1" /> Continue
@@ -87,10 +87,7 @@ const SubCard = ({ sub }: { sub: CustomerSubscription }) => {
         >
           <div className="flex flex-col">
             <h3 className="font-modern-display">
-              <button
-                onClick={() => setShowConfirm(true)}
-                className="text-left group/title"
-              >
+              <button onClick={() => setShowConfirm(true)} className="text-left group/title">
                 <span className="text-base font-bold text-ink group-hover/title:text-print-red transition-colors block">
                   {sub.serviceName}
                 </span>
@@ -110,9 +107,9 @@ const SubCard = ({ sub }: { sub: CustomerSubscription }) => {
         <div className="p-5 space-y-3">
           <CodeRow label="Auth" code={sub.auth_code} revealed={revealed} />
           <CodeRow label="Serv" code={sub.serv_code} revealed={revealed} />
-          <Button 
-            variant={revealed ? "outline" : "soft"} 
-            fullWidth 
+          <Button
+            variant={revealed ? "outline" : "soft"}
+            fullWidth
             onClick={() => setRevealed((r) => !r)}
             className="h-10 transition-all active:scale-95"
           >
@@ -132,7 +129,15 @@ const SubCard = ({ sub }: { sub: CustomerSubscription }) => {
   );
 };
 
-const CodeRow = ({ label, code, revealed }: { label: string; code?: string; revealed: boolean }) => (
+const CodeRow = ({
+  label,
+  code,
+  revealed,
+}: {
+  label: string;
+  code?: string;
+  revealed: boolean;
+}) => (
   <div className="flex items-stretch gap-2">
     <span className="w-14 flex items-center justify-center bg-ink/[0.06] text-ink/70 text-[11px] font-medium uppercase tracking-wider rounded-lg shrink-0">
       {label}
@@ -182,7 +187,7 @@ const Subs = () => {
   const active = subs?.filter((s) => s.status === "active") ?? [];
   const history = subs?.filter((s) => s.status === "used" || s.status === "expired") ?? [];
   const expiringSoon = active.filter(checkIsExpiringSoon);
-  const regularActive = active.filter(s => !checkIsExpiringSoon(s));
+  const regularActive = active.filter((s) => !checkIsExpiringSoon(s));
 
   const handleRefresh = () => mutate();
 
@@ -191,7 +196,11 @@ const Subs = () => {
       <div className="max-w-7xl mx-auto px-5 md:px-8 py-10 md:py-14">
         <Card className="p-5 bg-print-red text-paper flex items-center justify-between">
           <p className="text-sm font-medium">Failed to load subscriptions</p>
-          <Button variant="outline" onClick={handleRefresh} className="bg-paper text-ink hover:bg-paper/90">
+          <Button
+            variant="outline"
+            onClick={handleRefresh}
+            className="bg-paper text-ink hover:bg-paper/90"
+          >
             Retry
           </Button>
         </Card>
@@ -208,7 +217,12 @@ const Subs = () => {
       <div className="max-w-7xl mx-auto px-5 md:px-8 py-10 md:py-14">
         <div className="mb-8 flex items-baseline justify-between gap-4">
           <SectionHeader eyebrow="Your codes" title="Subscriptions" />
-          <Button variant="ghost" onClick={handleRefresh} disabled={isValidating} className="text-xs shrink-0">
+          <Button
+            variant="ghost"
+            onClick={handleRefresh}
+            disabled={isValidating}
+            className="text-xs shrink-0"
+          >
             <RefreshCw className={cn("h-4 w-4", isValidating && "animate-spin")} />
             {isValidating ? "Refreshing..." : "Refresh"}
           </Button>
@@ -225,15 +239,17 @@ const Subs = () => {
           <div className="space-y-1">
             <h4 className="font-bold text-sm text-ink">Subscription Policy</h4>
             <p className="text-sm text-ink/70 leading-relaxed">
-              Each code is valid for 1 year from the date of purchase. Codes not redeemed within that
-              period will expire permanently.
+              Each code is valid for 1 year from the date of purchase. Codes not redeemed within
+              that period will expire permanently.
             </p>
           </div>
         </Card>
 
         {expiringSoon.length > 0 && (
           <Section eyebrow="Action required" title="Expires Soon">
-            {expiringSoon.map((s) => <SubCard key={s._id} sub={s} />)}
+            {expiringSoon.map((s) => (
+              <SubCard key={s._id} sub={s} />
+            ))}
           </Section>
         )}
 
@@ -265,7 +281,15 @@ const Subs = () => {
   );
 };
 
-const Section = ({ eyebrow, title, children }: { eyebrow?: string; title: string; children: React.ReactNode }) => (
+const Section = ({
+  eyebrow,
+  title,
+  children,
+}: {
+  eyebrow?: string;
+  title: string;
+  children: React.ReactNode;
+}) => (
   <section className="mb-12">
     <SectionHeader eyebrow={eyebrow} title={title} />
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">{children}</div>

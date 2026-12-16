@@ -35,7 +35,7 @@ const ForgotPassword = () => {
       // Don't leak whether email exists — generic message
       toast.error({
         title: "Couldn't send reset link",
-        description: "If the email is registered, you'll receive a link. Try again in a minute."
+        description: "If the email is registered, you'll receive a link. Try again in a minute.",
       });
     } finally {
       setLoading(false);
@@ -67,7 +67,7 @@ const ForgotPassword = () => {
       <h2 className="font-modern-display text-3xl">Reset password</h2>
       <p className="mt-2 text-ink/60 text-sm">We'll mail a link to your inbox.</p>
 
-      {sent? (
+      {sent ? (
         <div className="mt-7 rounded-2xl border border-print-green/30 bg-print-green/5 p-5">
           <CheckCircle2 className="h-6 w-6 text-print-green mb-2" />
           <p className="font-modern-display text-lg">Check your inbox</p>
@@ -82,7 +82,7 @@ const ForgotPassword = () => {
             disabled={cooldown}
           >
             <ArrowLeft className="h-4 w-4" />
-            {cooldown? "Wait 60s to resend" : "Try a different email"}
+            {cooldown ? "Wait 60s to resend" : "Try a different email"}
           </Button>
         </div>
       ) : (
@@ -106,7 +106,15 @@ const ForgotPassword = () => {
             disabled={loading || cooldown}
             aria-busy={loading}
           >
-            {loading? "Sending…" : cooldown? "Wait 60s to resend" : <>Send reset link <ArrowRight className="h-4 w-4" /></>}
+            {loading ? (
+              "Sending…"
+            ) : cooldown ? (
+              "Wait 60s to resend"
+            ) : (
+              <>
+                Send reset link <ArrowRight className="h-4 w-4" />
+              </>
+            )}
           </Button>
           <p className="pt-1 text-center text-sm text-ink/65">
             Remembered it?{" "}

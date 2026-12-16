@@ -104,7 +104,9 @@ const VendorLayout = () => {
                       className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs bg-ink/[0.04] hover:bg-ink/[0.08] text-ink/80 transition-all group"
                     >
                       <span className="font-medium">Editorial</span>
-                      <span className="text-[10px] text-ink/40 group-hover:text-ink/60">Serif · ruled</span>
+                      <span className="text-[10px] text-ink/40 group-hover:text-ink/60">
+                        Serif · ruled
+                      </span>
                     </button>
                     <button
                       onClick={() => {}}
@@ -138,7 +140,12 @@ const VendorLayout = () => {
               disabled={isLoggingOut}
               className="inline-flex items-center gap-1.5 text-xs text-ink/65 hover:text-print-red px-2 transition-colors"
             >
-              {isLoggingOut ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LogOut className="h-3.5 w-3.5" />} Sign out
+              {isLoggingOut ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <LogOut className="h-3.5 w-3.5" />
+              )}{" "}
+              Sign out
             </button>
           </div>
         </div>
@@ -150,11 +157,27 @@ const VendorLayout = () => {
 
       <footer className="border-t border-ink/5 mt-12">
         <div className="max-w-7xl mx-auto px-5 md:px-8 py-6 flex flex-wrap items-center justify-between gap-3 text-xs text-ink/55">
-          <span>&copy; <AppLogo inline className="text-sm" /> &trade; {new Date().getFullYear()}</span>
+          <span>
+            &copy; <AppLogo inline className="text-sm" /> &trade; {new Date().getFullYear()}
+          </span>
           <div className="flex items-center gap-4">
-            <Link to="/vendor/request-listing" className="hover:text-print-red transition-colors">Request listing</Link>
-            <a href="mailto:providers@subforme.app" className="hover:text-print-red transition-colors">Support</a>
-            <button type="button" onClick={handleLogOut} disabled={isLoggingOut} className="hover:text-print-red transition-colors">Sign out</button>
+            <Link to="/vendor/request-listing" className="hover:text-print-red transition-colors">
+              Request listing
+            </Link>
+            <a
+              href="mailto:providers@subforme.app"
+              className="hover:text-print-red transition-colors"
+            >
+              Support
+            </a>
+            <button
+              type="button"
+              onClick={handleLogOut}
+              disabled={isLoggingOut}
+              className="hover:text-print-red transition-colors"
+            >
+              Sign out
+            </button>
           </div>
         </div>
       </footer>

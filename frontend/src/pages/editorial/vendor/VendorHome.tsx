@@ -92,9 +92,7 @@ const VendorHome = () => {
               </div>
               <div className="flex items-baseline justify-between">
                 <span className="text-ink/70">Total redemptions</span>
-                <span className="font-editorial text-xl">
-                  {totalRedemptions.toLocaleString()}
-                </span>
+                <span className="font-editorial text-xl">{totalRedemptions.toLocaleString()}</span>
               </div>
             </div>
           </div>

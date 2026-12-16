@@ -45,7 +45,7 @@ const CartActionButton = ({ productId, isInCart, qty, refreshCart }: Props) => {
         refreshCart(res.data.cart);
       } else {
         await cartApi.clearCart();
-        refreshCart([])
+        refreshCart([]);
       }
     } catch (error) {
       toast({
@@ -96,6 +96,6 @@ const CartActionButton = ({ productId, isInCart, qty, refreshCart }: Props) => {
       </button>
     </div>
   );
-}
+};
 
 export default CartActionButton;

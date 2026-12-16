@@ -15,7 +15,14 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { cn, errorMessage } from "@/lib/utils";
-import { serviceApi, cartApi, wishlistApi, type Service, ICartItem, IWishlistItem } from "@/lib/api/";
+import {
+  serviceApi,
+  cartApi,
+  wishlistApi,
+  type Service,
+  ICartItem,
+  IWishlistItem,
+} from "@/lib/api/";
 import CheckoutModal from "@/components/editorial/CheckoutModal";
 
 const BATCH_SIZE = 4;
@@ -83,28 +90,28 @@ const Services = () => {
     error,
     isLoading,
   } = useSWR<Service[]>(KEYS.SERVICES, fetchers[KEYS.SERVICES], {
-    onError: (err) =>
-      toast.error(err.message || "Failed to load services"),
+    onError: (err) => toast.error(err.message || "Failed to load services"),
     revalidateOnFocus: false,
   });
 
-  const { data: cart = [], mutate: setCart } = useSWR<ICartItem[]>(
-    KEYS.CART,
-    fetchers[KEYS.CART],
-    { revalidateOnFocus: false }
-  );
+  const { data: cart = [], mutate: setCart } = useSWR<ICartItem[]>(KEYS.CART, fetchers[KEYS.CART], {
+    revalidateOnFocus: false,
+  });
 
   const { data: wishlist = [], mutate: refreshWishlist } = useSWR<IWishlistItem[]>(
     KEYS.WISHLIST,
     fetchers[KEYS.WISHLIST],
-    { revalidateOnFocus: false }
+    { revalidateOnFocus: false },
   );
 
   const cartMap = useMemo(() => {
-    return cart.reduce((acc, item) => {
-      acc[item.id] = item.qty;
-      return acc;
-    }, {} as Record<string, number>);
+    return cart.reduce(
+      (acc, item) => {
+        acc[item.id] = item.qty;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
   }, [cart]);
 
   const wishlistSet = useMemo(() => new Set(wishlist.map((i) => i.id)), [wishlist]);
@@ -161,7 +168,7 @@ const Services = () => {
         (s) =>
           s.name.toLowerCase().includes(q) ||
           s.category.toLowerCase().includes(q) ||
-          getVendorBusinessName(s.vendorBusinessId).toLowerCase().includes(q)
+          getVendorBusinessName(s.vendorBusinessId).toLowerCase().includes(q),
       );
     }
 
@@ -377,7 +384,7 @@ const Services = () => {
               onClick={() => setActive(c)}
               className={cn(
                 "shrink-0 px-3 py-1.5 border-2 border-ink transition-colors",
-                active === c ? "bg-ink text-paper" : "bg-transparent text-ink"
+                active === c ? "bg-ink text-paper" : "bg-transparent text-ink",
               )}
             >
               {c}
@@ -391,7 +398,7 @@ const Services = () => {
               "shrink-0 px-3 py-1.5 border-2 border-ink transition-colors",
               hasMore
                 ? "bg-print-orange text-paper hover:opacity-90"
-                : "bg-ink/10 text-ink/40 cursor-not-allowed"
+                : "bg-ink/10 text-ink/40 cursor-not-allowed",
             )}
           >
             {hasMore ? "More" : "End"}
@@ -411,106 +418,110 @@ const Services = () => {
         </div>
       ) : visible.length > 0 ? (
         <>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {visibleServices.map((s) => {
-            const qty = localQty[s._id] ?? 0;
-            const subtotal = s.priceNaira * qty;
-            const vendorName = getVendorBusinessName(s.vendorBusinessId, "Unknown Vendor");
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {visibleServices.map((s) => {
+              const qty = localQty[s._id] ?? 0;
+              const subtotal = s.priceNaira * qty;
+              const vendorName = getVendorBusinessName(s.vendorBusinessId, "Unknown Vendor");
 
-            return (
-              <article
-                key={s._id}
-                className="border-2 border-ink bg-card flex flex-col hover:shadow-lg transition-shadow"
-              >
-                <div className="relative aspect-[4/3] overflow-hidden border-b-2 border-ink bg-paper-deep">
-                  <img
-                    src={s.image}
-                    alt={s.name}
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink/40 via-transparent to-transparent" />
-                  <button
-                    onClick={() => handleWishlistToggle(s._id)}
-                    className={cn(
-                      "absolute top-3 right-3 h-10 w-10 flex items-center justify-center border-2 border-ink transition-colors",
-                      isInWishlist(s._id)
-                        ? "bg-print-red text-paper"
-                        : "bg-paper/90 backdrop-blur text-ink hover:bg-paper"
-                    )}
-                  >
-                    <Pin className={cn("h-4 w-4", isInWishlist(s._id) && "fill-current")} />
-                  </button>
-                  <span className="absolute top-3 left-3 font-mono-display text-[10px] uppercase tracking-[0.15em] bg-paper/90 backdrop-blur px-2 py-1 border-2 border-ink text-ink">
-                    {s.category}
-                  </span>
-                </div>
-
-                <div className="px-4 py-3 border-b-2 border-ink">
-                  <h3 className="font-editorial text-xl text-ink leading-tight">{s.name}</h3>
-                  <p className="font-mono-display text-[10px] uppercase tracking-[0.15em] text-ink/60 mt-1">
-                    {vendorName} · {s.category}
-                  </p>
-                </div>
-
-                <div className="px-4 py-3 flex items-center justify-between gap-3 mt-auto border-b-2 border-ink">
-                  <span className="font-mono-display text-xs uppercase tracking-wider text-ink/70">
-                    ₦ {s.priceNaira.toLocaleString()}
-                  </span>
-
-                  <div className="flex items-center border-2 border-ink">
-                    <button
-                      onClick={() => handleCartUpdate(s, qty - 1)}
-                      disabled={qty <= 0}
-                      className="h-9 w-9 flex items-center justify-center text-ink hover:bg-ink hover:text-paper transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-ink"
-                    >
-                      <Minus className="h-3.5 w-3.5" />
-                    </button>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      value={qtyInput[s._id] ?? "0"}
-                      onChange={(e) => handleQtyInputChange(s._id, e.target.value)}
-                      onBlur={() => handleQtyInputBlur(s)}
-                      onKeyDown={(e) => handleQtyInputKeyDown(e, s)}
-                      className="w-8 text-center font-mono-display text-xs bg-transparent text-ink focus:outline-none focus:bg-ink/[0.04]"
+              return (
+                <article
+                  key={s._id}
+                  className="border-2 border-ink bg-card flex flex-col hover:shadow-lg transition-shadow"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden border-b-2 border-ink bg-paper-deep">
+                    <img
+                      src={s.image}
+                      alt={s.name}
+                      loading="lazy"
+                      className="absolute inset-0 h-full w-full object-cover"
                     />
+                    <div className="absolute inset-0 bg-gradient-to-t from-ink/40 via-transparent to-transparent" />
                     <button
-                      onClick={() => handleCartUpdate(s, qty + 1)}
-                      disabled={qty >= 99}
-                      className="h-9 w-9 flex items-center justify-center text-ink hover:bg-ink hover:text-paper transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-ink"
+                      onClick={() => handleWishlistToggle(s._id)}
+                      className={cn(
+                        "absolute top-3 right-3 h-10 w-10 flex items-center justify-center border-2 border-ink transition-colors",
+                        isInWishlist(s._id)
+                          ? "bg-print-red text-paper"
+                          : "bg-paper/90 backdrop-blur text-ink hover:bg-paper",
+                      )}
                     >
-                      <Plus className="h-3.5 w-3.5" />
+                      <Pin className={cn("h-4 w-4", isInWishlist(s._id) && "fill-current")} />
+                    </button>
+                    <span className="absolute top-3 left-3 font-mono-display text-[10px] uppercase tracking-[0.15em] bg-paper/90 backdrop-blur px-2 py-1 border-2 border-ink text-ink">
+                      {s.category}
+                    </span>
+                  </div>
+
+                  <div className="px-4 py-3 border-b-2 border-ink">
+                    <h3 className="font-editorial text-xl text-ink leading-tight">{s.name}</h3>
+                    <p className="font-mono-display text-[10px] uppercase tracking-[0.15em] text-ink/60 mt-1">
+                      {vendorName} · {s.category}
+                    </p>
+                  </div>
+
+                  <div className="px-4 py-3 flex items-center justify-between gap-3 mt-auto border-b-2 border-ink">
+                    <span className="font-mono-display text-xs uppercase tracking-wider text-ink/70">
+                      ₦ {s.priceNaira.toLocaleString()}
+                    </span>
+
+                    <div className="flex items-center border-2 border-ink">
+                      <button
+                        onClick={() => handleCartUpdate(s, qty - 1)}
+                        disabled={qty <= 0}
+                        className="h-9 w-9 flex items-center justify-center text-ink hover:bg-ink hover:text-paper transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-ink"
+                      >
+                        <Minus className="h-3.5 w-3.5" />
+                      </button>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={qtyInput[s._id] ?? "0"}
+                        onChange={(e) => handleQtyInputChange(s._id, e.target.value)}
+                        onBlur={() => handleQtyInputBlur(s)}
+                        onKeyDown={(e) => handleQtyInputKeyDown(e, s)}
+                        className="w-8 text-center font-mono-display text-xs bg-transparent text-ink focus:outline-none focus:bg-ink/[0.04]"
+                      />
+                      <button
+                        onClick={() => handleCartUpdate(s, qty + 1)}
+                        disabled={qty >= 99}
+                        className="h-9 w-9 flex items-center justify-center text-ink hover:bg-ink hover:text-paper transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-ink"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-0">
+                    <Link
+                      to={`/editorial/app/readmore/${s._id}`}
+                      state={{ service: s }}
+                      className="flex-1 text-center font-mono-display text-xs uppercase tracking-wider text-ink py-3 hover:bg-ink hover:text-paper transition-colors border-r-2 border-ink flex items-center justify-center gap-1"
+                    >
+                      Read more <ArrowRight className="h-3 w-3" />
+                    </Link>
+                    <button
+                      onClick={() => setPayOpen(s._id)}
+                      disabled={qty === 0}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 bg-print-red text-white py-3 font-mono-display text-xs uppercase tracking-wider hover:bg-print-red/90 transition-colors disabled:opacity-30 disabled:hover:bg-print-red"
+                    >
+                      <CreditCard className="h-3 w-3" />
+                      Pay {qty > 0 && `₦${subtotal.toLocaleString()}`}
                     </button>
                   </div>
-                </div>
-
-                <div className="flex gap-0">
-                  <Link
-                    to={`/editorial/app/readmore/${s._id}`}
-                    state={{ service: s }}
-                    className="flex-1 text-center font-mono-display text-xs uppercase tracking-wider text-ink py-3 hover:bg-ink hover:text-paper transition-colors border-r-2 border-ink flex items-center justify-center gap-1"
-                  >
-                    Read more <ArrowRight className="h-3 w-3" />
-                  </Link>
-                  <button
-                    onClick={() => setPayOpen(s._id)}
-                    disabled={qty === 0}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 bg-print-red text-white py-3 font-mono-display text-xs uppercase tracking-wider hover:bg-print-red/90 transition-colors disabled:opacity-30 disabled:hover:bg-print-red"
-                  >
-                    <CreditCard className="h-3 w-3" />
-                    Pay {qty > 0 && `₦${subtotal.toLocaleString()}`}
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-        {hasMoreServices && (
-          <button type="button" onClick={() => setServiceVisibleCount((count) => count + 12)} className="mt-6 border-2 border-ink px-4 py-2 font-mono-display text-xs uppercase tracking-wider hover:bg-ink hover:text-paper transition-colors">
-            Load more services ({visible.length - serviceVisibleCount} remaining)
-          </button>
-        )}
+                </article>
+              );
+            })}
+          </div>
+          {hasMoreServices && (
+            <button
+              type="button"
+              onClick={() => setServiceVisibleCount((count) => count + 12)}
+              className="mt-6 border-2 border-ink px-4 py-2 font-mono-display text-xs uppercase tracking-wider hover:bg-ink hover:text-paper transition-colors"
+            >
+              Load more services ({visible.length - serviceVisibleCount} remaining)
+            </button>
+          )}
         </>
       ) : (
         <div className="text-center py-12 border-2 border-dashed border-ink/20 bg-paper-deep/30">

@@ -13,9 +13,7 @@ const Paid = () => {
   const ref = searchParams.get("ref");
 
   const [order, setOrder] = useState<Order | null>(null);
-  const [status, setStatus] = useState<"polling" | "success" | "error">(
-    "polling"
-  );
+  const [status, setStatus] = useState<"polling" | "success" | "error">("polling");
 
   useEffect(() => {
     if (!ref) {
@@ -114,10 +112,7 @@ const Paid = () => {
                 }}
                 className="mx-auto h-20 w-20 rounded-full bg-gradient-to-br from-print-red to-print-orange flex items-center justify-center mb-6"
               >
-                <Loader2
-                  className="h-10 w-10 text-paper animate-spin"
-                  strokeWidth={3}
-                />
+                <Loader2 className="h-10 w-10 text-paper animate-spin" strokeWidth={3} />
               </motion.div>
 
               <Pill tone="red" className="mb-3">
@@ -128,9 +123,7 @@ const Paid = () => {
                 Confirming your payment...
               </h1>
 
-              <p className="text-ink/65">
-                This usually takes a few seconds
-              </p>
+              <p className="text-ink/65">This usually takes a few seconds</p>
             </>
           )}
 
@@ -190,13 +183,9 @@ const Paid = () => {
                 Receipt · Confirmed
               </Pill>
 
-              <h1 className="font-modern-display text-3xl md:text-4xl mb-2">
-                Payment Confirmed
-              </h1>
+              <h1 className="font-modern-display text-3xl md:text-4xl mb-2">Payment Confirmed</h1>
 
-              <p className="text-sm text-ink/60 mb-6">
-                Order {order.ref}
-              </p>
+              <p className="text-sm text-ink/60 mb-6">Order {order.ref}</p>
 
               <div className="rounded-2xl border border-ink/12 p-5 space-y-3 text-left mb-7">
                 <div className="flex justify-between text-sm">
@@ -214,9 +203,7 @@ const Paid = () => {
                     </span>
 
                     <div className="text-right">
-                      <p className="font-medium text-green-600">
-                        {order.voucherCode}
-                      </p>
+                      <p className="font-medium text-green-600">{order.voucherCode}</p>
                       <p className="text-xs text-green-600/70">
                         -₦{order.voucherDiscount?.toLocaleString()}
                       </p>
@@ -226,11 +213,7 @@ const Paid = () => {
 
                 <div className="flex justify-between text-xs text-ink/50 pt-2 border-t border-ink/6">
                   <span>Paid on</span>
-                  <span>
-                    {order.paidAt
-                      ? new Date(order.paidAt).toLocaleString()
-                      : "—"}
-                  </span>
+                  <span>{order.paidAt ? new Date(order.paidAt).toLocaleString() : "—"}</span>
                 </div>
               </div>
 

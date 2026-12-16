@@ -14,13 +14,10 @@ const ProviderDetail = () => {
   const [addingCartId, setAddingCartId] = useState<string | null>(null);
   const [pinningId, setPinningId] = useState<string | null>(null);
 
-  const { data, error, isLoading } = useSWR(
-    id ? `customer/provider/${id}` : null,
-    async () => {
-      const res = await vendorBusinessApi.getPublicVendor(id!);
-      return res.data;
-    }
-  );
+  const { data, error, isLoading } = useSWR(id ? `customer/provider/${id}` : null, async () => {
+    const res = await vendorBusinessApi.getPublicVendor(id!);
+    return res.data;
+  });
 
   const handleAddToCart = async (serviceId: string) => {
     try {
@@ -204,9 +201,7 @@ const ProviderDetail = () => {
                     )}
                     <div className="p-5 space-y-2">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-semibold text-base leading-snug">
-                          {service.name}
-                        </h3>
+                        <h3 className="font-semibold text-base leading-snug">{service.name}</h3>
                         <span className="font-mono text-sm font-semibold text-ink whitespace-nowrap">
                           ₦{service.priceNaira.toLocaleString()}
                         </span>
