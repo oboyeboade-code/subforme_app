@@ -6,7 +6,7 @@ export const spiderHuntController = {
     try {
       const data = await spiderHuntService.startSession(
         req.user!.userId,
-        req.body.difficulty
+        req.body?.difficulty
       );
       res.json({ status: "success", data });
     } catch (e) {
@@ -18,9 +18,8 @@ export const spiderHuntController = {
     try {
       const data = await spiderHuntService.play(
         req.user!.userId,
-        req.body.sessionId,
-        req.body.choice,
-        req.body.difficulty
+        req.body?.sessionId,
+        req.body?.choice
       );
       res.json({ status: "success", data });
     } catch (e) {
@@ -32,7 +31,7 @@ export const spiderHuntController = {
     try {
       const data = await spiderHuntService.cashout(
         req.user!.userId,
-        req.body.sessionId
+        req.body?.sessionId
       );
       res.json({ status: "success", data });
     } catch (e) {

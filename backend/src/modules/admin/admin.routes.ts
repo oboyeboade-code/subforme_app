@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { AdminController } from "../admin/admin.controller.js";
+import { authorize } from "../../middleware/authorize.js";
 
 const router = Router();
 
@@ -14,23 +15,23 @@ router.get("/vendors/:id", AdminController.getVendorById);
 /* PROVIDERS (create/update/delete vendors) */
 router.post("/providers", AdminController.createProvider);
 router.patch("/providers/:id", AdminController.updateProvider);
-router.delete("/providers/:id", AdminController.deleteProvider);
+router.delete("/providers/:id", authorize("super-admin"), AdminController.deleteProvider);
 
 /* SERVICES */
 router.get("/services", AdminController.getServices);
 router.post("/services", AdminController.createService);
 router.patch("/services/:id", AdminController.updateService);
-router.delete("/services/:id", AdminController.deleteService);
+router.delete("/services/:id", authorize("super-admin"), AdminController.deleteService);
 
 /* SERVICE CODES */
 router.get("/codes", AdminController.getServiceCodes);
 router.post("/codes/refresh", AdminController.refreshCodes);
 
 /* ADMINS */
-router.get("/admins", AdminController.getAdmins);
-router.post("/admins", AdminController.createAdmin);
-router.patch("/admins/:id", AdminController.updateAdmin);
-router.delete("/admins/:id", AdminController.deleteAdmin);
+router.get("/admins", authorize("super-admin"), AdminController.getAdmins);
+router.post("/admins", authorize("super-admin"), AdminController.createAdmin);
+router.patch("/admins/:id", authorize("super-admin"), AdminController.updateAdmin);
+router.delete("/admins/:id", authorize("super-admin"), AdminController.deleteAdmin);
 
 /* CONTACT MESSAGES (stubs) */
 router.get("/contact-messages", AdminController.getContactMessages);

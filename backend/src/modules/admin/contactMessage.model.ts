@@ -6,7 +6,7 @@ export interface IContactMessage extends Document {
   subject: string;
   message: string;
   userId?: mongoose.Types.ObjectId;
-  status: "pending" | "resolved";
+  status: "pending" | "resolved" | "archived";
   ipAddress?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -21,7 +21,7 @@ const ContactMessageSchema = new Schema<IContactMessage>(
     userId: { type: Schema.Types.ObjectId, ref: "User" },
     status: {
       type: String,
-      enum: ["pending", "resolved"],
+      enum: ["pending", "resolved", "archived"],
       default: "pending",
     },
     ipAddress: { type: String },

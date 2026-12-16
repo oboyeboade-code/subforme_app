@@ -1,34 +1,27 @@
-import { ProfileModel } from "../_shared/user.model.js";
-
-// const formatJoined = (date?: Date) => {
-//   if (!date) return "";
-//   return new Date(date).toLocaleDateString("en-GB", {
-//     month: "short",
-//     year: "numeric",
-//   });
-// };
+import mongoose from "mongoose";
+import { AppError } from "../../middleware/errorMiddleware.js";
+import { ProfileModel } from "./profile.model.js";
 
 export const profileService = {
   async get(userId: string, fields?: string) {
-    // .lean() = plain JS object, ~3x faster, no Mongoose overhead
-    // .select() = only pull fields you need
+    if (!mongoose.Types.ObjectId.isValid(userId)) throw new AppError("Invalid user id", 400);
     return ProfileModel.findById(userId)
-      .select(fields || '') // e.g. 'name email avatar' or '' for all
+      .select(fields || "")
       .lean();
   },
 
-  async update(userId: string, data: Record<string, any>) {
-    // lean() here too + only return fields you actually use
-    const profile = await ProfileModel.findByIdAndUpdate(
+  async update(userId: string, data: Record<string, unknown>) {
+    if (!mongoose.Types.ObjectId.isValid(userId)) throw new AppError("Invalid user id", 400);
+    if (Object.keys(data).length === 0) throw new AppError("No profile changes supplied", 400);
+
+    return ProfileModel.findByIdAndUpdate(
       userId,
       { $set: data },
-      { 
-        new: true, 
+      {
+        returnDocument: "after",
         runValidators: true,
-        lean: true, // returns plain object, not Mongoose doc
+        lean: true,
       }
     );
-
-    return profile; // returns null if not found, no need to check
   },
 };

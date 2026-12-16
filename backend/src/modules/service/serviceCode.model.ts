@@ -5,6 +5,9 @@ export interface IServiceCode extends Document {
   vendorBusinessId: mongoose.Types.ObjectId;
   serviceId: mongoose.Types.ObjectId;
   orderId?: mongoose.Types.ObjectId;
+  /** Position of the order line and unit this code was issued for; makes issuing idempotent. */
+  lineIndex?: number;
+  unitIndex?: number;
   auth_code: string;
   serv_code: string;
   purchasePrice?: number;
@@ -24,6 +27,8 @@ const ServiceCodeSchema = new Schema<IServiceCode>(
     vendorBusinessId: { type: Schema.Types.ObjectId, ref: "VendorBusiness", required: true },
     serviceId: { type: Schema.Types.ObjectId, ref: "Service", required: true },
     orderId: { type: Schema.Types.ObjectId, ref: "Order" },
+    lineIndex: { type: Number, min: 0 },
+    unitIndex: { type: Number, min: 0 },
     auth_code: {
       type: String,
       required: true,
@@ -54,6 +59,20 @@ const ServiceCodeSchema = new Schema<IServiceCode>(
   },
   { timestamps: true }
 );
+
+// One code per unit of each paid order line, even if fulfilment runs twice.
+ServiceCodeSchema.index(
+  { orderId: 1, lineIndex: 1, unitIndex: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      orderId: { $type: "objectId" },
+      lineIndex: { $type: "number" },
+      unitIndex: { $type: "number" },
+    },
+  }
+);
+ServiceCodeSchema.index({ userId: 1, createdAt: -1 });
 
 export const ServiceCodeModel = mongoose.model<IServiceCode>(
   "ServiceCode",

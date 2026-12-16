@@ -10,6 +10,11 @@ export interface IVoucher extends Document {
   issuedAt: Date;
   expiresAt?: Date;
   usedAt?: Date;
+  /** Payment reference currently holding this voucher during checkout. */
+  reservedFor?: string | null;
+  reservedAt?: Date | null;
+  /** Order reference the voucher was spent on. */
+  orderId?: string | null;
   buyerUserIds?: mongoose.Types.ObjectId[];
   isMarketplace?: boolean;
   priceInCoins?: number;
@@ -38,6 +43,9 @@ const VoucherSchema = new Schema<IVoucher>(
     issuedAt: { type: Date, default: Date.now },
     expiresAt: { type: Date, default: null },
     usedAt: { type: Date, default: null },
+    reservedFor: { type: String, default: null },
+    reservedAt: { type: Date, default: null },
+    orderId: { type: String, default: null },
     buyerUserIds: [{ type: Schema.Types.ObjectId, ref: "User" }],
     isMarketplace: { type: Boolean, default: false },
     priceInCoins: { type: Number, min: 0 },

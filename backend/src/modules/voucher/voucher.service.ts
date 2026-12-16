@@ -4,6 +4,31 @@ import { AppError } from "../../middleware/errorMiddleware.js";
 import { VoucherModel } from "./voucher.model.js";
 import { coinService } from "../coin/coin.service.js";
 
+/**
+ * A checkout holds a voucher while the customer is on the Paystack page. If the
+ * payment is abandoned, the hold lapses after this long and the voucher can be
+ * used again.
+ */
+export const VOUCHER_RESERVATION_MS = 2 * 60 * 60 * 1000;
+
+const roundMoney = (value: number): number => Math.round(value * 100) / 100;
+
+const usableVoucherFilter = (userId: string, code: string) => ({
+  userId,
+  code: code.trim().toUpperCase(),
+  status: "active" as const,
+  $and: [
+    { $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }] },
+    {
+      $or: [
+        { reservedFor: null },
+        { reservedFor: { $exists: false } },
+        { reservedAt: { $lt: new Date(Date.now() - VOUCHER_RESERVATION_MS) } },
+      ],
+    },
+  ],
+});
+
 export const voucherService = {
   buyWithCoins: async (userId: string, valueNaira: number) => {
     if (!mongoose.Types.ObjectId.isValid(userId)) throw new AppError("Invalid user id", 400);
@@ -38,29 +63,75 @@ export const voucherService = {
     if (!mongoose.Types.ObjectId.isValid(userId)) throw new AppError("Invalid user id", 400);
     if (!code) throw new AppError("Voucher code is required", 400);
 
-    const voucher = await VoucherModel.findOne({
-      userId,
-      code: code.toUpperCase(),
-      status: "active",
-      $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }],
-    }).lean();
+    const voucher = await VoucherModel.findOne(usableVoucherFilter(userId, code)).lean();
 
     if (!voucher) throw new AppError("Invalid, expired, or already used voucher", 400);
+    if (voucher.minOrderValue && cartTotalNaira < voucher.minOrderValue) {
+      throw new AppError(`This voucher needs an order of at least ₦${voucher.minOrderValue}`, 400);
+    }
 
-    const discountApplied = Math.min(voucher.valueNaira, cartTotalNaira);
-    const newTotal = cartTotalNaira - discountApplied;
+    const discountApplied = roundMoney(Math.min(voucher.valueNaira, cartTotalNaira));
+    const newTotal = roundMoney(cartTotalNaira - discountApplied);
 
     return { valid: true, code: voucher.code, discountApplied, newTotal, expiresAt: voucher.expiresAt };
   },
 
-  consumeAfterPayment: async (userId: string, code: string, orderId: string) => {
+  /**
+   * Holds the customer's voucher for one payment reference and returns the
+   * discount the server will apply. Throws when the voucher is not usable.
+   */
+  reserveForPayment: async (userId: string, code: string, reference: string, subtotalNaira: number) => {
+    if (!mongoose.Types.ObjectId.isValid(userId)) throw new AppError("Invalid user id", 400);
+    if (!code.trim()) throw new AppError("Voucher code is required", 400);
+
     const voucher = await VoucherModel.findOneAndUpdate(
-      { userId, code: code.toUpperCase(), status: "active" },
-      { status: "used", usedAt: new Date(), orderId },
-      { new: true }
+      usableVoucherFilter(userId, code),
+      { $set: { reservedFor: reference, reservedAt: new Date() } },
+      { returnDocument: "after" }
     );
-    if (!voucher) throw new AppError("Voucher not found or already used", 400);
-    return voucher;
+    if (!voucher) throw new AppError("Invalid, expired, or already used voucher", 400);
+
+    if (voucher.minOrderValue && subtotalNaira < voucher.minOrderValue) {
+      await voucherService.releaseReservation(reference);
+      throw new AppError(`This voucher needs an order of at least ₦${voucher.minOrderValue}`, 400);
+    }
+
+    return {
+      code: voucher.code,
+      discountApplied: roundMoney(Math.min(voucher.valueNaira, subtotalNaira)),
+    };
+  },
+
+  /** Frees a voucher held for a payment that did not go ahead. */
+  releaseReservation: async (reference: string) => {
+    await VoucherModel.updateOne(
+      { reservedFor: reference, status: "active" },
+      { $set: { reservedFor: null, reservedAt: null } }
+    );
+  },
+
+  /**
+   * Marks the voucher as spent on a paid order. It accepts the voucher if this
+   * payment still holds it, or if the hold lapsed and nobody else took it.
+   * Returns null when the voucher was already spent elsewhere.
+   */
+  consumeAfterPayment: async (userId: string, code: string, orderRef: string) => {
+    const now = new Date();
+    return VoucherModel.findOneAndUpdate(
+      {
+        userId,
+        code: code.toUpperCase(),
+        status: "active",
+        $or: [
+          { reservedFor: orderRef },
+          { reservedFor: null },
+          { reservedFor: { $exists: false } },
+          { reservedAt: { $lt: new Date(now.getTime() - VOUCHER_RESERVATION_MS) } },
+        ],
+      },
+      { $set: { status: "used", usedAt: now, orderId: orderRef, reservedFor: null, reservedAt: null } },
+      { returnDocument: "after" }
+    );
   },
 
   listUserVouchers: async (userId: string) => {

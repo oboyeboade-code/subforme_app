@@ -9,10 +9,10 @@ export interface IProfile extends Document {
   timezone?: string;
   notificationsEnabled: boolean;
   emailReceipts: boolean;
-  uiVersion: "editorial" | "v3";
+  uiVersion: "editorial" | "modern";
 
   phone?: string;
-  subscriptionPlan: "basic" | "pro";
+  subscriptionPlan: "basic" | "premium";
 
   createdAt: Date;
   updatedAt: Date;
@@ -40,8 +40,8 @@ const ProfileSchema = new Schema<IProfile>(
     emailReceipts: { type: Boolean, default: true },
     uiVersion: {
       type: String,
-      enum: ["editorial", "v3"],
-      default: "v3",
+      enum: ["editorial", "modern"],
+      default: "modern",
     },
 
     phone: { type: String },

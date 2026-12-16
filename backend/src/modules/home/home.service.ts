@@ -30,7 +30,7 @@ export const homeService = {
     const updated = await PlatformMetricModel.findOneAndUpdate(
       { weekIdentifier: metrics.weekIdentifier },
       { $set: metrics },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     ).lean();
 
     return updated as unknown as IPlatformMetric;
@@ -141,8 +141,22 @@ export const homeService = {
    * CATEGORIES
    */
   async getCategories(): Promise<AppCategory[]> {
-    const categories = await ServiceModel.distinct("category");
-    return categories.map((c) => ({ name: c }));
+    const categories = await ServiceModel.aggregate([
+      {
+        $group: {
+          _id: "$category",
+          serviceCount: { $sum: 1 },
+          providerIds: { $addToSet: "$vendorBusinessId" },
+        },
+      },
+      { $sort: { _id: 1 } },
+    ]);
+
+    return categories.map((category) => ({
+      name: category._id,
+      serviceCount: category.serviceCount,
+      providerCount: category.providerIds.filter(Boolean).length,
+    }));
   },
 };
 

@@ -1,12 +1,24 @@
 import { Request, Response, NextFunction } from "express";
 import { AppError } from "../../middleware/errorMiddleware.js";
-import { userService } from "./user.service.js";
+import { cartService } from "../cart/cart.service.js";
+import { wishlistService } from "../wishlist/wishlist.service.js";
+
+const getServiceId = (req: Request): string => {
+  const value = req.params.serviceId;
+  const serviceId = Array.isArray(value) ? value[0] : value;
+  if (!serviceId) throw new AppError("serviceId is required", 400);
+  return serviceId;
+};
 
 export const userController = {
   wishlist: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const servicesData = await userService.wishlist(req.user!.userId);
-      res.status(200).json({ status: "success", message: "Wishlist fetched successfully", data: { services: servicesData } });
+      const servicesData = await wishlistService.get(req.user!.userId);
+      res.status(200).json({
+        status: "success",
+        message: "Wishlist fetched successfully",
+        data: { services: servicesData },
+      });
     } catch (error) {
       next(error);
     }
@@ -14,10 +26,14 @@ export const userController = {
 
   addToWishlist: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const { serviceId } = req.body;
+      const { serviceId } = req.body ?? {};
       if (!serviceId) throw new AppError("serviceId is required", 400);
-      const updatedWishlist = await userService.addToWishlist(req.user!.userId, serviceId);
-      res.status(200).json({ status: "success", message: "Added to wishlist", data: { services: updatedWishlist } });
+      const updatedWishlist = await wishlistService.add(req.user!.userId, serviceId);
+      res.status(200).json({
+        status: "success",
+        message: "Added to wishlist",
+        data: { services: updatedWishlist },
+      });
     } catch (error) {
       next(error);
     }
@@ -25,10 +41,13 @@ export const userController = {
 
   removeFromWishlist: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const serviceId: any = req.params.serviceId;
-      if (!serviceId) throw new AppError("serviceId is required", 400);
-      const updatedWishlist = await userService.removeFromWishlist(req.user!.userId, serviceId);
-      res.status(200).json({ status: "success", message: "Removed from wishlist", data: { services: updatedWishlist } });
+      const serviceId = getServiceId(req);
+      const updatedWishlist = await wishlistService.remove(req.user!.userId, serviceId);
+      res.status(200).json({
+        status: "success",
+        message: "Removed from wishlist",
+        data: { services: updatedWishlist },
+      });
     } catch (error) {
       next(error);
     }
@@ -36,16 +55,11 @@ export const userController = {
 
   clearWishlist: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const userId = req.user!.userId;
-
-      const wishlist = await userService.clearWishlist(userId);
-
+      const wishlist = await wishlistService.clear(req.user!.userId);
       res.status(200).json({
         status: "success",
         message: "Wishlist cleared successfully",
-        data: {
-          services: wishlist,
-        },
+        data: { services: wishlist },
       });
     } catch (error) {
       next(error);
@@ -54,48 +68,52 @@ export const userController = {
 
   cart: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const cartData = await userService.cart(req.user!.userId);
-      res.status(200).json({ status: "success", message: "Cart fetched successfully", data: { cart: cartData } });
+      const cartData = await cartService.get(req.user!.userId);
+      res.status(200).json({
+        status: "success",
+        message: "Cart fetched successfully",
+        data: { cart: cartData },
+      });
     } catch (error) {
       next(error);
     }
   },
 
-  addToCart: async (req: Request, res: Response, next: NextFunction) => {
+  addToCart: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const { serviceId, quantity } = req.body;
+      const { serviceId, quantity } = req.body ?? {};
       if (!serviceId) throw new AppError("serviceId is required", 400);
-      const cart = await userService.addToCart(req.user!.userId, serviceId, quantity);
+      const cart = await cartService.add(req.user!.userId, serviceId, quantity);
       res.status(200).json({ status: "success", message: "Added to cart", data: { cart } });
     } catch (error) {
       next(error);
     }
   },
 
-  removeFromCart: async (req: Request, res: Response, next: NextFunction) => {
+  removeFromCart: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const serviceId: any = req.params.serviceId;
-      const cart = await userService.removeFromCart(req.user!.userId, serviceId);
+      const serviceId = getServiceId(req);
+      const cart = await cartService.remove(req.user!.userId, serviceId);
       res.status(200).json({ status: "success", message: "Removed from cart", data: { cart } });
     } catch (error) {
       next(error);
     }
   },
 
-  updateCartItem: async (req: Request, res: Response, next: NextFunction) => {
+  updateCartItem: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const serviceId: any = req.params.serviceId;
-      const { quantity } = req.body;
-      const cart = await userService.updateCartItemQuantity(req.user!.userId, serviceId, quantity);
+      const serviceId = getServiceId(req);
+      const { quantity } = req.body ?? {};
+      const cart = await cartService.update(req.user!.userId, serviceId, quantity);
       res.status(200).json({ status: "success", message: "Cart updated", data: { cart } });
     } catch (error) {
       next(error);
     }
   },
 
-  clearCart: async (req: Request, res: Response, next: NextFunction) => {
+  clearCart: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const cart = await userService.clearCart(req.user!.userId);
+      const cart = await cartService.clear(req.user!.userId);
       res.status(200).json({ status: "success", message: "Cart cleared", data: { cart } });
     } catch (error) {
       next(error);
